@@ -184,6 +184,7 @@ $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid pars
 function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);showAdded()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent=''}
 function preset(weight){categories.forEach(o=>$(o.k).value=weight);savePreferences()}
 function savePreferences(event){
+  if ($('err').textContent) $('err').textContent = roundError();
   const saved = JSON.parse(localStorage.getItem('greekPrefs') || '{}');
   const input = event?.target;
   const id = input?.id;
@@ -513,7 +514,7 @@ const oldRender=render;render=function(){oldRender();
   const lines = answerMode === 'reverse' ? 1 : 2 + validFor(round[i]).length;
   $('feedback').parentElement.style.setProperty('--lines', lines);
   $('progress').textContent=`Question ${i+1}/${total}`;drawRoundProgress(i);if(answerMode==='reverse'){$('word').textContent=exact(target)+(target.f==='Noun'?' · '+nounLemma(target):'');$('requirement').textContent='Choose the matching Greek form.';$('fields').innerHTML=reverseOptions.map((w,j)=>`<button class="secondary reverseOption" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');$('addParse').hidden=true}mastery();saveRound()};
-function chooseReverse(j){if(locked||savingProgress)return;reverseChoice=reverseOptions[j];$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
+function chooseReverse(j){if(locked||savingProgress)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
 // Each entry describes one answer, even when the same word appears again.
 let roundChanges = [], roundCorrect = [];
 const changeBands = [
