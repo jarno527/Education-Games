@@ -31,13 +31,19 @@ body:has(#settings:not([hidden])) .homeTools button,body:has(#statistics:not([hi
 @media (prefers-reduced-motion:no-preference){
   .thermometer span{transition:transform 2s ease-in-out}
 }
-.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}.reverseOption{display:block;width:100%;margin:8px 0;font-size:1.3rem}.reverseOption.chosen{outline:3px solid #3478bb}#homeMaster{width:100%;max-width:none;min-width:0;text-align:left}#homeMaster .masterbar{width:100%;height:20px}#home{grid-template-rows:auto auto minmax(180px,1fr) auto}#home:has(#resume[hidden]){grid-template-rows:auto minmax(180px,1fr) auto}#studyMaster,#resultMaster{margin:12px 0}#roundProgress{border-radius:999px;gap:1px;background:#fff}
-#roundProgress span{flex:1;min-width:0;background:#e2e7ef}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}.reverseOption{display:block;width:100%;margin:8px 0;font-size:1.3rem}.reverseOption.chosen{outline:3px solid #3478bb}#homeMaster{width:100%;max-width:none;min-width:0;text-align:left}#homeMaster .masterbar{width:100%;height:20px}#home{grid-template-rows:auto auto minmax(180px,1fr) auto}#home:has(#resume[hidden]){grid-template-rows:auto minmax(180px,1fr) auto}#studyMaster,#resultMaster{margin:12px 0}#roundProgress{height:20px;border-radius:999px;gap:1px;background:#fff}
+#roundProgress span{position:relative;container-type:inline-size;flex:1;min-width:0;background:#e2e7ef}
+#roundProgress svg{display:none;position:absolute;inset:0;margin:auto;width:12px;height:12px;pointer-events:none}
+@container (min-width:12px){
+  #roundProgress svg{display:block}
+}
 #roundProgress span::before{content:"";display:block;height:100%;background:var(--band,transparent)}
 #roundKey{display:flex;flex-wrap:wrap;gap:4px 14px;color:#42546c;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 #roundKey span{display:inline-flex;align-items:center;gap:5px}
 #roundKey span::before{content:"";width:9px;height:9px;background:var(--band);border-radius:50%}
 @media(prefers-reduced-motion:no-preference){
+  #roundProgress .filled svg{animation:showMark .12s ease-out .4s backwards}
+  @keyframes showMark{from{opacity:0}to{opacity:1}}
   #roundProgress .filled::before{animation:fillAnswer .4s ease-out;transform-origin:left}
   @keyframes fillAnswer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
@@ -232,7 +238,7 @@ function snapshot(){let out={};for(let [label,prefix] of [['Overall accuracy','W
 function showResults(h){let pct=Math.round(100*score/round.length);$('resultScore').textContent=pct+'%';$('resultCount').textContent=score+' of '+round.length+' correct';let prev=h[h.length-2],d=prev?pct-Math.round(100*prev.score/prev.total):null;let comp=$('resultComparison');comp.className=d>0?'up':d<0?'down':'flat';comp.textContent=d===null?'First completed round':d===0?'Same score as your previous round':(d>0?'+':'')+d+' percentage points vs. previous round';let after=snapshot();$('resultChanges').innerHTML='<div class="resultRow"><b>Category</b><b>This round</b><b>Lifetime</b><b>Change</b></div>'+Object.entries(after).map(([label,z])=>{let b=beforeRound[label]||{n:0,c:0,p:null},delta=b.p===null||z.p===null?null:z.p-b.p;let fmt=x=>x===null?'—':x.toFixed(1)+'%';let tested=z.n>b.n;let rp=tested&&Number.isFinite(b.c)?100*(z.c-b.c)/(z.n-b.n):null;let status=!tested?'Not tested':delta===null?'New':Math.abs(delta)<.000001?'—':(delta>0?'+':'−')+(Math.abs(delta)<.1?'<0.1':Math.abs(delta).toFixed(1));return `<div class="resultRow"><span>${label}</span><span>${fmt(rp)}</span><span>${fmt(z.p)}</span><span class="${delta>0?'up':delta<0?'down':'flat'}">${status}</span></div>`}).join('')+masterChanges();$('results').hidden=false;$('results').scrollTop=0;$('results').querySelector('button').focus()}
 
 // v22 extensions
-let beforeMaster={};function captureMaster(){roundChanges=[];let dir=$('direction').value==='mixed'?'combined':$('direction').value;beforeMaster=Object.fromEntries(wordKeys(activeWords()).map(k=>[k,level(k,dir)]))}function masterChanges(){let dir=$('direction').value==='mixed'?'combined':$('direction').value;let up=0,down=0,newly=0;for(let [k,b] of Object.entries(beforeMaster)){let a=level(k,dir);if(b===5&&a!==5)newly++;else if(a!==5&&b!==5){if(a>b)up++;if(a<b)down++}}return `<h3>Mastery changes</h3><p>${up} improved · ${down} declined · ${newly} newly assessed</p>`}let total=25, mistakes=[], retryQueue=[], reverseOptions=[], reverseChoice='', bestStreak=0, streak=0;
+let beforeMaster={};function captureMaster(){roundChanges=[];roundCorrect=[];let dir=$('direction').value==='mixed'?'combined':$('direction').value;beforeMaster=Object.fromEntries(wordKeys(activeWords()).map(k=>[k,level(k,dir)]))}function masterChanges(){let dir=$('direction').value==='mixed'?'combined':$('direction').value;let up=0,down=0,newly=0;for(let [k,b] of Object.entries(beforeMaster)){let a=level(k,dir);if(b===5&&a!==5)newly++;else if(a!==5&&b!==5){if(a>b)up++;if(a<b)down++}}return `<h3>Mastery changes</h3><p>${up} improved · ${down} declined · ${newly} newly assessed</p>`}let total=25, mistakes=[], retryQueue=[], reverseOptions=[], reverseChoice='', bestStreak=0, streak=0;
 const colors=['#cf5555','#e89a45','#e4c44f','#83bc68','#247b48','#d1d5db'];
 const labels=['Struggling','Weak','Developing','Strong','Mastered','Unassessed'];
 const words=[...new Set(bank.map(x=>x.w))];
@@ -362,7 +368,7 @@ function resumeSettings(saved){
     if (!+$('weight_any').value && !+$('weight_all').value) $('weight_'+saved.answerMode).value = 1;
   }
 }
-function saveRound(){if(!round.length||i>=total)return;localStorage.setItem('greekResume22',JSON.stringify({settings:roundSettings(),roundChanges,round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound,beforeMaster,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak}));}
+function saveRound(){if(!round.length||i>=total)return;localStorage.setItem('greekResume22',JSON.stringify({settings:roundSettings(),roundChanges,roundCorrect,round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound,beforeMaster,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak}));}
 function pauseRound(){saveRound();localStorage.setItem('greekPaused25','1');$('resume').hidden=false}
 function clearPause(){localStorage.removeItem('greekPaused25');$('resume').hidden=true}
 const oldStart=start;start=function(){
@@ -380,7 +386,7 @@ const oldAdd=addQuestion;addQuestion=function(){if(retryQueue.length){let q=retr
 const oldRender=render;render=function(){oldRender();$('progress').textContent=`Question ${i+1}/${total}`;drawRoundProgress(i);if(answerMode==='reverse'){$('word').textContent=exact(target)+(target.f==='Noun'?' · '+nounLemma(target):'');$('word').style.fontSize='1.5rem';$('requirement').textContent='Choose the matching Greek form.';$('fields').innerHTML=reverseOptions.map((w,j)=>`<button class="secondary reverseOption" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');$('addParse').hidden=true}else $('word').style.fontSize='';mastery();saveRound()};
 function chooseReverse(j){if(locked||savingProgress)return;reverseChoice=reverseOptions[j];$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
 // Each entry describes one answer, even when the same word appears again.
-let roundChanges = [];
+let roundChanges = [], roundCorrect = [];
 const changeBands = [
   ['New', '#3478bb'], ['Up', '#218155'], ['Down', '#c44747'],
   ['Same', '#000000'], ['Completed', '#475569']
@@ -404,6 +410,14 @@ function drawRoundProgress(done){
       counts[band]++;
       cell.style.setProperty('--band', color);
       cell.title = 'Question ' + (j+1) + ' · ' + (show ? label : 'Completed');
+      const correct = roundCorrect[j];
+      if (show && typeof correct === 'boolean') {
+        cell.title += correct ? ' · Correct' : ' · Incorrect';
+        const path = correct ? 'M2 6.5 4.8 9.3 10 3' : 'M3 3 9 9 M9 3 3 9';
+        cell.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
+          stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${path}"/></svg>`;
+      }
       if (j === i && locked) cell.className = 'filled';
     }
     cells.push(cell);
@@ -442,6 +456,7 @@ grade=function(){
 };
 function gradeAnswer(){if(locked)return;const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){if(!reverseChoice){$('feedback').textContent='Choose a form first.';return}let ok=reverseChoice===target.w;if(ok)score++;stats._clock={n:(stats._clock?.n||0)+1};record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}saveStats();locked=true;$('feedback').textContent=(ok?'Correct!':'Incorrect. Correct answer: '+target.w);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{let answers=[...submitted];let a=readParse();if(complete(a))answers.push(a);oldGrade();if(!locked)return;let valid=validFor(round[i]);let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok);saveStats();showStats()}if(score===prior){mistakes.push({w:round[i],target,mode:answerMode});streak=0}else{streak++;bestStreak=Math.max(streak,bestStreak)}
   const nextLevel = currentCardLevel();
+  roundCorrect[i] = score > prior;
   roundChanges[i] = previousLevel === 5 ? 0 : nextLevel > previousLevel ? 1 : nextLevel < previousLevel ? 2 : 3;
   showGradedProgress();mastery();saveRound()};
 function advance(){
@@ -451,7 +466,7 @@ function advance(){
 };
 function finishRound(h){i++;if(h.length>=10)h.shift();h.push({score,total:round.length,date:new Date().toLocaleDateString()});localStorage.setItem('greekHistory',JSON.stringify(h.slice(-10)));localStorage.removeItem('greekResume22');clearPause();$('quiz').hidden=true;showHistory();showResults(h);$('retry').hidden=!mistakes.length;mastery()};
 function retryMistakes(){retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=streak=bestStreak=0;beforeRound=snapshot();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
-function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound,streak,bestStreak}=r);roundChanges=r.roundChanges||[];beforeMaster=r.beforeMaster||{};let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;$('fields').querySelectorAll('select,button').forEach(b=>b.disabled=true);$('added').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('addParse').hidden=true;$('next').hidden=false;showGradedProgress()}saveRound()}
+function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound,streak,bestStreak}=r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];beforeMaster=r.beforeMaster||{};let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;$('fields').querySelectorAll('select,button').forEach(b=>b.disabled=true);$('added').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('addParse').hidden=true;$('next').hidden=false;showGradedProgress()}saveRound()}
 function exportStats(){let data={version:23,stats,history:JSON.parse(localStorage.getItem('greekHistory')||'[]')};let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='greek-practice-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function importStats(file){if(!file)return;try{let d=JSON.parse(await file.text());if(![22,23].includes(d.version)||!d.stats||typeof d.stats!=='object'||Array.isArray(d.stats)||!Array.isArray(d.history)||Object.values(d.stats).some(z=>!z||!Number.isFinite(z.n)||z.n<0)||d.history.some(r=>!Number.isFinite(r.score)||!Number.isFinite(r.total)||r.total<=0))throw Error('Invalid backup');if(!confirm('Replace current statistics and round history with this backup?'))return;await withProgressLock(h=>{h.splice(0,h.length,...d.history.slice(-10));stats=d.stats;saveStats();localStorage.setItem('greekHistory',JSON.stringify(d.history.slice(-10)));localStorage.removeItem('greekResume22');clearPause();showStats();showHistory()})}catch(e){alert('Could not import this backup.')}}
 $('direction').value=localStorage.getItem('greekDirection')||'normal';$('direction').onchange=()=>localStorage.setItem('greekDirection',$('direction').value);$('resume').hidden=!localStorage.getItem('greekResume22');$('fields').addEventListener('change',saveRound);
