@@ -15,7 +15,7 @@ header{padding:0 0 22px}header h1{font-size:clamp(22px,3vw,34px)}
 #quiz,#settings,#statistics{width:100%;max-width:1050px;align-self:center}
 @media(max-width:500px){body{padding:16px}#home{padding-top:16px}#startRound{border-radius:16px}.homeTools button.secondary{border-radius:12px}}
 
-.statsNav{display:flex;align-items:center;gap:20px;padding:24px 0 8px}.statsNav h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}.statsNav button{padding:12px 18px;background:white;border:1px solid #dce2ea;border-radius:10px}body:has(#statistics:not([hidden])) #statistics{max-width:none;flex:1}body:has(#statistics:not([hidden])) #home{display:none!important}
+.statsNav{display:flex;align-items:center;gap:20px;padding:24px 0 8px}.statsNav h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}.statsNav button,#cabinet #closeCase{padding:12px 18px;background:white;border:1px solid #dce2ea;border-radius:10px}body:has(#statistics:not([hidden])) #statistics{max-width:none;flex:1}body:has(#statistics:not([hidden])) #home{display:none!important}
 #results{position:fixed;inset:0;z-index:20;background:#f3f6fb;overflow:auto;padding:clamp(8px,2dvh,24px);margin:0;border:0;border-radius:0;box-shadow:none}
 body:has(#results:not([hidden])){overflow:hidden}
 .resultInner{max-width:630px;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2dvh,18px)}
@@ -148,6 +148,9 @@ body:has(#quiz:not([hidden]))>p{display:none}
 #quiz .reverseOption{box-shadow:inset 0 0 0 1px #ced8e5}
 #quiz .reverseOption:enabled:hover{box-shadow:inset 0 0 0 1px #3478bb}
 #quiz .reverseOption:disabled{opacity:1}
+#quiz #fields select:disabled{
+  opacity:1;background:#fafbfc;color:var(--ink);-webkit-text-fill-color:currentColor
+}
 #promptText{overflow-wrap:anywhere;max-width:100%;text-wrap:balance}
 @media (prefers-reduced-motion:no-preference){
   #quiz.graded{transition:background-color 1.2s ease-in-out}
@@ -166,7 +169,6 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 #caseHead{background:radial-gradient(ellipse at top right,#315781,transparent 65%),linear-gradient(120deg,#0d203e,#19365c);border-radius:20px;padding:clamp(18px,3vw,32px);color:white;margin-bottom:22px;box-shadow:0 8px 22px #10294a17}
 #caseHead h2{color:white;font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;margin:18px 0 4px}
 #caseCount{color:#ffdf9c;font-weight:600}
-#caseHead button{background:#ffffff12;border:1px solid #ffffff55;color:white}
 #tierCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
 #tierCounts div{font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 #tierCounts progress{width:100%;height:7px;margin-top:4px;border:none;border-radius:8px;overflow:hidden;background:#ffffff26}
@@ -265,7 +267,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 </div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">New backups include earned trophies and progress. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
   <main>
     <div id="caseHead">
-      <button id="closeCase">← Back</button>
+      <button class="secondary" id="closeCase">← Back</button>
       <h2 id="caseTitle">Trophy cabinet</h2>
       <span id="caseCount"></span>
       <div id="tierCounts"></div>
