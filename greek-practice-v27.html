@@ -617,6 +617,16 @@ function cardPriority(word, direction, band){
   const floor = revisionFloor[Math.min(attempts, revisionFloor.length - 1)];
   return Math.max(floor, practiceWeights[band]);
 }
+// For scheduling, an untried direction takes priority even over a 0% score.
+function directionScore(key, dir){
+  const recent = stats[dir+' | '+key]?.recent;
+  return recent?.length ? recent.reduce((sum, result) => sum + result, 0) / recent.length : -1;
+}
+function mixedReverse(key){
+  const normal = directionScore(key, 'normal');
+  const reverse = directionScore(key, 'reverse');
+  return Math.random() < (reverse === normal ? .5 : reverse < normal ? .8 : .2);
+}
 function pickPracticeCard(cards, direction, mode){
   const bands = bandWeights.map((weight, index) => ({weight, index, cards:[]}));
   // Word records share a persistent answer counter across rounds and directions.
@@ -624,7 +634,15 @@ function pickPracticeCard(cards, direction, mode){
   let oldest, longestGap = -1;
   for (const card of cards.values()) {
     const key = 'Word: ' + card.word;
-    const band = level(key, direction);
+    // Schedule by the weaker side, then choose the question direction after picking the card.
+    card.practiceDir = direction;
+    if (direction === 'mixed') {
+      const normal = directionScore(key, 'normal');
+      const reverse = directionScore(key, 'reverse');
+      const fewerReverse = (stats['reverse | '+key]?.recent?.length || 0) < (stats['normal | '+key]?.recent?.length || 0);
+      card.practiceDir = reverse < normal || (reverse === normal && fewerReverse) ? 'reverse' : 'normal';
+    }
+    const band = level(key, card.practiceDir);
     const last = stats[key]?.turn;
     const gap = Number.isFinite(last) ? Math.max(0, turn - last) : Infinity;
     if (gap >= cooldownQuestions[band]) bands[band].cards.push(card);
@@ -655,13 +673,12 @@ function pickPracticeCard(cards, direction, mode){
       ? pick(['omega','mi'], k => +$(k).value) : 'noun';
     choices = byKind.get(kind);
   }
-  return pick(choices, card => cardPriority(card.word, direction, band.index)
+  return pick(choices, card => cardPriority(card.word, card.practiceDir, band.index)
     * (mode === 'adaptive' ? 1 : card.weight));
 }
 function addQuestion(){
   const mode = $('mode').value;
   const direction = $('direction').value;
-  const reverse = direction === 'reverse' || (direction === 'mixed' && Math.random() < .5);
   const previous = round[round.length - 1];
   // Preserve v26 scheduling with one family. With both enabled, count each category once.
   const available=[...new Set(pool.map(o=>o.kind))];
@@ -694,10 +711,11 @@ function addQuestion(){
         card.categories.push({category, weight});
       }
     }
-    const chosen = pickPracticeCard(cards, reverse ? 'reverse' : 'normal', mode);
+    const chosen = pickPracticeCard(cards, direction, mode);
     w = chosen.word;
     o = pick(chosen.categories, entry => entry.weight).category;
   }
+  const reverse = direction === 'reverse' || (direction === 'mixed' && mixedReverse('Word: ' + w));
   // A spelling can represent several parsings within one category.
   const matches = bank.filter(x => x.w === w && x.t === o.t && x.f === o.f);
   target = matches[Math.floor(Math.random() * matches.length)];
@@ -746,9 +764,8 @@ const words=[...new Set(bank.map(x=>x.w))];
 function level(k, dir='combined'){
   // Unassessed is index 5, so the minimum uses whichever directions have data.
   if (dir === 'combined') return Math.min(level(k,'normal'), level(k,'reverse'));
-  const recent = stats[dir+' | '+k]?.recent || [];
-  if (!recent.length) return 5;
-  const p = recent.reduce((sum, result) => sum + result, 0) / recent.length;
+  const p = directionScore(k, dir);
+  if (p < 0) return 5;
   return p===1 ? 4 : p>=.8 ? 3 : p>=.6 ? 2 : p>=.4 ? 1 : 0;
 }
 // Keep each layer mounted so an update can continue from its current position.
