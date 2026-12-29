@@ -1477,6 +1477,41 @@ async function importStats(file){
   }
 }
 $('direction').value=localStorage.getItem('greekDirection')||'normal';$('direction').onchange=()=>localStorage.setItem('greekDirection',$('direction').value);$('resume').hidden=!localStorage.getItem('greekResume22');$('fields').addEventListener('change',saveRound);
+// Greek input produces Greek characters, but the parsing labels are English.
+// Match physical QWERTY keys and leave native English type-ahead alone.
+let parsePrefix='', lastLetterTime=0;
+$('fields').addEventListener('focusout',()=>{ parsePrefix=''; });
+$('fields').addEventListener('keydown', e=>{
+  const field=e.target;
+  if (locked || !field.matches('select:enabled') || e.ctrlKey || e.metaKey ||
+      e.altKey || e.isComposing || e.defaultPrevented) return;
+  if (!/^Key[A-Z]$/.test(e.code) || !/^\p{Script=Greek}$/u.test(e.key)) {
+    parsePrefix='';
+    return;
+  }
+  e.preventDefault();
+  const letter=e.code.slice(3).toLowerCase();
+  const now=performance.now();
+  if (now-lastLetterTime>1000) parsePrefix='';
+  lastLetterTime=now;
+  const options=[...field.options].filter(o=>o.value && !o.disabled && !o.hidden);
+  const matches=prefix=>options.filter(o=>o.label.toLowerCase().startsWith(prefix));
+  const longer=parsePrefix && parsePrefix!==letter ? matches(parsePrefix+letter) : [];
+  let next;
+  if (longer.length) {
+    parsePrefix+=letter;
+    next=longer[0];
+  } else {
+    parsePrefix=letter;
+    const choices=matches(letter);
+    next=choices.find(o=>o.index>field.selectedIndex) || choices[0];
+  }
+  if (!next || next.selected) return;
+  field.selectedIndex=next.index;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.dispatchEvent(new Event('change',{bubbles:true}));
+});
+
 document.addEventListener('keydown', e => {
   if ($('quiz').hidden || $('leaveDialog').open || !$('cabinet').hidden) return;
   const confirm = e.key === 'Enter' || e.key === ' ';
