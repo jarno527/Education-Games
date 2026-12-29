@@ -398,6 +398,11 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
 #settings summary span{font-size:13px}
 #settings .roundBasics select{padding:9px 4px}
 }
+#settings .filterLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filterLine strong{width:114px}
+#settings .filterLine label{display:flex;gap:6px;align-items:center;background:#edf2f9;padding:8px 10px;border-radius:8px;margin:0;cursor:pointer}
+.filterLine input{margin:0;accent-color:#224e84}
+@media(max-width:650px){.filterLine strong{width:100%}#settings .filterLine label{font-size:14px}}
 #families,#miList{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 #settings #families label{flex:1 1 auto;justify-content:space-between}
 #settings #families label,#settings #miList label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;background:#edf2f9;border-radius:8px}
@@ -414,16 +419,22 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
 <label class="showStatsLine"><input type="checkbox" id="showLiveStats" checked> Show statistics during study</label>
 <div id="families"></div>
 <div id="miList"></div>
+<div id="declensions" class="filterLine" role="group" aria-label="Noun declensions"></div>
 <details name="setup">
 <summary>Verb tenses and forms <span id="formSummary"></span></summary>
 <p id="weightHint"></p>
 <div class="presets"><button class="secondary" onclick="preset(0)">Clear verb forms</button> <button class="secondary" onclick="preset(1)">All verb forms</button></div><div class="weightTable"><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th></tr><tbody id=choices></tbody></table></div>
 </details>
+<details name="setup" id="voiceSetup">
+<summary>Voices by tense <span id="voiceSummary"></span></summary>
+<p>Choose voices for each tense. Middle/Passive covers forms shared by both voices.</p>
+<div id="voiceList"></div>
+</details>
 <details name="setup" id="parseSetup">
 <summary>Parsing options <span id="parseSummary"></span></summary>
 <p>Choose how often to give one valid parsing or all of them.</p>
 <div id="answerWeights"></div>
-<label id="limitLine"><input type="checkbox" id="enabledOnly"> For “All”, require only enabled tenses and forms</label>
+<label id="limitLine"><input type="checkbox" id="enabledOnly"> For “All”, require only selected forms, voices and declensions</label>
 <label>Hide impossible combinations <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label>
 </details>
 <div id="setupNote" role="status"></div>
@@ -667,9 +678,22 @@ function syncFamilies(){
 }
 syncFamilies();
 function family(x){return x.f==='Noun'?'noun':x.lemma?'mi':'omega'}
+const declensions=['First declension','Second declension','Third declension'];
+const voiceNames=['Active','Middle','Passive','Middle/Passive'];
+const filterId=x=>x.f==='Noun'?'decl'+declensions.indexOf(x.v):'voice'+x.t+voiceNames.indexOf(x.v);
+function filterBox(id,label,group){
+  return `<label><input type="checkbox" id="${id}" aria-label="${group} ${label}" ${familyPrefs[id]===false?'':'checked'}>${label}</label>`;
+}
+$('declensions').innerHTML='<strong>Nouns</strong>'+declensions.map((v,i)=>filterBox('decl'+i,v,'Nouns')).join('');
+$('voiceList').innerHTML=tenses.filter(t=>t!=='Nominal').map(t=>
+  `<div class="filterLine" role="group" aria-label="${t}"><strong>${t}</strong>${voiceNames.map((v,i)=>
+    bank.some(x=>x.t===t && x.v===v)?filterBox('voice'+t+i,v,t):'').join('')}</div>`).join('');
+const studyFilters=[...document.querySelectorAll('#declensions input,#voiceList input')];
 function enabledFamilies(){
   const selected=new Set(miVerbs.filter((v,i)=>$('verb'+i).checked).map(v=>v[0]));
-  return x=>x.f==='Noun'||(x.lemma?+$('mi').value && selected.has(x.lemma):+$('omega').value);
+  const allowed=new Set(studyFilters.filter(box=>box.checked).map(box=>box.id));
+  const mi=+$('mi').value, omega=+$('omega').value;
+  return x=>allowed.has(filterId(x)) && (x.f==='Noun'||(x.lemma?mi && selected.has(x.lemma):omega));
 }
 function activeBank(){
   const enabled=enabledFamilies();
@@ -698,6 +722,10 @@ $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid pars
 function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound();$('at').focus({preventScroll:true})}
 function preset(weight){verbCategories.forEach(o=>$(o.k).value=weight);savePreferences()}
 function refreshSetup(){
+  $('declensions').hidden=!+$('NominalNoun').value;
+  $('voiceSetup').hidden=!+$('omega').value && !+$('mi').value;
+  const excluded=$('voiceList').querySelectorAll('input:not(:checked)').length;
+  $('voiceSummary').textContent=excluded?excluded+' off':'All voices';
   $('miList').hidden=!+$('mi').value;
   const n=verbCategories.filter(o=>+$(o.k).value).length;
   $('formSummary').textContent=n+' of '+verbCategories.length+' enabled';
@@ -718,7 +746,7 @@ function savePreferences(event){
   const input = event?.target;
   const id = input?.id;
   if (id === 'enabledOnly') saved.enabledOnly = input.checked;
-  else if (input?.closest('#families,#miList') && id!=='NominalNoun') {
+  else if (input?.closest('#families,#miList,#declensions,#voiceList') && id!=='NominalNoun') {
     syncFamilies();
     saved.families ||= {};
     if (id) saved.families[id]=input.type==='checkbox'?input.checked:+input.value;
@@ -743,7 +771,9 @@ function limitedParsings(){
 }
 function requiredParsings(){
   const all = validFor(round[i]);
-  return limitedParsings() ? all.filter(x => +$(x.t+x.f).value > 0) : all;
+  if (!limitedParsings()) return all;
+  const enabled=enabledFamilies();
+  return all.filter(x => +$(x.t+x.f).value > 0 && enabled(x));
 }
 let round=[],i=0,score=0,pool=[],locked=false;
 // Store absolute records, so replay after a reload or interrupted write is idempotent.
@@ -969,7 +999,8 @@ function pick(items,weight){let r=Math.random()*items.reduce((s,x)=>s+weight(x),
 function roundError(){
   if (!categories.some(o => +$(o.k).value > 0)) return 'Select at least one category.';
   if (categories.some(o=>o.f!=='Noun' && +$(o.k).value) && +$('mi').value && !$('miList').querySelector(':checked')) return 'Select a μι-verb or turn μι-verbs off.';
-  if (!activeBank().length) return 'Enable a verb family that matches your selected forms, or choose nouns.';
+  if (+$('NominalNoun').value && !$('declensions').querySelector(':checked')) return 'Select a declension or turn nouns off.';
+  if (!activeBank().length) return 'Choose a matching verb family, tense, form and voice, or enable nouns.';
   if ($('direction').value !== 'reverse' && !+$('weight_any').value && !+$('weight_all').value)
     return 'Enable at least one answer requirement.';
   return '';
@@ -1189,7 +1220,7 @@ function gradeParsing(answers){
   function assess(ref, answer){
     const good = !!answer && parseId(ref) === parseId(answer);
     // All-parsings mode can explicitly require readings from disabled categories.
-    if (answerMode === 'all' || +$(ref.t + ref.f).value > 0) {
+    if (answerMode === 'all' || (+$(ref.t + ref.f).value > 0 && enabledFamilies()(ref))) {
       record('Group: ' + group(ref), good);
       record('Form: ' + exact(ref), good);
     }
@@ -1373,7 +1404,7 @@ const masteryRows = [];
 function renderMasteryStats(dir){
   const panel = $('masteryStats');
   // Disabled families must not dilute existing mastery percentages.
-  const families = [+$('omega').value>0,+$('mi').value>0,...miVerbs.map((_,i)=>$('verb'+i).checked)].join(',');
+  const families = [...studyFilters.map(box=>box.checked),+$('omega').value>0,+$('mi').value>0,...miVerbs.map((_,i)=>$('verb'+i).checked)].join(',');
   if (panel.dataset.families!==families) {
     panel.dataset.families=families;
     masteryRows.length=0;
@@ -1430,6 +1461,8 @@ function applyRoundSettings(values){
 }
 function resumeSettings(saved){
   nextRoundSettings = roundSettings();
+  // Older rounds included all declensions and voices.
+  for (const box of studyFilters) box.checked=true;
   $('enabledOnly').checked = false; // legacy rounds required all categories
   // Pre-family v26 rounds contain only regular verbs and nouns.
   if (saved.settings?.mi === undefined) {
@@ -1509,7 +1542,7 @@ function render(){
     $('fields').innerHTML = reverseOptions.map((w,j)=>`<button class="secondary reverseOption" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');
   } else {
     $('promptText').textContent = round[i];
-    $('requirement').textContent = limitedParsings() ? 'Identify all parsings in enabled tenses and forms.'
+    $('requirement').textContent = limitedParsings() ? 'Identify all parsings matching your settings.'
       : answerMode === 'all' ? 'Identify all possible parsings.' : 'Give any one valid parsing.';
     $('fields').innerHTML = dropdown('t','Tense / nominal',tenses) +
       dropdown('v','Voice / declension',voices) + dropdown('f','Form',forms) + '<div id=dependent></div>';
@@ -2653,7 +2686,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 5;
+const practiceBuild26 = 6;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
