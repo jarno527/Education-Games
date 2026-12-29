@@ -1428,7 +1428,7 @@ const trophies = (() => {
     toast.querySelector('button').onclick=()=>open('earned');
     toast.hidden=false;
     clearTimeout(timer);
-    timer=setTimeout(()=>toast.hidden=true,3200);
+    timer=setTimeout(()=>toast.hidden=true,10000);
   }
   function progress(finished=false){
     try {
