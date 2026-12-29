@@ -251,20 +251,44 @@ function start(){
   beforeRound=snapshot();$('results').hidden=true;$('accuracy').hidden=!$('showLiveStats').checked;pool=active.map(o=>({...o,words:[...new Set(bank.filter(x=>x.t===o.t&&x.f===o.f).map(x=>x.w))]}));round=[];i=score=0;closePanels();$('home').hidden=true;$('err').textContent='';$('quiz').hidden=false;addQuestion();render()}
 let target;
 // Indexed by mastery level, from struggling through mastered to unassessed.
+const bandWeights = [30, 18, 10, 5, 2, 35];
+const cooldownQuestions = [2, 3, 5, 7, 10, 1];
 const practiceWeights = [8, 5, 3, 1.5, 0.5, 10];
 // Minimum revision weight after 0 through 10 attempts in this direction.
 const revisionFloor = [10, 8, 7, 6, 5, 4, 3, 2, 1.5, 1, 0.5];
-function cardPriority(word, direction){
+function cardPriority(word, direction, band){
   const key = 'Word: ' + word;
   const attempts = stats[direction + ' | ' + key]?.recent?.length || 0;
   const floor = revisionFloor[Math.min(attempts, revisionFloor.length - 1)];
-  return Math.max(floor, practiceWeights[level(key, direction)]);
+  return Math.max(floor, practiceWeights[band]);
+}
+function pickPracticeCard(cards, direction, mode){
+  const bands = bandWeights.map((weight, index) => ({weight, index, cards:[]}));
+  const recent = round.slice(-Math.max(...cooldownQuestions));
+  for (const card of cards.values()) {
+    const band = level('Word: ' + card.word, direction);
+    const last = recent.lastIndexOf(card.word);
+    if (last < 0 || recent.length - last > cooldownQuestions[band]) {
+      bands[band].cards.push(card);
+    }
+  }
+  // If every card is cooling down, use the least recently seen spelling.
+  const available = bands.filter(b => b.cards.length);
+  if (!available.length) {
+    let oldest;
+    for (const card of cards.values()) {
+      if (!oldest || recent.lastIndexOf(card.word) < recent.lastIndexOf(oldest.word)) oldest = card;
+    }
+    return oldest;
+  }
+  const band = pick(available, b => b.weight);
+  return pick(band.cards, card => cardPriority(card.word, direction, band.index)
+    * (mode === 'adaptive' ? 1 : card.weight));
 }
 function addQuestion(){
   const mode = $('mode').value;
   const direction = $('direction').value;
   const reverse = direction === 'reverse' || (direction === 'mixed' && Math.random() < .5);
-  const priority = word => cardPriority(word, reverse ? 'reverse' : 'normal');
   const previous = round[round.length - 1];
   let o, w;
   if (mode === 'manual') {
@@ -284,9 +308,7 @@ function addQuestion(){
         card.categories.push({category, weight});
       }
     }
-    if (cards.size > 1) cards.delete(previous);
-    const chosen = pick([...cards.values()], card =>
-      priority(card.word) * (mode === 'adaptive' ? 1 : card.weight));
+    const chosen = pickPracticeCard(cards, reverse ? 'reverse' : 'normal', mode);
     w = chosen.word;
     o = pick(chosen.categories, entry => entry.weight).category;
   }
