@@ -591,9 +591,13 @@ const progressDB = new Promise(resolve => {
   request.onsuccess = () => resolve(request.result);
   request.onerror = () => resolve(null);
 });
-function withProgressLock(action){
-  return navigator.locks ? navigator.locks.request('greekCheckpoint26',()=>updateProgress(action))
-    : updateProgress(action);
+let progressOperations = 0;
+async function withProgressLock(action){
+  progressOperations++;
+  try {
+    if (navigator.locks) return await navigator.locks.request('greekCheckpoint26',()=>updateProgress(action));
+    return await updateProgress(action);
+  } finally { progressOperations--; }
 }
 async function updateProgress(action){
   const db = await progressDB;
@@ -1501,6 +1505,7 @@ function validBackup(data){
 }
 async function importStats(file){
   if (!file) return;
+  progressOperations++;
   try {
     const data = JSON.parse(await file.text());
     if (!validBackup(data)) {
@@ -1567,7 +1572,7 @@ async function importStats(file){
     });
   } catch (error) {
     alert('Could not import this backup.');
-  }
+  } finally { progressOperations--; }
 }
 $('direction').value=localStorage.getItem('greekDirection')||'normal';$('direction').onchange=()=>localStorage.setItem('greekDirection',$('direction').value);$('resume').hidden=!localStorage.getItem('greekResume22');$('fields').addEventListener('change',saveRound);
 // Greek input produces Greek characters, but the parsing labels are English.
@@ -2270,6 +2275,56 @@ const trophies = (() => {
     }
   }
   return {answer:()=>progress(false),complete:()=>progress(true),notify,finish,storageKey,backup,valid,resetRun};
+})();
+
+// Increase this build number on each release of this page.
+const practiceBuild26 = 1;
+(function watchForUpdates(){
+  if (!/^https?:$/.test(location.protocol)) return;
+  const reloadKey = 'practiceReload:' + location.pathname;
+  let checking = false, available = 0, retry;
+
+  function applyUpdate(){
+    clearTimeout(retry);
+    if (!available || document.visibilityState !== 'visible' || $('home').hidden ||
+        !$('cabinet').hidden || document.querySelector('dialog[open]')) return;
+    try {
+      if (localStorage.getItem('greekResume22')) return;
+      if (progressOperations || localStorage.getItem(pendingKey)) {
+        retry = setTimeout(applyUpdate, 1500);
+        return;
+      }
+      // A stale navigation response must never cause a reload loop.
+      if (Number(sessionStorage.getItem(reloadKey)) >= available) return;
+      sessionStorage.setItem(reloadKey, String(available));
+      location.reload();
+    } catch { /* Skip automatic reload if browser storage is unavailable. */ }
+  }
+
+  async function check(){
+    if (checking || document.visibilityState !== 'visible') return;
+    checking = true;
+    try {
+      // Revalidate the original URL so the browser can reuse the fresh page.
+      const response = await fetch(location.href, {cache:'no-cache', redirect:'error'});
+      if (response.status !== 200) return;
+      const html = await response.text();
+      const build = Number(html.match(/^const practiceBuild26 = (\d+);/m)?.[1]);
+      if (Number.isSafeInteger(build) && build > practiceBuild26 && html.trimEnd().endsWith('</html>')) {
+        available = build;
+      } else {
+        available = 0;
+      }
+    } catch { /* Offline study can continue. */ }
+    finally { checking = false; }
+    applyUpdate();
+  }
+
+  const observer = new MutationObserver(applyUpdate);
+  for (const panel of [$('home'), $('cabinet')]) observer.observe(panel, {attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
 })();
 
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>

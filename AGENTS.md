@@ -1,0 +1,1 @@
+When releasing changes to greek-practice-v26.html or greek-practice-v27.html, increment the corresponding practiceBuild26 or practiceBuild27 integer in each changed page. Keep the declaration format intact so existing tabs can detect the update.
