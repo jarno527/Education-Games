@@ -20,7 +20,7 @@ header{padding:0 0 22px}header h1{font-size:clamp(22px,3vw,34px)}
 
 .liveStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin:14px 0}.liveStat{background:#edf1f7;border-radius:9px;padding:9px 12px}.liveStat small{display:block}.liveStat strong{font-size:19px;color:#234b80}
 
-#leaveDialog{width:min(440px,calc(100% - 32px));border:1px solid #dce2ea;border-radius:20px;padding:30px;color:var(--ink);background:white;box-shadow:0 24px 80px #18263b35}#leaveDialog::backdrop{background:#18263b70;backdrop-filter:blur(3px)}#leaveDialog h2{font-size:26px;margin:18px 0 10px}#leaveDialog p{color:#64748b;line-height:1.6;margin:0 0 25px}.leaveIcon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#e8eef7;color:#234b80;font-size:26px}.leaveActions{display:grid;gap:10px;grid-template-columns:1fr 1fr}.leaveActions button{padding:13px 8px;font-size:14px}.leaveActions .secondary{background:white;border:1px solid #dce2ea;color:#526176}@media(max-width:360px){.leaveActions{grid-template-columns:1fr}}
+:is(#leaveDialog,#replaceDialog){width:min(440px,calc(100% - 32px));border:1px solid #dce2ea;border-radius:20px;padding:30px;color:var(--ink);background:white;box-shadow:0 24px 80px #18263b35}:is(#leaveDialog,#replaceDialog)::backdrop{background:#18263b70;backdrop-filter:blur(3px)}:is(#leaveDialog,#replaceDialog) h2{font-size:26px;margin:18px 0 10px}:is(#leaveDialog,#replaceDialog) p{color:#64748b;line-height:1.6;margin:0 0 25px}.leaveIcon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#e8eef7;color:#234b80;font-size:26px}.leaveActions{display:grid;gap:10px;grid-template-columns:1fr 1fr}.leaveActions button{padding:13px 8px;font-size:14px}.leaveActions .secondary{background:white;border:1px solid #dce2ea;color:#526176}@media(max-width:360px){.leaveActions{grid-template-columns:1fr}}
 .masterbar{display:flex;height:14px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin:8px 0}.masterbar span{display:block}
 .masterbar.thermometer{position:relative;isolation:isolate;border-radius:999px}
 .thermometer span{position:absolute;inset:0;border-radius:0 999px 999px 0}
@@ -223,6 +223,15 @@ body:has(#quiz:not([hidden]))>p{display:none}
   </main>
 </dialog>
 <div id="awardToast" role="status" hidden></div>
+<dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceDescription">
+  <div class="leaveIcon" aria-hidden="true">→</div>
+  <h2 id="replaceTitle">Start a new round?</h2>
+  <p id="replaceDescription">Starting over will replace your unfinished round and <strong>reset your current streak to zero</strong>. Your best streak and graded answers will stay in your statistics.</p>
+  <div class="leaveActions">
+    <button class="secondary" autofocus onclick="$('replaceDialog').close()">Keep current round</button>
+    <button onclick="$('replaceDialog').close();start(true)">Start new round</button>
+  </div>
+</dialog>
 <dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
 function togglePanel(id){let open=$(id).hidden;closePanels();$(id).hidden=!open;$(id+"Toggle").setAttribute("aria-expanded",String(open));if(open){
   if (id === 'statistics') {
@@ -520,12 +529,22 @@ function roundError(){
     return 'Enable at least one answer requirement.';
   return '';
 }
-function start(){
+function start(replaceConfirmed=false){
   $('err').textContent = roundError();
   if ($('err').textContent) return;
-  if (localStorage.getItem('greekResume22') &&
-      !confirm('Replace the unfinished round? Answers already graded will remain in your statistics. Cancel to keep the round.')) return;
+  const replacing = !!localStorage.getItem('greekResume22');
+  if (replacing && !replaceConfirmed) {
+    $('replaceDialog').showModal();
+    return;
+  }
   claimRound();
+  if (replacing) {
+    if (stats._clock?.streak) {
+      stats._clock.streak = 0;
+      journalAnswer();
+    }
+    trophies.resetRun();
+  }
   total = +$('count').value;
   mistakes = [];
   retryQueue = [];
@@ -1661,7 +1680,14 @@ const trophies = (() => {
       status.scrollIntoView({block:'nearest'});
     }
   };
-  return {answer:()=>progress(false),finish,storageKey,backup,valid};
+  function resetRun(){
+    const data=load();
+    if (data.run) {
+      data.run=0;
+      localStorage.setItem(storageKey,JSON.stringify(data));
+    }
+  }
+  return {answer:()=>progress(false),finish,storageKey,backup,valid,resetRun};
 })();
 
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
