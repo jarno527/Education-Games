@@ -140,9 +140,58 @@ body:has(#quiz:not([hidden]))>p{display:none}
 @media (prefers-reduced-motion:no-preference){
   #quiz.graded{transition:background-color 1.2s ease-in-out}
 }
-</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
+#home .homeTools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#home #trophyButton{color:#78501a;background:#fffaf0;border-color:#e7d3ab}
+#home #trophyButton img{width:32px;height:36px}
+@media(max-width:680px){
+  #home .homeTools{grid-template-columns:1fr 1fr;gap:8px}
+  #home .homeTools button{min-height:48px;padding:6px;gap:5px;font-size:15px}
+  #trophyButton{grid-column:1/-1}
+}
+#cabinet{width:min(1060px,96vw);max-height:92dvh;padding:0;border:0;border-radius:18px;color:#192c46;background:#f4f6fa;box-shadow:0 24px 90px #0c1f4244}
+#cabinet::backdrop{background:#10213ec2}
+#caseHead{position:sticky;top:0;z-index:1;background:#152f54;color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#caseHead h2{margin:0;color:white;font-size:clamp(20px,4vw,29px)}
+#caseHead span{color:#f3d9a5;font-size:14px}
+#caseHead button{background:#ffffff19;color:white;border:1px solid #ffffff66;padding:8px 14px}
+#cabinet main{padding:clamp(12px,3vw,24px)}
+#caseFilters{display:flex;gap:6px;flex-wrap:wrap}
+#cabinet main button,#roundAwards{font-size:14px;padding:8px 12px}
+#caseFilters button[aria-pressed=false]{background:white;color:#28486e;border:1px solid #d6dfeb}
+#caseInfo,#caseStatus{font-size:14px;color:#48617e;margin:12px 0}
+#caseStatus:empty{display:none}
+#caseList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr));gap:14px}
+.prize{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #dce3ed;padding:16px 12px;border-radius:14px;background:white;gap:7px;min-width:0}
+.prize img{width:102px;height:116px;filter:drop-shadow(0 5px 5px #142d5029)}
+.prize.locked img{filter:grayscale(1) brightness(.57);opacity:.84}
+.prize h3{font-size:19px;margin:0;letter-spacing:-.4px}
+.prize small{letter-spacing:1.5px;font-size:11px;text-transform:uppercase;font-weight:750;color:#566882}
+.prize p{font-size:14px;margin:0 0 6px;color:#415873}
+.prize progress{width:90%;height:9px;accent-color:#326d9a;margin-top:auto}
+.prize span{font-size:13px;color:#536986}
+.prize .awardActions{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap;justify-content:center}
+.prize:not(.locked){background:linear-gradient(#fffaef,white 66%);border-color:#e5d2ac}
+#roundAwards{margin-top:10px;background:#fff4da;color:#75490f}
+#awardToast{position:fixed;right:12px;top:10px;z-index:80;pointer-events:none;color:white;background:#142e52;border:1px solid #dab574;box-shadow:0 8px 24px #142e5233;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:14px;max-width:92vw}
+#awardToast img{width:46px;height:52px}
+#awardToast small{display:block;color:#f6d69b;font-size:12px}
+#awardToast b{font-size:16px}
+@media(prefers-reduced-motion:no-preference){#awardToast{animation:appearAward .32s ease-out}@keyframes appearAward{from{opacity:0;transform:translateY(-12px)}}}
+</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-haspopup="dialog"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
 <label><input type="checkbox" id="enabledOnly"> All valid parsings — require only enabled tenses and forms</label>
-<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner"><div class="resultHero"><small>ROUND COMPLETE</small><strong id="resultScore"></strong><div id="resultCount"></div><div id="resultStreak"></div><p id="resultComparison"></p></div><div id="resultMaster"></div><div class="resultRows"><h2>Changes in your statistics</h2><p class="muted">This round, lifetime accuracy, and change in percentage points.</p><div id="resultChanges"></div></div><div class="resultActions"><button id="retry" onclick="retryMistakes()">Practise mistakes</button><button onclick="returnHome();start()">Start another round →</button><button class="secondary" onclick="returnHome()">Return home</button></div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
+<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner"><div class="resultHero"><small>ROUND COMPLETE</small><strong id="resultScore"></strong><div id="resultCount"></div><div id="resultStreak"></div><button id="roundAwards" hidden></button><p id="resultComparison"></p></div><div id="resultMaster"></div><div class="resultRows"><h2>Changes in your statistics</h2><p class="muted">This round, lifetime accuracy, and change in percentage points.</p><div id="resultChanges"></div></div><div class="resultActions"><button id="retry" onclick="retryMistakes()">Practise mistakes</button><button onclick="returnHome();start()">Start another round →</button><button class="secondary" onclick="returnHome()">Return home</button></div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><dialog id="cabinet" aria-labelledby="caseTitle">
+  <div id="caseHead"><div><h2 id="caseTitle">Trophy cabinet</h2><span id="caseCount"></span></div><button id="closeCase">Close</button></div>
+  <main>
+    <div id="caseFilters" role="group" aria-label="Filter trophies">
+      <button data-view="all">All</button><button data-view="earned">Earned</button><button data-view="locked">Locked</button>
+    </div>
+    <p id="caseInfo">Only practice since trophies were introduced counts. Awards stay unlocked in this browser, separately from statistics and their backups. Share sends the award and game link to your device’s share menu or copies the message. Your scores stay private.</p>
+    <p id="caseStatus" role="status"></p>
+    <div id="caseList"></div>
+  </main>
+</dialog>
+<div id="awardToast" role="status" hidden></div>
+<dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
 function togglePanel(id){let open=$(id).hidden;closePanels();$(id).hidden=!open;$(id+"Toggle").setAttribute("aria-expanded",String(open));if(open){
   if (id === 'statistics') {
     showStats();
@@ -1068,6 +1117,7 @@ function gradeAnswer(answers,choice){
   } catch (error) {
     $('feedback').append(' Storage full or unavailable. Export your statistics before leaving.');
   }
+  trophies.answer();
 };
 function advance(){
   if (!locked || i >= total || !checkRoundOwner()) return;
@@ -1075,7 +1125,7 @@ function advance(){
   if (i+1 < total) {i++;addQuestion();render();return}
   return commitProgress(finishRound);
 };
-function finishRound(h){i++;if(h.length>=10)h.shift();h.push({score,total:round.length,date:new Date().toLocaleDateString()});localStorage.setItem('greekHistory',JSON.stringify(h.slice(-10)));localStorage.removeItem('greekResume22');clearPause();$('quiz').hidden=true;showHistory();showResults(h);$('retry').hidden=!mistakes.length;mastery()};
+function finishRound(h){i++;if(h.length>=10)h.shift();h.push({score,total:round.length,date:new Date().toLocaleDateString()});localStorage.setItem('greekHistory',JSON.stringify(h.slice(-10)));localStorage.removeItem('greekResume22');clearPause();$('quiz').hidden=true;showHistory();showResults(h);trophies.finish();$('retry').hidden=!mistakes.length;mastery()};
 function retryMistakes(){claimRound();retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();beforeRound=snapshot();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
 function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails();updateCheckLabel()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;showGradedProgress()}restoring=false;saveRound()}
 function exportStats(){let data={version:23,stats,history:JSON.parse(localStorage.getItem('greekHistory')||'[]')};let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='greek-practice-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -1163,4 +1213,245 @@ document.addEventListener('keydown', e => {
 // All choices are saved as they change. Never write an old snapshot on tab close.
 window.addEventListener('pageshow',checkRoundOwner);
 mastery();
+
+// Achievement progress is independent of learning records and never seeded from them.
+const trophies = (() => {
+  const storageKey = 'greekTrophies26';
+  const tiers = [
+    ['Bronze','#ffdfae','#cf824c','#73391f','#622d20'],
+    ['Silver','#ffffff','#abbfd6','#516a87','#234061'],
+    ['Gold','#fff6bc','#efb234','#9e5519','#593311'],
+    ['Legendary','#fff3c1','#ffc74b','#a25d24','#37205d']
+  ];
+  const series = [
+    ['rounds',[1,10,50,200],['First Steps','The Agora','The Academy','Archon'],n=>'Complete '+(n===1?'a round':n+' rounds')+' of 10 or more questions.'],
+    ['perfect',[10,25,50,100],['Flawless','Laurel of Delphi','Golden Laurel','Perfection'],n=>'Finish a perfect round of at least '+n+' questions.'],
+    ['streak',[5,10,25,100],['First Spark','Torchbearer','Unstoppable','Leonidas'],n=>'Get '+n+' answers right in a row.'],
+    ['attempts',[50,250,1000,5000],['Scribe','Archivist','Scholar','Marathon'],n=>'Answer '+n.toLocaleString('en-US')+' questions.'],
+    ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Parse '+n.toLocaleString('en-US')+' Greek words correctly.'],
+    ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Get '+n.toLocaleString('en-US')+' multiple-choice questions right.'],
+    ['mastery',[25,100,200,words.length],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
+    ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Bring '+n+(n===1?' card':' different cards')+' from Struggling to Mastered in the same direction.']
+  ];
+  // Engraved motifs, drawn in a shared 100-unit coordinate system.
+  const art = [
+    '<path d="M31 28H69L66 49Q64 60 53 63V72H65L69 78H31L35 72H47V63Q36 60 34 49Z"/><path fill="none" stroke-width="4" d="M32 34H22Q22 54 36 54M68 34H78Q78 54 64 54"/><path fill="var(--night)" d="M50 33L53 40L61 41L55 46L57 54L50 50L43 54L45 46L39 41L47 40Z"/>',
+    '<path d="M21 40L36 49L40 32L50 46L60 32L64 49L79 40L69 65H31Z M31 69H69V75H31Z"/><path fill="var(--night)" d="M50 48L56 56L50 63L44 56Z"/><circle cx="50" cy="28" r="5"/>',
+    '<path d="M49 54Q25 46 44 28L45 37Q55 27 51 16Q75 38 59 50L55 52Q62 43 53 36Q54 43 48 45Z M33 55H67L61 62H39Z M43 65H57L53 82H47Z"/>',
+    '<path d="M29 29H68Q61 30 61 40V69Q61 76 70 76H31Q39 75 39 67V39Q39 29 29 29Z"/><path d="M29 29Q20 31 25 42H38V38Q38 29 29 29M62 39H76Q78 29 69 29Q62 29 62 39M39 65H25Q22 76 31 76Q39 76 39 65"/><path fill="none" stroke="var(--night)" stroke-width="3" d="M43 41H57M43 48H57M43 55H54"/>',
+    '<path d="M28 24L43 32Q50 28 57 32L72 24L69 46Q81 63 50 80Q19 63 31 46Z"/><g fill="var(--night)"><circle cx="40" cy="45" r="10"/><circle cx="60" cy="45" r="10"/><path d="M46 55H54L50 62Z M38 61L46 67L45 71L38 65M62 61L54 67L55 71L62 65"/></g><circle cx="41" cy="44" r="3"/><circle cx="59" cy="44" r="3"/>',
+    '<path d="M22 60Q46 65 78 55L67 71H34Z M49 24V58H25Q39 49 49 24M54 29Q69 39 71 54H54Z M54 21L70 25L54 29Z"/><path fill="none" stroke-width="3" d="M29 77Q35 73 42 77T56 77T70 77"/>',
+    '<path d="M20 38L50 20L80 38Z M22 41H78V46H22Z M27 49H34V68H27Z M40 49H47V68H40Z M53 49H60V68H53Z M66 49H73V68H66Z M23 71H77V75H23Z M19 78H81V81H19Z"/><circle fill="var(--night)" cx="50" cy="31" r="3"/>',
+    '<path d="M48 68Q22 56 19 30L35 44L29 25L43 40L50 54Q58 37 50 34L57 27L68 31L60 35L57 47L76 25L67 46L83 33Q77 57 54 68L62 77L51 73L46 83L43 73L35 77Z"/><path fill="none" stroke="var(--night)" stroke-width="2" d="M27 42L44 58M72 46L56 60"/>'
+  ];
+  function medal(index,tier){
+    const [,light,mid,shadow,night]=tiers[tier];
+    const leaves=Array.from({length:4+tier},(_,j)=>`<path transform="rotate(${j*16-52} 50 50)" d="M11 54Q3 48 8 39Q15 44 11 54Z"/>`).join('');
+    const stars=Array.from({length:tier+1},(_,j)=>`<path transform="translate(${50+10*(j-tier/2)} 100)" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z"/>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" width="500" height="560" style="--night:${night}">
+    <defs><linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="${mid}"/><stop offset=".28" stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset=".82" stop-color="${shadow}"/><stop offset="1" stop-color="${light}"/></linearGradient></defs>
+    <path fill="${night}" d="M24 69H76L83 111L50 103L17 111Z"/>
+    <g fill="url(#metal)">${stars}<circle cx="50" cy="50" r="46" stroke="${shadow}"/>
+    <circle cx="50" cy="50" r="40" fill="${night}" stroke="${light}" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="${mid}" stroke-dasharray="${tier===3?'2 2':'1 4'}"/>
+    <g stroke="${light}" stroke-width=".65" stroke-linejoin="round">${art[index]}</g>
+    <g stroke="${shadow}" stroke-width=".6">${leaves}<g transform="translate(100 0) scale(-1 1)">${leaves}</g></g>
+    ${tier===3?'<path fill="#81e7ec" stroke="#fffac1" d="M50 0L57 9L50 18L43 9Z M50 82L56 90L50 98L44 90Z"/>':''}</g></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  const awards = tiers.flatMap(([tier],t)=>series.map(([key,goals,names,describe],j)=>({
+    id:key+'-'+t, key, tier, goal:goals[t], title:names[t], description:describe(goals[t]), icon:medal(j,t)
+  })));
+
+  function load(){
+    const saved=localStorage.getItem(storageKey);
+    return saved ? JSON.parse(saved) : {
+      earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
+      parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
+    };
+  }
+  function values(data){
+    return {...data, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
+  }
+  let timer, notice='', filter='all';
+  function notify(ids){
+    const first=awards.find(a=>a.id===ids[0]);
+    const toast=$('awardToast');
+    toast.innerHTML=`<img alt="" src="${first.icon}"><div><small>Trophy unlocked</small><b>${first.title}${ids.length>1?' + '+(ids.length-1)+' more':''}</b></div>`;
+    toast.hidden=false;
+    clearTimeout(timer);
+    timer=setTimeout(()=>toast.hidden=true,3200);
+  }
+  function progress(finished=false){
+    try {
+      const data=load();
+      if (finished) {
+        // No credit for rounds partly played before installation, or short retries.
+        if (data.round!==roundId || data.count!==total || data.finished || total<10) return;
+        data.finished=true;
+        data.rounds++;
+        if (data.right===total) data.perfect=Math.max(data.perfect,total);
+      } else {
+        if (data.round!==roundId) {
+          data.round=roundId;
+          data.count=data.right=0;
+          data.last=-1;
+          data.finished=false;
+          data.newAwards=[];
+        }
+        if (i<=data.last) return;
+        data.last=i;
+        const correct=roundCorrect[i];
+        const word=round[i];
+        const dir=answerMode==='reverse'?'reverse':'normal';
+        const side=dir+'|'+word;
+        const band=level('Word: '+word,dir);
+        data.count++;
+        data.attempts++;
+        data.run=correct?data.run+1:0;
+        data.streak=Math.max(data.streak,data.run);
+        if (band===0) data.struggling[side]=true;
+        if (correct) {
+          data.right++;
+          data[dir==='reverse'?'choice':'parse']++;
+          if (band===4) {
+            data.mastered[word]=true;
+            if (data.struggling[side]) data.recovered[word]=true;
+          }
+        }
+      }
+      const counts=values(data);
+      const unlocked=[];
+      for (const a of awards) {
+        if (!data.earned[a.id] && counts[a.key]>=a.goal) {
+          data.earned[a.id]=Date.now();
+          unlocked.push(a.id);
+          data.newAwards.push(a.id);
+        }
+      }
+      localStorage.setItem(storageKey,JSON.stringify(data));
+      if (unlocked.length) notify(unlocked);
+    } catch {
+      notice='Trophy progress could not be saved on this device.';
+    }
+  }
+  function finish(){
+    progress(true);
+    const button=$('roundAwards');
+    button.hidden=true;
+    try {
+      const data=load();
+      if (data.round===roundId && data.newAwards.length) {
+        button.textContent='View trophies · '+data.newAwards.length+' new';
+        button.hidden=false;
+      }
+    } catch { /* An unavailable cabinet must never interrupt a round. */ }
+  }
+  function renderCase(){
+    const data=load(), counts=values(data);
+    $('caseCount').textContent=awards.filter(a=>data.earned[a.id]).length+' of '+awards.length+' unlocked';
+    $('caseStatus').textContent=notice;
+    for (const b of $('caseFilters').children) b.setAttribute('aria-pressed',b.dataset.view===filter);
+    const list=awards.filter(a=>filter==='all'||(filter==='earned')===!!data.earned[a.id]);
+    if (filter==='earned') list.sort((a,b)=>data.earned[b.id]-data.earned[a.id]);
+    $('caseList').innerHTML=list.map(a=>{
+      const date=data.earned[a.id], value=Math.min(counts[a.key],a.goal);
+      return `<article class="prize${date?'':' locked'}">
+        <img src="${a.icon}" alt=""><small>${a.tier} · ${date?'Earned':'Locked'}</small>
+        <h3>${a.title}</h3><p>${a.description}</p>
+        ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
+          <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
+          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${value} / ${a.goal}</span>`}
+      </article>`;
+    }).join('') || (filter==='earned'?'Complete a round of at least 10 questions to earn your first trophy.':'All trophies unlocked!');
+  }
+  function open(view){
+    filter=view;
+    $('awardToast').hidden=true;
+    $('cabinet').showModal();
+    $('cabinet').scrollTop=0;
+    try {renderCase()} catch { $('caseStatus').textContent='Trophies unavailable. Check browser storage.'; }
+  }
+  $('caseFilters').onclick=e=>{
+    if (e.target.dataset.view) {filter=e.target.dataset.view;renderCase()}
+  };
+  $('trophyButton').onclick=()=>open('all');
+  $('trophyButton').querySelector('img').src=awards.find(a=>a.id==='rounds-2').icon;
+  $('roundAwards').onclick=()=>open('earned');
+  $('closeCase').onclick=()=>$('cabinet').close();
+  window.addEventListener('storage',e=>{
+    if (e.key===storageKey && $('cabinet').open) renderCase();
+  });
+
+  const url='https://jarno527.github.io/Education-Games/greek-practice-v26.html';
+  async function awardImage(a){
+    const canvas=document.createElement('canvas');
+    canvas.width=1200;
+    canvas.height=900;
+    const ctx=canvas.getContext('2d');
+    const img=new Image();
+    img.src=a.icon;
+    await img.decode();
+    const gradient=ctx.createRadialGradient(600,310,10,600,310,710);
+    gradient.addColorStop(0,'#2a537c');
+    gradient.addColorStop(1,'#0e203c');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,1200,900);
+    ctx.strokeStyle='#d8b579';
+    ctx.lineWidth=3;
+    ctx.strokeRect(36,36,1128,828);
+    ctx.lineWidth=1;
+    ctx.strokeRect(46,46,1108,808);
+    ctx.textAlign='center';
+    ctx.fillStyle='#ffe3ae';
+    ctx.font='bold 26px sans-serif';
+    ctx.fillText('G R E E K   P A R S I N G   P R A C T I C E',600,114);
+    ctx.drawImage(img,425,150,350,392);
+    ctx.fillText(a.tier.toUpperCase()+'   ·   TROPHY UNLOCKED',600,606);
+    ctx.fillStyle='white';
+    ctx.font='bold 72px Georgia, serif';
+    ctx.fillText(a.title,600,700,1020);
+    ctx.font='32px sans-serif';
+    ctx.fillText(a.description,600,774,1020);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
+  }
+  $('caseList').onclick=async e=>{
+    const b=e.target.dataset;
+    const a=awards.find(x=>x.id===(b.share||b.download));
+    if (!a) return;
+    const text='I earned '+a.title+' ('+a.tier+') in Greek Parsing Practice! '+a.description;
+    const status=$('caseStatus');
+    status.textContent='';
+    try {
+      const fileName='greek-'+a.id+'.png';
+      if (b.download) {
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(await awardImage(a));
+        link.download=fileName;
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        return;
+      }
+      if (navigator.share) {
+        let payload={title:a.title,text,url};
+        if (navigator.canShare) {
+          const files=[new File([await awardImage(a)],fileName,{type:'image/png'})];
+          const card={title:a.title,text:text+' '+url,files};
+          if (navigator.canShare(card)) payload=card;
+        }
+        await navigator.share(payload);
+      } else {
+        await navigator.clipboard.writeText(text+' '+url);
+        e.target.textContent='Copied!';
+        setTimeout(()=>e.target.textContent='Share',2200);
+      }
+    } catch(error) {
+      if (error.name==='AbortError') return;
+      status.textContent=b.share ? 'Copy this message to share — '+text+' '+url : 'Could not save the image. Try Share instead.';
+      status.scrollIntoView({block:'nearest'});
+    }
+  };
+  return {answer:()=>progress(false),finish};
+})();
+
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
