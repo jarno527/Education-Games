@@ -1749,7 +1749,7 @@ const trophies = (() => {
       if (studying) {
         panel.querySelector('[aria-controls="cabinet"]').onclick=()=>{
           replay.close();
-          open('earned');
+          openCabinet();
         };
       }
       replay.showModal();
@@ -1799,9 +1799,9 @@ const trophies = (() => {
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
   let backTarget;
-  function open(view){
+  function openCabinet(){
     backTarget=$('quiz').hidden ? ($('results').hidden ? $('trophyButton') : $('roundAwards')) : (locked ? $('next') : $('check'));
-    filter=view;
+    filter='all';
     $('cabinet').hidden=false;
     for (const el of document.body.children) {
       if (el!==$('cabinet') && el!==replay && !el.inert && !el.matches('script,style')) {
@@ -1816,9 +1816,9 @@ const trophies = (() => {
   $('caseFilters').onclick=e=>{
     if (e.target.dataset.view) {filter=e.target.dataset.view;renderCase()}
   };
-  $('trophyButton').onclick=()=>open('all');
+  $('trophyButton').onclick=openCabinet;
   $('trophyButton').querySelector('img').src=awards.find(a=>a.id==='rounds-2').icon;
-  $('roundAwards').onclick=()=>open($('awardReveal').hidden?'all':'earned');
+  $('roundAwards').onclick=openCabinet;
   $('closeCase').onclick=()=>{
     $('cabinet').hidden=true;
     for (const el of suspended.splice(0)) el.inert=false;
