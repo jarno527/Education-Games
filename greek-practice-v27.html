@@ -1912,6 +1912,7 @@ const trophies = (() => {
     ['Gold','#fff6bc','#efb234','#9e5519','#593311'],
     ['Legendary','#fff3c1','#ffc74b','#a25d24','#37205d']
   ];
+  const coreWords=new Set(bank.filter(x=>family(x)!=='mi').map(x=>x.w));
   const series = [
     ['rounds',[1,10,50,200],['First Steps','The Agora','The Academy','Archon'],n=>'Complete '+(n===1?'a round':n+' rounds')+' of 10 or more questions. Mistake retries excluded.'],
     ['perfect',[10,25,50,100],['Flawless','Laurel of Delphi','Golden Laurel','Perfection'],n=>'Finish a perfect round of at least '+n+' questions. Mistake retries excluded.'],
@@ -1919,7 +1920,7 @@ const trophies = (() => {
     ['attempts',[50,250,1000,5000],['Scribe','Archivist','Scholar','Marathon'],n=>'Answer '+n.toLocaleString('en-US')+' questions.'],
     ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Earn '+n.toLocaleString('en-US')+' parsing points. Correct answers earn 1 point, or 2 in Mixed.'],
     ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Earn '+n.toLocaleString('en-US')+' multiple-choice points. Correct answers earn 1 point, or 2 in Mixed.'],
-    ['mastery',[25,100,200,words.length],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
+    ['mastery',[25,100,200,coreWords.size],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
     ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Recover '+n+(n===1?' card':' different cards')+' from Struggling. Master that direction or get 10 straight across both directions, including 3+ in the struggling one.']
   ];
   // Engraved motifs, drawn in a shared 100-unit coordinate system.
@@ -2007,6 +2008,7 @@ const trophies = (() => {
       phoenix
     ]
   ];
+  art[3].push('<path fill="none" stroke="url(#metal)" stroke-width="4" d="M24 61L34 35L44 61M28 51H40M51 60H60C44 40 65 28 74 40Q81 49 70 60H79"/><path d="M50 22L53 28L60 29L53 32L50 38L47 32L40 29L47 28Z"/>');
   function medal(index,tier,elite=false){
     const [,light,mid,shadow,night]=tiers[tier];
     const leaves=Array.from({length:4+tier},(_,j)=>`<path transform="rotate(${j*16-52} 50 50)" d="M11 54Q3 48 8 39Q15 44 11 54Z"/>`).join('');
@@ -2036,23 +2038,39 @@ const trophies = (() => {
     id:key+'-'+t, key, tier, goal:goals[t], title:names[t], description:describe(goals[t]), icon:medal(j,t)
   })));
 
-  const targets={
+  const originalTargets={
     rounds:[100,250,500,1000], perfect:[10,25,50,100], streak:[50,75,100,150],
     attempts:[1000,2500,5000,10000], parse:[500,1000,2500,5000], choice:[500,1000,2500,5000],
     mastery:[200,275,350,400], recover:[25,50,100,200]
   };
+  // Perfect rounds and simultaneous mastery measure different achievements.
+  const targets={
+    ...originalTargets,
+    rounds:[250,400,650,1000], streak:[125,150,175,200],
+    attempts:[6000,7500,9000,11000], parse:[1500,2250,3500,5000],
+    choice:[1500,2250,3500,5000], recover:[65,90,140,200]
+  };
   const elite=classic.map((base,i)=>{
     const j=i%series.length, t=Math.floor(i/series.length);
-    const goal=targets[base.key][t];
+    const goal=targets[base.key][t], originalGoal=originalTargets[base.key][t];
     const key=({perfect:'perfectRounds',mastery:'peakMastery'})[base.key] || base.key;
     const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
       key==='peakMastery' ? `Master ${goal} cards at once with 10+ attempts each. Ten straight correct across directions also qualifies.` :
       series[j][3](goal);
-    return {...base,id:'elite-'+base.id,requires:base.id,title:'Elite '+base.title,key,goal,description,icon:medal(j,t,true)};
+    return {...base,id:'elite-'+base.id,requires:base.id,title:'Elite '+base.title,key,goal,description,
+      originalGoal,originalDescription:goal===originalGoal?description:series[j][3](originalGoal),icon:medal(j,t,true)};
   });
   const olympus={id:'olympus',key:'collection',goal:classic.length+elite.length,title:'Crown of Olympus',
     tier:'Mythic',description:'Earn every Classic and Elite trophy.',icon:'crown-v26.webp'};
-  const awards=[...classic,...elite,olympus];
+  // Keep mastery-3 and its Elite prerequisite stable across v26 imports.
+  const coreAward=classic.find(a=>a.id==='mastery-3');
+  coreAward.key='coreMastery';
+  coreAward.description=`Master all ${coreWords.size} original λύω and noun cards in either direction.`;
+  const expanded={id:'expanded',key:'mastery',goal:words.length,title:'Alpha to Omega',
+    tier:'Legendary',description:`Master all ${words.length.toLocaleString('en-US')} cards, including μι-verbs. Optional for the Crown.`,
+    icon:medal(8,3)};
+  const crownAwards=[...classic,...elite];
+  const awards=[...crownAwards,expanded,olympus];
   function qualifiedCards(){
     return words.filter(word=>{
       const key='Word: '+word;
@@ -2067,18 +2085,20 @@ const trophies = (() => {
     const saved=localStorage.getItem(storageKey);
     return saved ? withElite(JSON.parse(saved)) : {
       perfectRounds:0,peakMastery:0,mixedParse:0,mixedChoice:0,
-      earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
+      originalElite:[], earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
       parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
     };
   }
   // Keep permanent progress only. The unfinished round is not part of a stats backup.
   const counters = ['attempts','rounds','perfect','streak','run','parse','choice'];
   function withElite(data){
-    return {perfectRounds:data.perfect?1:0,peakMastery:0,mixedParse:0,mixedChoice:0,...data};
+    // Older records predate the threshold change. Keep their unlock dates and criteria.
+    const originalElite=data.originalElite ?? elite.filter(a=>data.earned?.[a.id]).map(a=>a.id);
+    return {originalElite,perfectRounds:data.perfect?1:0,peakMastery:0,mixedParse:0,mixedChoice:0,...data};
   }
   function backup(data=load()){
     data=withElite(data);
-    const keys = [...counters,'mixedParse','mixedChoice','perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
+    const keys = [...counters,'originalElite','mixedParse','mixedChoice','perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
     if (data.recoveryRuns) keys.push('recoveryRuns');
     return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
@@ -2115,12 +2135,20 @@ const trophies = (() => {
     if (data.streak>correct || counts.mastery>correct ||
         Object.keys(data.recovered).some(word=>(!data.mastered[word] && !mixedRecovery(data,word)) ||
           !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
-    return awards.every(a=>!Object.hasOwn(data.earned,a.id) || ((!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal));
+    if (!Array.isArray(data.originalElite) || data.originalElite.length>elite.length ||
+        !data.originalElite.every(id=>data.earned[id] && elite.some(a=>a.id===id))) return false;
+    return awards.every(a=>!Object.hasOwn(data.earned,a.id) || ((!a.requires || data.earned[a.requires]) &&
+      counts[a.key]>=(data.originalElite.includes(a.id)?a.originalGoal:a.goal)));
+  }
+  function displayedAward(a,data){
+    if (!a?.requires || !(data || load()).originalElite.includes(a.id)) return a;
+    return {...a,goal:a.originalGoal,description:a.originalDescription};
   }
   function values(data){
     // Only trophy thresholds and progress bars use points. Keep raw totals for backups.
     return {...data, parse:data.parse+data.mixedParse, choice:data.choice+data.mixedChoice,
-      collection:awards.filter(a=>a!==olympus && data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
+      coreMastery:Object.keys(data.mastered).filter(word=>coreWords.has(word)).length,
+      collection:crownAwards.filter(a=>data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
   }
   let notice='', filter='all', collection='Classic';
   const priority=a=>a===olympus?10:tiers.findIndex(t=>t[0]===a.tier)*2+Number(!!a.requires);
@@ -2197,7 +2225,7 @@ const trophies = (() => {
       for (const a of awards) {
         if (!data.earned[a.id] && (!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal) {
           data.earned[a.id]=Date.now();
-          if (a!==olympus) counts.collection++;
+          if (a!==olympus && a!==expanded) counts.collection++;
           unlocked.push(a.id);
           data.newAwards.push(a.id);
         }
@@ -2317,6 +2345,7 @@ const trophies = (() => {
   }
   const replay=$('replay');
   function celebrate(panel,featured,others=[],studying=false){
+    featured=displayedAward(featured);
     const legendary=featured.tier==='Legendary' || featured===olympus;
     const playing=panel.parentElement===replay;
     panel.classList.toggle('legendary',legendary);
@@ -2370,7 +2399,7 @@ const trophies = (() => {
     const spot=$('closestAward');
     spot.hidden=!closest || filter==='earned';
     spot.innerHTML=closest ? `<img src="${closest.icon}" alt=""><div>
-      <small>Closest to unlocking · ${closest.requires?'Elite':'Classic'} · ${closest.tier}</small>
+      <small>Closest to unlocking · ${closest===expanded?'Bonus':closest.requires?'Elite':'Classic'} · ${closest.tier}</small>
       <h3>${closest.title}</h3><p>${closest.description}</p>
       <progress aria-label="${closest.title}" max="${closest.goal}" value="${counts[closest.key]}"></progress>
       <b>${counts[closest.key]} / ${closest.goal}</b></div>` : '';
@@ -2400,6 +2429,7 @@ const trophies = (() => {
     const list=selected.filter(a=>filter==='all'||(filter==='earned')===!!data.earned[a.id]);
     if (filter==='earned') list.sort((a,b)=>data.earned[b.id]-data.earned[a.id]);
     function awardCard(a){
+      a=displayedAward(a,data);
       const date=data.earned[a.id], value=Math.min(counts[a.key],a.goal);
       const [,,accent,shade]=tiers.find(t=>t[0]===a.tier);
       const metal=a.tier==='Legendary'?'#af89ec':accent;
@@ -2411,10 +2441,12 @@ const trophies = (() => {
           `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
     }
+    const showBonus=collection==='Classic' && (filter==='all'||(filter==='earned')===!!data.earned.expanded);
+    const bonus=showBonus ? '<h3>Expanded deck · Bonus</h3>'+awardCard(expanded) : '';
     $('caseList').innerHTML=tiers.map(([tier])=>{
       const group=list.filter(a=>a.tier===tier);
       return group.length ? `<h3>${tier}</h3>`+group.map(awardCard).join('') : '';
-    }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
+    }).join('') + bonus || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
@@ -2498,7 +2530,7 @@ const trophies = (() => {
       return;
     }
     const b=e.target.dataset;
-    const a=awards.find(x=>x.id===(b.share||b.download));
+    const a=displayedAward(awards.find(x=>x.id===(b.share||b.download)));
     if (!a) return;
     const text='I earned '+a.title+' ('+a.tier+') in Greek Parsing Practice! '+a.description;
     const status=$('caseStatus');
@@ -2543,7 +2575,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild27 = 2;
+const practiceBuild27 = 3;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
