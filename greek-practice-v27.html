@@ -166,6 +166,22 @@ body:has(#quiz:not([hidden]))>p{display:none}
 body:has(#cabinet:not([hidden])){overflow:hidden}
 #cabinet{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:90;background:#f7f8fa;color:var(--ink);padding:clamp(16px,3vw,44px);margin:0;border:0;border-radius:0;max-width:none;width:100%}
 @media(max-width:500px){#cabinet{padding:16px}}
+#olympus{position:relative;display:flex;align-items:center;gap:clamp(12px,3vw,36px);padding:18px clamp(14px,4vw,48px);margin-bottom:14px;border-radius:20px;color:white;background:radial-gradient(circle at 14% 45%,#76459c,transparent 30%),linear-gradient(115deg,#361954,#1c133d);box-shadow:inset 0 0 0 1px #bb9048}
+#olympus img{width:clamp(76px,15vw,158px)}
+#olympus:not([data-award]) img{filter:brightness(.17) drop-shadow(0 0 8px #e1beff66)}
+#olympus div{flex:1;min-width:0}
+#olympus small{font:bold 11px system-ui;letter-spacing:.15em;color:#ffda91}
+#olympus h3{font:600 clamp(23px,4vw,41px) Georgia,serif;margin:5px 0;color:#fff1cc}
+#olympus p{margin:5px 0 10px;font-size:15px;color:#ece4fb}
+#olympus progress{width:75%;height:12px;accent-color:#ffcf61;margin-right:10px}
+#olympus[data-award]{cursor:pointer}
+#collections{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#collections button{background:#ffffff15;border:1px solid #ffffff45;color:white}
+#collections button[aria-pressed=true]{background:white;color:#1b3559}
+@media(prefers-reduced-motion:no-preference){
+ #olympus[data-award] img,.prize.elite[data-award] img{animation:gleam 5s ease-in-out infinite}
+ @keyframes gleam{0%,65%,100%{filter:drop-shadow(0 3px 6px #11062d66)}80%{filter:brightness(1.18) drop-shadow(0 0 10px #ffda80)}}
+}
 #caseHead{background:radial-gradient(ellipse at top right,#315781,transparent 65%),linear-gradient(120deg,#0d203e,#19365c);border-radius:20px;padding:clamp(18px,3vw,32px);color:white;margin-bottom:22px;box-shadow:0 8px 22px #10294a17}
 #caseHead #caseCount{font-size:clamp(18px,2vw,24px)}
 #caseStreaks{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:#e5edfc;font-size:15px}
@@ -257,7 +273,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 @media(max-height:500px){#replay .featuredMedal{width:20dvh}#replay .reveal{padding:16px}}
 .prize[data-award]{cursor:pointer;position:relative}
 .prize[data-award]:hover{box-shadow:0 5px 20px #162b5133}
-.prize .awardActions{position:relative;z-index:1}
+#olympus .awardActions,.prize .awardActions{position:relative;z-index:1}
 #cabinet .playAward{background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0}
 .playAward:after{content:"";position:absolute;inset:0;border-radius:14px}
 .playAward:focus-visible:after{outline:3px solid #2876bc}
@@ -281,6 +297,30 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
   @keyframes awardSun{from{transform:rotate(-85deg)}}
 }
 
+
+.reveal.mythic{overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#a45636,#500c53 38%,#280333 80%);border:2px solid #efbc55}
+.reveal.mythic:before{inset:2px;border-color:#fff2b7aa}
+.mythic .featuredMedal{aspect-ratio:1}
+.mythic .featuredMedal:before{inset:-28%;background:repeating-conic-gradient(#ffed96aa 0deg,transparent 3deg 13deg);mask-image:radial-gradient(black 24%,transparent 56%)}
+#replay:has(.mythic){width:min(92vw,88dvh,840px);min-width:min(90vw,440px)}
+#replay:has(.mythic)::backdrop{background:#17102e77}
+#replay .mythic{padding:clamp(14px,3dvh,34px) 12px}
+#replay .mythic .featuredMedal{width:min(78%,50dvh,510px);margin:8px auto}
+#replay .mythic small{font-size:clamp(11px,min(2.7vw,2.7dvh),24px);letter-spacing:.15em;color:#ffdf80}
+#replay .mythic h2{font:800 clamp(24px,min(7vw,5.6dvh),58px)/1.1 system-ui;letter-spacing:-.04em;color:white}
+#replay .mythic p{font-size:clamp(14px,min(4vw,2.6dvh),23px);color:white;max-width:none}
+#replay .mythic button:first-of-type{background:linear-gradient(#ffe696,#edb536);box-shadow:inset 0 0 0 1px #fff3ae;color:#311609;font-size:clamp(15px,2.3dvh,22px);padding:12px 24px}
+#replay .mythic button:focus:not(:focus-visible){outline:none}
+@media(max-height:540px){#replay .mythic .featuredMedal{width:max(54px,calc(90dvh - 202px))}}
+@media(prefers-reduced-motion:no-preference){
+ .mythic .featuredMedal:before{animation:olympRays 54s linear infinite}
+ .mythic .featuredMedal i{position:absolute;width:11%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);opacity:0;animation:gemFlash 3.8s ease-in-out infinite;left:45%;top:5%}
+ .mythic i:nth-of-type(2){left:47%;top:42%;animation-delay:1s}
+ .mythic i:nth-of-type(3){left:28%;top:45%;animation-delay:2.1s}
+ .mythic i:nth-of-type(4){left:70%;top:47%;animation-delay:2.7s}
+ @keyframes olympRays{to{transform:rotate(360deg)}}
+ @keyframes gemFlash{0%,28%,100%{opacity:0;transform:scale(.1)}14%{opacity:1;transform:scale(1.2) rotate(40deg)}}
+}
 #families,#miList{display:flex;flex-wrap:wrap;gap:10px}
 #settings #families label,#settings #miList label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;background:#edf2f9;border-radius:8px}
 #families select,#miList input{width:auto;margin:0}
@@ -311,7 +351,11 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
       <h2 id="caseTitle">Trophy cabinet</h2>
     </div>
     <section>
+    <div id="olympus"></div>
     <div id="caseHead">
+      <div id="collections" role="group" aria-label="Trophy collection">
+        <button data-set="Classic"></button><button data-set="Elite"></button>
+      </div>
       <span id="caseCount"></span>
       <div id="caseStreaks">
         <span>Current streak <b id="caseCurrent"></b></span>
@@ -552,7 +596,7 @@ $('choices').innerHTML=tenses.map(t=>`<tr><th scope="row">${t}</th>${forms.map(f
 $('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefsV27')||'{}');saved.eliminate=$('eliminate').value;localStorage.setItem('greekPrefsV27',JSON.stringify(saved))});
 let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const validFor=w=>[...new Map(bank.filter(x=>x.w===w).map(x=>[parseId(x),x])).values()];
 $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid parsings']].map(([k,label])=>`<label>${label} <select id="weight_${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(prefs?.answerWeights?.[k]??(k==='any'?1:0))?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
-function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound()}
+function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound();$('at').focus({preventScroll:true})}
 function preset(weight){categories.forEach(o=>$(o.k).value=weight);savePreferences()}
 function savePreferences(event){
   if ($('err').textContent) $('err').textContent = roundError();
@@ -1652,9 +1696,68 @@ async function importStats(file){
   }
 }
 $('direction').value=localStorage.getItem('greekDirectionV27')||'normal';$('direction').onchange=()=>localStorage.setItem('greekDirectionV27',$('direction').value);$('resume').hidden=!localStorage.getItem('greekResume27');$('fields').addEventListener('change',saveRound);
+// Greek input produces Greek characters, but the parsing labels are English.
+// Match physical QWERTY keys and leave native English type-ahead alone.
+// Some keyboards supply a Greek character without a physical key code.
+const greekKeys = new Map([...'ςερτυθιοπασδφγηξκλζχψωβνμ'].map((ch,i)=>[ch,'wertyuiopasdfghjklzxcvbnm'[i]]));
+let parsePrefix='', lastLetterTime=0;
+$('fields').addEventListener('pointerdown',()=>{ parsePrefix=''; });
+$('fields').addEventListener('focusout',()=>{ parsePrefix=''; });
+$('fields').addEventListener('keydown', e=>{
+  const field=e.target;
+  if (locked || !field.matches('select:enabled') || e.ctrlKey || e.metaKey ||
+      e.altKey || e.isComposing || e.defaultPrevented) return;
+  if (!/^\p{Script=Greek}$/u.test(e.key)) {
+    parsePrefix='';
+    return;
+  }
+  const letter=/^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase()
+    : greekKeys.get(e.key.toLowerCase().normalize('NFD')[0]);
+  if (!letter) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  const now=performance.now();
+  if (now-lastLetterTime>1000) parsePrefix='';
+  lastLetterTime=now;
+  const options=[...field.options].filter(o=>o.value && !o.disabled && !o.hidden);
+  const matches=prefix=>options.filter(o=>o.label.toLowerCase().startsWith(prefix));
+  const longer=parsePrefix && parsePrefix!==letter ? matches(parsePrefix+letter) : [];
+  let next;
+  if (longer.length) {
+    parsePrefix+=letter;
+    next=longer[0];
+  } else {
+    parsePrefix=letter;
+    const choices=matches(letter);
+    next=choices.find(o=>o.index>field.selectedIndex) || choices[0];
+  }
+  if (!next || next.selected) return;
+  field.selectedIndex=next.index;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.dispatchEvent(new Event('change',{bubbles:true}));
+});
+
+function studyShortcutAllowed(e){
+  return !$('quiz').hidden && $('cabinet').hidden && !document.querySelector('dialog[open]') &&
+    !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing;
+}
+function confirmStudy(){
+  if (locked) advance();
+  else grade();
+}
+// Cancel autoscroll on press. Act only once, on the completed wheel click.
+document.addEventListener('mousedown', e=>{
+  if (e.button===1 && studyShortcutAllowed(e)) e.preventDefault();
+});
+document.addEventListener('auxclick', e=>{
+  if (e.button!==1 || !studyShortcutAllowed(e)) return;
+  e.preventDefault();
+  confirmStudy();
+});
 document.addEventListener('keydown', e => {
-  if ($('quiz').hidden || $('leaveDialog').open || !$('cabinet').hidden) return;
+  if (!studyShortcutAllowed(e)) return;
   const confirm = e.key === 'Enter' || e.key === ' ';
+  if (confirm && e.repeat) { e.preventDefault(); return; }
   const focus = document.activeElement;
   // Leave incomplete fields and open menus to the browser's dropdown controls.
   if (confirm && focus.matches('#fields select')) {
@@ -1667,10 +1770,12 @@ document.addEventListener('keydown', e => {
   }
   if (confirm) {
     e.preventDefault();
-    if (e.repeat) return;
-    locked ? advance() : grade();
+    confirmStudy();
   } else if (!e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
+    e.preventDefault();
     chooseReverse(+e.key - 1);
+    // Enter/Space must follow the number selection even after a mouse click.
+    $('fields').querySelector('.chosen')?.focus({preventScroll:true});
   }
 });
 // All choices are saved as they change. Never write an old snapshot on tab close.
@@ -1781,41 +1886,83 @@ const trophies = (() => {
       phoenix
     ]
   ];
-  function medal(index,tier){
+  function medal(index,tier,elite=false){
     const [,light,mid,shadow,night]=tiers[tier];
     const leaves=Array.from({length:4+tier},(_,j)=>`<path transform="rotate(${j*16-52} 50 50)" d="M11 54Q3 48 8 39Q15 44 11 54Z"/>`).join('');
     const stars=Array.from({length:tier+1},(_,j)=>`<path transform="translate(${50+10*(j-tier/2)} 100)" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z"/>`).join('');
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" width="500" height="560" style="--night:${night}">
+    const gem=['#ffad70','#3888ff','#d51b52','#63faff'][tier];
+    const wing=`<path d="M25 40L-17 19Q-14 38 6 43L-12 40Q-8 52 10 54L-5 55Q4 68 24 62Z"/>`;
+    const crest=`<path d="M28 6L22 -16L39 -6L50 -23L61 -6L78 -16L72 6Z"/><path fill="${gem}" d="M50 -15L56 -6L50 2L44 -6Z"/>`;
+    const trim=Array.from({length:24},(_,i)=>`<path transform="rotate(${15*i} 50 50)" d="M45 3V-2H53V1H49" fill="none" stroke="${light}" stroke-width="1.6"/>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${elite?'-20 -26 140 157':'0 0 100 112'}" width="500" height="560" style="--night:${night}">
     <defs><linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="${mid}"/><stop offset=".28" stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset=".82" stop-color="${shadow}"/><stop offset="1" stop-color="${light}"/></linearGradient></defs>
+    ${elite?`<g fill="url(#metal)" stroke="${shadow}">
+      <path d="M20 72L4 118L24 112L36 125L45 82M80 72L96 118L76 112L64 125L55 82"/>
+      ${tier?wing+'<g transform="translate(100 0) scale(-1 1)">'+wing+'</g>':''}
+      <circle cx="50" cy="50" r="53" fill="${night}" stroke="${mid}" stroke-width="3"/>${trim}</g>`:''}
     <path fill="${night}" d="M24 69H76L83 111L50 103L17 111Z"/>
     <g fill="url(#metal)">${stars}<circle cx="50" cy="50" r="46" stroke="${shadow}"/>
     <circle cx="50" cy="50" r="40" fill="${night}" stroke="${light}" stroke-width="1.5"/>
     <circle cx="50" cy="50" r="36" fill="none" stroke="${mid}" stroke-dasharray="${tier===3?'2 2':'1 4'}"/>
     <g color="${light}" stroke="${light}" stroke-width=".65" stroke-linejoin="round">${art[tier][index]}</g>
     <g stroke="${shadow}" stroke-width=".6">${leaves}<g transform="translate(100 0) scale(-1 1)">${leaves}</g></g>
-    ${tier===3?'<path fill="#81e7ec" stroke="#fffac1" d="M50 0L57 9L50 18L43 9Z M50 82L56 90L50 98L44 90Z"/>':''}</g></svg>`;
+    ${tier===3?'<path fill="#81e7ec" stroke="#fffac1" d="M50 0L57 9L50 18L43 9Z M50 82L56 90L50 98L44 90Z"/>':''}</g>
+    ${elite?`<g fill="url(#metal)" stroke="${shadow}">${tier>=2?crest:''}
+    <g fill="${gem}" stroke="${light}"><path d="M0 40L7 50L0 60L-7 50Z M100 40L107 50L100 60L93 50Z"/></g></g>`:''}</svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   }
-  const awards = tiers.flatMap(([tier],t)=>series.map(([key,goals,names,describe],j)=>({
+  const classic = tiers.flatMap(([tier],t)=>series.map(([key,goals,names,describe],j)=>({
     id:key+'-'+t, key, tier, goal:goals[t], title:names[t], description:describe(goals[t]), icon:medal(j,t)
   })));
 
+  const targets={
+    rounds:[100,250,500,1000], perfect:[10,25,50,100], streak:[50,75,100,150],
+    attempts:[1000,2500,5000,10000], parse:[500,1000,2500,5000], choice:[500,1000,2500,5000],
+    mastery:[200,275,350,400], recover:[25,50,100,200]
+  };
+  const elite=classic.map((base,i)=>{
+    const j=i%series.length, t=Math.floor(i/series.length);
+    const goal=targets[base.key][t];
+    const key=({perfect:'perfectRounds',mastery:'peakMastery'})[base.key] || base.key;
+    const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
+      key==='peakMastery' ? `Master ${goal} cards at once with at least 10 attempts per card in total. Both directions count.` :
+      series[j][3](goal);
+    return {...base,id:'elite-'+base.id,requires:base.id,title:'Elite '+base.title,key,goal,description,icon:medal(j,t,true)};
+  });
+  const olympus={id:'olympus',key:'collection',goal:classic.length+elite.length,title:'Crown of Olympus',
+    tier:'Mythic',description:'Earn every Classic and Elite trophy.',icon:'crown-v26.webp'};
+  const awards=[...classic,...elite,olympus];
+  function qualifiedCards(){
+    return words.filter(word=>{
+      const key='Word: '+word;
+      return (stats['normal | '+key]?.n||0)+(stats['reverse | '+key]?.n||0)>=10 && level(key)===4;
+    }).length;
+  }
   function load(){
     const saved=localStorage.getItem(storageKey);
-    return saved ? JSON.parse(saved) : {
+    return saved ? withElite(JSON.parse(saved)) : {
+      perfectRounds:0,peakMastery:0,
       earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
       parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
     };
   }
   // Keep permanent progress only. The unfinished round is not part of a stats backup.
   const counters = ['attempts','rounds','perfect','streak','run','parse','choice'];
+  function withElite(data){
+    return {perfectRounds:data.perfect?1:0,peakMastery:0,...data};
+  }
   function backup(data=load()){
-    const keys = [...counters,'earned','mastered','recovered','struggling'];
+    data=withElite(data);
+    const keys = [...counters,'perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
     return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
   function valid(data){
     const map = x => x && typeof x === 'object' && !Array.isArray(x);
     if (!map(data) || counters.some(k=>!Number.isSafeInteger(data[k]) || data[k]<0)) return false;
+    data=withElite(data);
+    if (!Number.isSafeInteger(data.perfectRounds) || data.perfectRounds<0 || data.perfectRounds>data.rounds ||
+        !!data.perfectRounds!==!!data.perfect || !Number.isSafeInteger(data.peakMastery) ||
+        data.peakMastery<0 || data.peakMastery>words.length) return false;
     if (data.run>data.streak || data.streak>data.attempts || data.parse+data.choice>data.attempts ||
         data.rounds*10>data.attempts || (data.perfect!==0 && (data.perfect<10 || data.perfect>100))) return false;
     if (!map(data.earned) || !Object.entries(data.earned).every(([id,time])=>
@@ -1826,20 +1973,23 @@ const trophies = (() => {
         ? /^(normal|reverse)\|/.test(key) && deck.has(key.split('|').slice(1).join('|'))
         : deck.has(key))))) return false;
     const counts=values(data);
+    if (counts.collection===olympus.goal && !data.earned.olympus) return false;
     const correct=data.parse+data.choice;
     // A perfect round occupies one of the completed rounds. Older retries
     // could qualify at any length from 10 through 100.
-    if (data.perfect && (!data.rounds || data.perfect>correct ||
+    if (data.perfect && (!data.rounds || data.perfect+10*(data.perfectRounds-1)>correct ||
         data.perfect+10*(data.rounds-1)>data.attempts)) return false;
     if (data.streak>correct || counts.mastery>correct ||
         Object.keys(data.recovered).some(word=>!data.mastered[word] ||
           !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
-    return awards.every(a=>!Object.hasOwn(data.earned,a.id) || counts[a.key]>=a.goal);
+    return awards.every(a=>!Object.hasOwn(data.earned,a.id) || ((!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal));
   }
   function values(data){
-    return {...data, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
+    return {...data, collection:awards.filter(a=>a!==olympus && data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
   }
-  let notice='', filter='all';
+  let notice='', filter='all', collection='Classic';
+  const priority=a=>a===olympus?10:tiers.findIndex(t=>t[0]===a.tier)*2+Number(!!a.requires);
+  awards.sort((a,b)=>priority(a)-priority(b));
   function notify(ids){
     if (!ids.length) return;
     const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
@@ -1853,7 +2003,7 @@ const trophies = (() => {
         if (retryRound || data.round!==roundId || data.count!==total || data.finished || total<10) return;
         data.finished=true;
         data.rounds++;
-        if (data.right===total) data.perfect=Math.max(data.perfect,total);
+        if (data.right===total) {data.perfectRounds++; data.perfect=Math.max(data.perfect,total)}
       } else {
         if (data.round!==roundId) {
           data.round=roundId;
@@ -1885,10 +2035,12 @@ const trophies = (() => {
         }
       }
       const counts=values(data);
+      if (!finished) data.peakMastery=counts.peakMastery=Math.max(data.peakMastery,qualifiedCards());
       const unlocked=[];
       for (const a of awards) {
-        if (!data.earned[a.id] && counts[a.key]>=a.goal) {
+        if (!data.earned[a.id] && (!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal) {
           data.earned[a.id]=Date.now();
+          if (a!==olympus) counts.collection++;
           unlocked.push(a.id);
           data.newAwards.push(a.id);
         }
@@ -1900,7 +2052,7 @@ const trophies = (() => {
     }
   }
   // Keep all decoration inside Results so it disappears on navigation.
-  function confetti(legendary,host){
+  function confetti(legendary,host,mythic){
     $('awardConfetti')?.remove();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas=document.createElement('canvas');
@@ -1910,10 +2062,17 @@ const trophies = (() => {
     const ctx=canvas.getContext('2d');
     if (!ctx) {canvas.remove();return}
     const w=canvas.width=innerWidth, h=canvas.height=innerHeight;
-    const colors=legendary ? ['#ffdb73','#fff7cf','#c495ff','#77ebec','#f7a845']
+    const colors=mythic ? ["#ffdf74","#fff6bb","#d79936"] : legendary ? ['#ffdb73','#fff7cf','#c495ff','#77ebec','#f7a845']
                            : ['#ffd064','#7ac3fd','#fb977f','#86e2c1','#fff5d6'];
-    const pieces=Array.from({length:legendary?190:78},(_,j)=>{
+    const panel=host.querySelector('.mythic');
+    const bounds=panel?.getBoundingClientRect();
+    const pieces=Array.from({length:mythic?38:legendary?190:78},(_,j)=>{
       const side=j%2?1:-1;
+      if (mythic) {
+        const edge=Math.random()*w*.24;
+        return {x:side===1?edge:w-edge,y:-20,vx:0,vy:h*(.32+.2*Math.random()),
+          delay:Math.random()*1.6,spin:2+Math.random()*3,color:colors[j%colors.length]};
+      }
       return {
         x:side===1?0:w, y:h*(.26+Math.random()*.3),
         vx:side*w*(.06+Math.random()*.45), vy:-h*(.42+Math.random()*.65),
@@ -1929,17 +2088,54 @@ const trophies = (() => {
       }
       ctx.clearRect(0,0,w,h);
       let live=false;
+      if (mythic) {
+        if (bounds) {
+          ctx.beginPath();
+          ctx.rect(0,0,w,h);
+          ctx.rect(bounds.left,bounds.top,bounds.width,bounds.height);
+          ctx.clip('evenodd');
+        }
+        live=true;
+        for (let j=0;j<6;j++){
+          const age=(now-start)/1000-j*.45;
+          if (age<0 || age>1) continue;
+          ctx.save();
+          ctx.translate(w*(j%2?.89:.11),h*(.2+j%3*.24));
+          ctx.globalAlpha=1-age;
+          ctx.strokeStyle='#ffe08a';
+          ctx.shadowColor='#ffb339';
+          ctx.shadowBlur=5;
+          ctx.lineWidth=2;
+          for(let k=0;k<48;k++){
+            const angle=k*Math.PI/24;
+            const speed=Math.min(w*.13,150)*(.7+.3*Math.sin(k*23+j));
+            ctx.beginPath();
+            for(let n=0;n<=6;n++){
+              const t=age*(.58+.07*n);
+              const radius=speed*(1-(1-t)**3);
+              ctx.lineTo(radius*Math.cos(angle),radius*Math.sin(angle)+70*t*t);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
       for (const p of pieces){
         const t=(now-start)/1000-p.delay;
         if (t<0) {live=true;continue}
-        const y=p.y+p.vy*t+.57*h*t*t;
+        const y=p.y+p.vy*t+(mythic?0:.57*h*t*t);
         if (y>h+16) continue;
         live=true;
         ctx.save();
         ctx.translate(p.x+p.vx*t+12*Math.sin(t*p.spin),y);
         ctx.rotate(t*p.spin);
         ctx.fillStyle=p.color;
-        ctx.fillRect(-4,-6,8*Math.cos(t*p.spin*.6),12);
+        if (mythic) {
+          ctx.scale(1.45+.55*Math.cos(t*p.spin),1.55);
+          ctx.strokeStyle='#fff1ad';
+          ctx.beginPath();ctx.moveTo(0,-10);ctx.quadraticCurveTo(9,0,0,10);
+          ctx.quadraticCurveTo(-9,0,0,-10);ctx.fill();ctx.stroke();
+        } else ctx.fillRect(-4,-6,8*Math.cos(t*p.spin*.6),12);
         ctx.restore();
       }
       if (live) requestAnimationFrame(draw);
@@ -1951,6 +2147,7 @@ const trophies = (() => {
     $('awardConfetti')?.remove();
     const panel=$('awardReveal');
     panel.hidden=true;
+    delete panel.dataset.featured;
     try {
       const data=load();
       if (data.round!==roundId || !data.newAwards?.length) return;
@@ -1963,12 +2160,13 @@ const trophies = (() => {
   }
   const replay=$('replay');
   function celebrate(panel,featured,others=[],studying=false){
-    const legendary=featured.tier==='Legendary';
+    const legendary=featured.tier==='Legendary' || featured===olympus;
     const playing=panel.parentElement===replay;
     panel.classList.toggle('legendary',legendary);
+    panel.classList.toggle('mythic',featured===olympus);
     panel.innerHTML=`
       <small>${featured.tier} trophy unlocked</small>
-      <div class="featuredMedal"><img alt="" src="${featured.icon}"></div>
+      <div class="featuredMedal"><img alt="" src="${featured.icon}">${featured===olympus?'<i></i><i></i><i></i><i></i>':''}</div>
       <h2>${featured.title}</h2>
       <p>${featured.description}</p>
       ${others.length?`<small>+ ${others.length} more in your cabinet</small>`:''}
@@ -1976,18 +2174,19 @@ const trophies = (() => {
         <button autofocus>Continue studying</button>
         <button aria-controls="cabinet">Trophy cabinet</button>
       </div>`:playing?'<button autofocus>Back to cabinet</button>':''}`;
+    panel.dataset.featured=featured.id;
     panel.hidden=false;
     if (playing) {
       panel.querySelector('button').onclick=()=>replay.close();
       if (studying) {
         panel.querySelector('[aria-controls="cabinet"]').onclick=()=>{
           replay.close();
-          openCabinet();
+          openCabinet(featured);
         };
       }
       replay.showModal();
     }
-    confetti(legendary,playing?replay:$('results'));
+    confetti(legendary,playing?replay:$('results'),featured===olympus);
   }
   replay.onclose=()=>{
     if (replay.open) return;
@@ -2006,33 +2205,49 @@ const trophies = (() => {
   function renderCase(){
     renderStreaks();
     const data=load(), counts=values(data);
+    const selected=collection==='Elite'?elite:classic;
+    const won=data.earned.olympus;
+    const top=$('olympus');
+    if (won) top.dataset.award='olympus';
+    else delete top.dataset.award;
+    top.innerHTML=`<img alt="" src="${olympus.icon}"><div><small>MYTHIC · ${won?'EARNED':'LOCKED'}</small>
+      <h3>${won?'<button class="playAward" aria-label="Replay Crown of Olympus celebration">Crown of Olympus</button>':olympus.title}</h3>
+      <p>${olympus.description}</p>
+      ${won?`<span class="awardActions"><button data-share="olympus">Share</button> <button class="secondary" data-download="olympus">Save PNG</button></span>`:
+      `<progress aria-label="Crown of Olympus" max="64" value="${counts.collection}"></progress> ${counts.collection}/64`}</div>`;
+    for (const b of $('collections').children){
+      const group=b.dataset.set==='Elite'?elite:classic;
+      b.textContent=b.dataset.set+' · '+group.filter(a=>data.earned[a.id]).length+'/32';
+      b.setAttribute('aria-pressed',b.dataset.set===collection);
+    }
     $('caseCount').textContent=awards.filter(a=>data.earned[a.id]).length+' of '+awards.length+' unlocked';
     $('tierCounts').innerHTML=tiers.map(([tier,,metal])=>{
-      const group=awards.filter(a=>a.tier===tier);
+      const group=selected.filter(a=>a.tier===tier);
       const n=group.filter(a=>data.earned[a.id]).length;
       return `<div style="--metal:${tier==='Legendary'?'#c3a3ff':metal}">${tier}<b>${n} / ${group.length}</b><progress aria-label="${tier}" value="${n}" max="${group.length}"></progress></div>`;
     }).join('');
     $('caseStatus').textContent=notice;
     for (const b of $('caseFilters').children) b.setAttribute('aria-pressed',b.dataset.view===filter);
-    const list=awards.filter(a=>filter==='all'||(filter==='earned')===!!data.earned[a.id]);
+    const list=selected.filter(a=>filter==='all'||(filter==='earned')===!!data.earned[a.id]);
     if (filter==='earned') list.sort((a,b)=>data.earned[b.id]-data.earned[a.id]);
     $('caseList').innerHTML=list.map(a=>{
       const date=data.earned[a.id], value=Math.min(counts[a.key],a.goal);
       const [,,accent,shade]=tiers.find(t=>t[0]===a.tier);
       const metal=a.tier==='Legendary'?'#af89ec':accent;
-      return `<article ${date?`data-award="${a.id}"`:''} style="--metal:${metal};--shade:${a.tier==='Legendary'?'#55298b':shade}" class="prize${date?'':' locked'}">
+      return `<article ${date?`data-award="${a.id}"`:''} style="--metal:${metal};--shade:${a.tier==='Legendary'?'#55298b':shade}" class="prize${a.requires?" elite":""}${date?'':' locked'}">
         <img src="${a.icon}" alt=""><small>${a.tier} · ${date?'Earned':'Locked'}</small>
-        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}</p>
+        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}${a.requires && !data.earned[a.requires]?'<br>Requires Classic · '+classic.find(x=>x.id===a.requires).title:''}</p>
         ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
           <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
-          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':''}${value} / ${a.goal}</span>`}
+          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
-    }).join('') || (filter==='earned'?'Complete a round of at least 10 questions to earn your first trophy.':'All trophies unlocked!');
+    }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
   let backTarget;
-  function openCabinet(){
+  function openCabinet(featured){
+    if (featured) collection=featured.requires?'Elite':'Classic';
     backTarget=$('quiz').hidden ? ($('results').hidden ? $('trophyButton') : $('roundAwards')) : (locked ? $('next') : $('check'));
     filter='all';
     $('cabinet').hidden=false;
@@ -2046,12 +2261,15 @@ const trophies = (() => {
     $('cabinet').scrollTop=0;
     try {renderCase()} catch { $('caseStatus').textContent='Trophies unavailable. Check browser storage.'; }
   }
+  $('collections').onclick=e=>{
+    if (e.target.dataset.set) {collection=e.target.dataset.set; filter='all'; renderCase()}
+  };
   $('caseFilters').onclick=e=>{
     if (e.target.dataset.view) {filter=e.target.dataset.view;renderCase()}
   };
-  $('trophyButton').onclick=openCabinet;
+  $('trophyButton').onclick=()=>openCabinet();
   $('trophyButton').querySelector('img').src=awards.find(a=>a.id==='rounds-2').icon;
-  $('roundAwards').onclick=openCabinet;
+  $('roundAwards').onclick=()=>openCabinet(awards.find(a=>a.id===$('awardReveal').dataset.featured));
   $('closeCase').onclick=()=>{
     $('cabinet').hidden=true;
     for (const el of suspended.splice(0)) el.inert=false;
@@ -2089,7 +2307,8 @@ const trophies = (() => {
     ctx.fillStyle='#ffe3ae';
     ctx.font='bold 26px sans-serif';
     ctx.fillText('G R E E K   P A R S I N G   P R A C T I C E',600,114);
-    ctx.drawImage(img,425,150,350,392);
+    if (a===olympus) ctx.drawImage(img,404,150,392,392);
+    else ctx.drawImage(img,425,150,350,392);
     ctx.fillText(a.tier.toUpperCase()+'   ·   TROPHY UNLOCKED',600,606);
     ctx.fillStyle='white';
     ctx.font='bold 72px Georgia, serif';
@@ -2098,7 +2317,7 @@ const trophies = (() => {
     ctx.fillText(a.description,600,774,1020);
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
   }
-  $('caseList').onclick=async e=>{
+  $('olympus').onclick=$('caseList').onclick=async e=>{
     const card=e.target.closest('[data-award]');
     if (card && !e.target.closest('.awardActions')) {
       const award=awards.find(x=>x.id===card.dataset.award);
