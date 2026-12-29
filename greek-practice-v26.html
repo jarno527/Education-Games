@@ -398,7 +398,8 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
 #settings summary span{font-size:13px}
 #settings .roundBasics select{padding:9px 4px}
 }
-#families,#miList{display:flex;flex-wrap:wrap;gap:10px}
+#families,#miList{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#settings #families label{flex:1 1 auto;justify-content:space-between}
 #settings #families label,#settings #miList label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;background:#edf2f9;border-radius:8px}
 #families select,#miList input{width:auto;margin:0}
 #miList input{accent-color:#224e84}
@@ -411,16 +412,12 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
 <label>Card selection<select id="mode"><option value="combined">Weights + weak cards</option><option value="adaptive">Focus on weak cards</option><option value="manual">Weights only</option></select></label>
 </div>
 <label class="showStatsLine"><input type="checkbox" id="showLiveStats" checked> Show statistics during study</label>
-<details name="setup">
-<summary>Verb families <span id="familySummary"></span></summary>
 <div id="families"></div>
 <div id="miList"></div>
-<p>Higher weights give a family more turns. Choose nouns under Tenses and forms.</p>
-</details>
 <details name="setup">
-<summary>Tenses and forms <span id="formSummary"></span></summary>
+<summary>Verb tenses and forms <span id="formSummary"></span></summary>
 <p id="weightHint"></p>
-<div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><div class="weightTable"><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table></div>
+<div class="presets"><button class="secondary" onclick="preset(0)">Clear verb forms</button> <button class="secondary" onclick="preset(1)">All verb forms</button></div><div class="weightTable"><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th></tr><tbody id=choices></tbody></table></div>
 </details>
 <details name="setup" id="parseSetup">
 <summary>Parsing options <span id="parseSummary"></span></summary>
@@ -679,19 +676,31 @@ function activeBank(){
   const keys=new Set(categories.filter(o=>+$(o.k).value).map(o=>o.k));
   return bank.filter(x=>keys.has(x.t+x.f)&&enabled(x));
 }
-$('choices').innerHTML=tenses.map(t=>`<tr><th scope="row">${t}</th>${forms.map(f=>{let k=t+f;if(!categories.some(o=>o.k===k))return '<td class="muted">—</td>';let w=prefs?.weights?.[k]??(prefs?.selected?Number(prefs.selected.includes(k)):(['Present','Aorist'].includes(t)&&['Indicative','Participle'].includes(f)?1:0));return `<td><select aria-label="${t} ${f} weight" id="${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===w?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></td>`}).join('')}</tr>`).join('');if(prefs){$('count').value=prefs.count||'25';$('mode').value=prefs.mode||'combined';}
+const verbCategories=categories.filter(o=>o.f!=='Noun');
+function weightSelect(t,f){
+  const k=t+f;
+  const initial=['Present','Aorist'].includes(t)&&['Indicative','Participle'].includes(f)?1:0;
+  const w=prefs?.weights?.[k]??(prefs?.selected?Number(prefs.selected.includes(k)):initial);
+  const label=f==='Noun'?'Nouns':t+' '+f;
+  return `<select aria-label="${label} weight" id="${k}">${[0,1,2,3,4,5,10].map(n=>
+    `<option value="${n}" ${n===w?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select>`;
+}
+// Keep the original category key for saved preferences and paused rounds.
+$('families').insertAdjacentHTML('beforeend',`<label>Nouns ${weightSelect('Nominal','Noun')}</label>`);
+$('choices').innerHTML=tenses.filter(t=>t!=='Nominal').map(t=>
+  `<tr><th scope="row">${t}</th>${forms.filter(f=>f!=='Noun').map(f=>
+    verbCategories.some(o=>o.k===t+f)?`<td>${weightSelect(t,f)}</td>`:'<td class="muted">—</td>'
+  ).join('')}</tr>`).join('');
+if(prefs){$('count').value=prefs.count||'25';$('mode').value=prefs.mode||'combined';}
 $('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.eliminate=$('eliminate').value;localStorage.setItem('greekPrefs',JSON.stringify(saved))});
 let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const validFor=w=>[...new Map(bank.filter(x=>x.w===w).map(x=>[parseId(x),x])).values()];
 $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid parsings']].map(([k,label])=>`<label>${label} <select id="weight_${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(prefs?.answerWeights?.[k]??(k==='any'?1:0))?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
 function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound();$('at').focus({preventScroll:true})}
-function preset(weight){categories.forEach(o=>$(o.k).value=weight);savePreferences()}
+function preset(weight){verbCategories.forEach(o=>$(o.k).value=weight);savePreferences()}
 function refreshSetup(){
-  const mi=+$('mi').value, omega=+$('omega').value;
-  $('miList').hidden=!mi;
-  const selected=$('miList').querySelectorAll(':checked').length;
-  $('familySummary').textContent=[omega && 'λύω',mi && selected+' μι-verbs'].filter(Boolean).join(' + ') || 'Off';
-  const n=categories.filter(o=>+$(o.k).value).length;
-  $('formSummary').textContent=n+' of '+categories.length+' enabled';
+  $('miList').hidden=!+$('mi').value;
+  const n=verbCategories.filter(o=>+$(o.k).value).length;
+  $('formSummary').textContent=n+' of '+verbCategories.length+' enabled';
   $('weightHint').textContent=$('mode').value==='adaptive'
     ? 'Off excludes a form. All other weights enable it equally.'
     : 'Off excludes a form. Higher weights give it more turns.';
@@ -709,7 +718,7 @@ function savePreferences(event){
   const input = event?.target;
   const id = input?.id;
   if (id === 'enabledOnly') saved.enabledOnly = input.checked;
-  else if (input?.closest('#families,#miList')) {
+  else if (input?.closest('#families,#miList') && id!=='NominalNoun') {
     syncFamilies();
     saved.families ||= {};
     if (id) saved.families[id]=input.type==='checkbox'?input.checked:+input.value;
@@ -2644,7 +2653,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 4;
+const practiceBuild26 = 5;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
