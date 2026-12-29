@@ -1929,7 +1929,7 @@ const trophies = (() => {
     ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Earn '+n.toLocaleString('en-US')+' parsing points. Correct answers earn 1 point, or 2 in Mixed.'],
     ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Earn '+n.toLocaleString('en-US')+' multiple-choice points. Correct answers earn 1 point, or 2 in Mixed.'],
     ['mastery',[25,100,200,words.length],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
-    ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Bring '+n+(n===1?' card':' different cards')+' from Struggling to Mastered in the same direction.']
+    ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Recover '+n+(n===1?' card':' different cards')+' from Struggling. Master that direction or get 10 straight across both directions, including 3+ in the struggling one.']
   ];
   // Engraved motifs, drawn in a shared 100-unit coordinate system.
   const emblems = [
@@ -2089,6 +2089,7 @@ const trophies = (() => {
     data=withElite(data);
     const keys = [...counters,'mixedParse','mixedChoice','perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
     // Preserve v26's legacy elite award metadata on round trips.
+    if (data.recoveryRuns) keys.push('recoveryRuns');
     if (Array.isArray(data.originalElite)) keys.push('originalElite');
     return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
@@ -2121,8 +2122,12 @@ const trophies = (() => {
     // could qualify at any length from 10 through 100.
     if (data.perfect && (!data.rounds || data.perfect+10*(data.perfectRounds-1)>correct ||
         data.perfect+10*(data.rounds-1)>data.attempts)) return false;
+    if ('recoveryRuns' in data && (!map(data.recoveryRuns) ||
+        Object.entries(data.recoveryRuns).some(([word,run])=>!deck.has(word) ||
+          typeof run!=='string' || !/^[nr]{1,10}$/.test(run) || run.length>correct ||
+          !(data.struggling['normal|'+word] || data.struggling['reverse|'+word])))) return false;
     if (data.streak>correct || counts.mastery>correct ||
-        Object.keys(data.recovered).some(word=>!data.mastered[word] ||
+        Object.keys(data.recovered).some(word=>(!data.mastered[word] && !mixedRecovery(data,word)) ||
           !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
     return awards.every(a=>!Object.hasOwn(data.earned,a.id) || ((!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal));
   }
@@ -2138,6 +2143,26 @@ const trophies = (() => {
     if (!ids.length) return;
     const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
     if (featured) celebrate(replay.querySelector('.reveal'),featured,others,true);
+  }
+  function mixedRecovery(data,word){
+    const run=data.recoveryRuns?.[word];
+    if (run?.length!==10 || !run.includes('n') || !run.includes('r')) return false;
+    const normal=run.split('n').length-1;
+    return (normal>=3 && data.struggling['normal|'+word]) ||
+           (10-normal>=3 && data.struggling['reverse|'+word]);
+  }
+  // Keep direction order only for struggling cards. Retain a qualifying
+  // sequence for backup validation without granting any mastery credit.
+  function trackRecovery(data,word,dir,correct){
+    if (data.recovered[word] ||
+        !(data.struggling['normal|'+word] || data.struggling['reverse|'+word])) return;
+    if (!correct) {
+      delete data.recoveryRuns?.[word];
+      return;
+    }
+    const runs=data.recoveryRuns ??= {};
+    runs[word]=((runs[word] || '')+dir[0]).slice(-10);
+    if (mixedRecovery(data,word)) data.recovered[word]=true;
   }
   function progress(finished=false){
     try {
@@ -2169,6 +2194,7 @@ const trophies = (() => {
         if (!retryRound) data.run=correct ? Math.min(data.run+1,streak) : 0;
         data.streak=Math.max(data.streak,data.run);
         if (band===0) data.struggling[side]=true;
+        trackRecovery(data,word,dir,correct);
         if (correct) {
           data.right++;
           data[dir==='reverse'?'choice':'parse']++;
@@ -2515,7 +2541,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild27Test = 2;
+const practiceBuild27Test = 3;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
