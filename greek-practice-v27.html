@@ -1079,13 +1079,30 @@ function grade(){
   }
   gradeAnswer(answers,choice);
 }
+function showChoiceFeedback(ok, choice){
+  const feedback = $('feedback');
+  feedback.textContent = ok ? 'Correct!' : 'Incorrect. Correct answer: ' + target.w;
+  if (ok) return;
+
+  // Resolve identical spellings within the prompted dictionary entry when possible.
+  const matches = bank.filter(x => x.w === choice);
+  const sameLemma = matches.filter(x => x.lemma === target.lemma);
+  const readings = new Set((sameLemma.length ? sameLemma : matches).map(exact));
+  const word = document.createElement('strong');
+  word.lang = 'grc';
+  word.textContent = choice;
+  feedback.append(document.createElement('br'), 'You chose ', word);
+  for (const reading of readings) {
+    feedback.append(readings.size === 1 ? ' — ' : document.createElement('br'), reading);
+  }
+}
 function gradeAnswer(answers,choice){
   const answerId = roundId + '/' + i;
   if (stats._clock?.lastAnswer === answerId) {
     $('feedback').textContent='This question has already been graded in another tab.';
     return false;
   }
-  const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){let ok=choice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}locked=true;$('feedback').textContent=(ok?'Correct!':'Incorrect. Correct answer: '+target.w);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{gradeParsing(answers);if(!locked)return;let valid=requiredParsings();let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok)}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
+  const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){let ok=choice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}locked=true;showChoiceFeedback(ok, choice);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{gradeParsing(answers);if(!locked)return;let valid=requiredParsings();let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok)}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
   const nextLevel = currentCardLevel();
   paintPrompt(nextLevel, true);
   roundCorrect[i] = score > prior;
