@@ -168,6 +168,8 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 #cabinet main{max-width:1120px;margin:auto;padding:clamp(14px,3vw,36px)}
 #caseHead{background:radial-gradient(ellipse at top right,#315781,transparent 65%),linear-gradient(120deg,#0d203e,#19365c);border-radius:20px;padding:clamp(18px,3vw,32px);color:white;margin-bottom:22px;box-shadow:0 8px 22px #10294a17}
 #caseHead h2{color:white;font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;margin:18px 0 4px}
+#caseStreaks{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:#e5edfc;font-size:15px}
+#caseStreaks b{margin-left:5px;color:white;font-size:20px;font-variant-numeric:tabular-nums}
 #caseCount{color:#ffdf9c;font-weight:600}
 #tierCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
 #tierCounts div{font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
@@ -269,6 +271,10 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
       <button class="secondary" id="closeCase">← Back</button>
       <h2 id="caseTitle">Trophy cabinet</h2>
       <span id="caseCount"></span>
+      <div id="caseStreaks">
+        <span>Current streak <b id="caseCurrent"></b></span>
+        <span>Best streak <b id="caseBest"></b></span>
+      </div>
       <div id="tierCounts"></div>
     </div>
     <div id="caseFilters" role="group" aria-label="Filter trophies">
@@ -534,11 +540,12 @@ window.addEventListener('storage', event => {
 const group=x=>[x.t,x.v,x.f].join(' · ');
 const exact=x=>[x.t,x.v,x.f,x.g,x.n,x.c].filter(Boolean).join(' · ');
 function resetLearningStats(){
-  if (!confirm('Reset learning statistics and streaks? This also ends any saved round in this version, including in other tabs. Completed round history is kept.')) return;
+  if (!confirm('Reset learning statistics and streaks? This also ends any saved round in this version, including in other tabs. Completed round history, earned trophies and your best trophy streak are kept.')) return;
   return withProgressLock(() => {
     localStorage.removeItem('greekRoundOwner26');
     localStorage.removeItem('greekResume22');
     clearPause();
+    trophies.resetRun();
     stats = {};
     saveStats();
     restoreStreak();
@@ -1290,18 +1297,23 @@ async function importStats(file){
     const message = includesAwards
       ? 'Replace statistics, round history, trophies and trophy progress with this backup? Newer local progress will be lost.'
       : 'Replace statistics and round history? This older backup keeps your earned trophies.';
-    const resetRun = data.unfinished === true || !!localStorage.getItem('greekResume22');
-    const warning = resetRun
-      ? ' Unfinished rounds cannot be transferred. Your current streak will reset to zero. Your best streak in the backup is kept.'
-      : '';
+    const unfinished = data.unfinished === true || !!localStorage.getItem('greekResume22');
+    const resetRun = unfinished || !includesAwards;
+    const warning = (unfinished ? ' Unfinished rounds cannot be transferred.' : '') +
+      (!includesAwards ? ' This backup has no trophy records.' : '') +
+      (resetRun ? ' Current study and trophy streaks will reset to zero. Your best streak in the backup is kept.' : '');
     if (!confirm(message + warning)) return;
     await withProgressLock(history => {
-      if (!resetRun && localStorage.getItem('greekResume22')) {
+      if (!unfinished && localStorage.getItem('greekResume22')) {
         alert('A round started in another tab. Please review the import again.');
         return;
       }
       const rounds = data.history.slice(-10);
-      if (resetRun && data.stats._clock) data.stats._clock.streak=0;
+      const clock=data.stats._clock;
+      if (resetRun && clock) {
+        clock.bestStreak=Math.max(clock.bestStreak ?? 0,clock.streak ?? 0);
+        clock.streak=0;
+      }
       // Roll back preceding writes if any part of the backup exceeds browser storage.
       const previous = [];
       function replace(key, value){
@@ -1313,7 +1325,7 @@ async function importStats(file){
         replace('greekHistory', rounds);
         if (includesAwards) {
           const awards=trophies.backup(data.trophies);
-          if (resetRun) awards.run=0;
+          awards.run=resetRun ? 0 : Math.min(awards.run,clock?.streak ?? 0);
           replace(trophies.storageKey, awards);
         } else if (resetRun && localStorage.getItem(trophies.storageKey)) {
           const existing=JSON.parse(localStorage.getItem(trophies.storageKey));
@@ -1552,7 +1564,8 @@ const trophies = (() => {
         const band=level('Word: '+word,dir);
         data.count++;
         data.attempts++;
-        data.run=correct?data.run+1:0;
+        // A stale trophy run must never outlast the current study streak.
+        data.run=correct ? Math.min(data.run+1,streak) : 0;
         data.streak=Math.max(data.streak,data.run);
         if (band===0) data.struggling[side]=true;
         if (correct) {
@@ -1679,7 +1692,13 @@ const trophies = (() => {
     e.stopPropagation();
     if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
   };
+  function renderStreaks(){
+    const clock=stats._clock;
+    $('caseCurrent').textContent=clock?.streak ?? 0;
+    $('caseBest').textContent=clock?.bestStreak ?? clock?.streak ?? 0;
+  }
   function renderCase(){
+    renderStreaks();
     const data=load(), counts=values(data);
     $('caseCount').textContent=awards.filter(a=>data.earned[a.id]).length+' of '+awards.length+' unlocked';
     $('tierCounts').innerHTML=tiers.map(([tier,,metal])=>{
@@ -1700,7 +1719,7 @@ const trophies = (() => {
         <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}</p>
         ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
           <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
-          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${value} / ${a.goal}</span>`}
+          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':''}${value} / ${a.goal}</span>`}
       </article>`;
     }).join('') || (filter==='earned'?'Complete a round of at least 10 questions to earn your first trophy.':'All trophies unlocked!');
   }
@@ -1735,7 +1754,9 @@ const trophies = (() => {
     if (e.key==='Escape') $('closeCase').click();
   });
   window.addEventListener('storage',e=>{
-    if (e.key===storageKey && !$('cabinet').hidden) renderCase();
+    if ($('cabinet').hidden) return;
+    if (e.key===storageKey || e.key===null) renderCase();
+    else if (e.key===pendingKey || e.key==='greekAdaptiveV2') renderStreaks();
   });
 
   const url='https://jarno527.github.io/Education-Games/greek-practice-v26.html';
