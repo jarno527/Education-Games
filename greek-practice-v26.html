@@ -218,7 +218,12 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 #results .reveal small{font-size:11px;letter-spacing:1px}
 #replay{background:transparent;border:0;padding:0;width:min(540px,94vw);border-radius:20px}
 #replay::backdrop{background:#0e203ed9;backdrop-filter:blur(4px)}
-#replay button{background:#ffe6aa;color:#412d15;margin-top:12px}
+#replay button{background:#ffe6aa;color:#412d15;margin-top:12px;padding:12px 16px;font-size:15px}
+#replay .unlockActions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+#replay .unlockActions button{margin:0}
+#replay .unlockActions button+button{color:white;background:#ffffff14;border:1px solid #ffffff80}
+#replay small{display:block}
+@media(max-height:500px){#replay .featuredMedal{width:20dvh}#replay .reveal{padding:16px}}
 .prize[data-award]{cursor:pointer;position:relative}
 .prize[data-award]:hover{box-shadow:0 5px 20px #162b5133}
 .prize .awardActions{position:relative;z-index:1}
@@ -236,7 +241,6 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
  #results .reveal{display:block;grid-row:span 2}
  #results .featuredMedal{margin:6px auto}
 }
-#awardToast button{background:transparent;color:#ffe4a4;font-size:13px;display:block;padding:3px 0;text-decoration:underline;pointer-events:auto}
 #awardConfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 @media(prefers-reduced-motion:no-preference){
   .featuredMedal img{animation:medalArrival .65s cubic-bezier(.2,.86,.35,1.28)}
@@ -246,11 +250,6 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
   @keyframes awardSun{from{transform:rotate(-85deg)}}
 }
 
-#awardToast{position:fixed;right:12px;top:10px;z-index:80;pointer-events:none;color:white;background:#142e52;border:1px solid #dab574;box-shadow:0 8px 24px #142e5233;display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:14px;max-width:92vw}
-#awardToast img{width:46px;height:52px}
-#awardToast small{display:block;color:#f6d69b;font-size:12px}
-#awardToast b{font-size:16px}
-@media(prefers-reduced-motion:no-preference){#awardToast{animation:appearAward .32s ease-out}@keyframes appearAward{from{opacity:0;transform:translateY(-12px)}}}
 </style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
 <label><input type="checkbox" id="enabledOnly"> All valid parsings — require only enabled tenses and forms</label>
 <p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner">
@@ -278,10 +277,9 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
     <p id="caseInfo">Select an earned trophy to replay its celebration.</p>
     <p id="caseStatus" role="status"></p>
     <div id="caseList"></div>
-    <dialog id="replay" aria-label="Trophy celebration"><div class="reveal"></div></dialog>
   </main>
 </section>
-<div id="awardToast" role="status" hidden></div>
+<dialog id="replay" aria-label="Trophy celebration"><div class="reveal"></div></dialog>
 <dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceDescription">
   <div class="leaveIcon" aria-hidden="true">→</div>
   <h2 id="replaceTitle">Start a new round?</h2>
@@ -1008,6 +1006,7 @@ function checkRoundOwner(){
   if (!owner || $('quiz').hidden) return false;
   if (owner === localStorage.getItem('greekRoundOwner26')) return true;
   if ($('leaveDialog').open) $('leaveDialog').close();
+  if ($('replay').open && $('cabinet').hidden) $('replay').close();
   returnHome();
   $('roundNotice').textContent = localStorage.getItem('greekRoundOwner26')
     ? 'Practice continued in another tab. Resume here to take over.' : 'The saved round has ended.';
@@ -1522,15 +1521,10 @@ const trophies = (() => {
   function values(data){
     return {...data, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
   }
-  let timer, notice='', filter='all';
+  let notice='', filter='all';
   function notify(ids){
-    const first=awards.find(a=>a.id===ids[0]);
-    const toast=$('awardToast');
-    toast.innerHTML=`<img alt="" src="${first.icon}"><div><small>Trophy unlocked</small><b>${first.title}${ids.length>1?' + '+(ids.length-1)+' more':''}</b><button aria-controls="cabinet">Open trophy cabinet</button></div>`;
-    toast.querySelector('button').onclick=()=>open('earned');
-    toast.hidden=false;
-    clearTimeout(timer);
-    timer=setTimeout(()=>toast.hidden=true,10000);
+    const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
+    if (featured) celebrate(replay.querySelector('.reveal'),featured,others,true);
   }
   function progress(finished=false){
     try {
@@ -1635,8 +1629,6 @@ const trophies = (() => {
   }
   function finish(){
     progress(true);
-    clearTimeout(timer);
-    $('awardToast').hidden=true;
     $('awardConfetti')?.remove();
     const panel=$('awardReveal');
     panel.hidden=true;
@@ -1651,7 +1643,7 @@ const trophies = (() => {
     } catch { /* An unavailable cabinet must never interrupt a round. */ }
   }
   const replay=$('replay');
-  function celebrate(panel,featured,others=[]){
+  function celebrate(panel,featured,others=[],studying=false){
     const legendary=featured.tier==='Legendary';
     const playing=panel.parentElement===replay;
     panel.classList.toggle('legendary',legendary);
@@ -1661,16 +1653,32 @@ const trophies = (() => {
       <h2>${featured.title}</h2>
       <p>${featured.description}</p>
       ${others.length?`<small>+ ${others.length} more in your cabinet</small>`:''}
-      ${playing?'<button autofocus>Back to cabinet</button>':''}`;
+      ${studying?`<div class="unlockActions">
+        <button autofocus>Continue studying</button>
+        <button aria-controls="cabinet">Trophy cabinet</button>
+      </div>`:playing?'<button autofocus>Back to cabinet</button>':''}`;
     panel.hidden=false;
     if (playing) {
       panel.querySelector('button').onclick=()=>replay.close();
+      if (studying) {
+        panel.querySelector('[aria-controls="cabinet"]').onclick=()=>{
+          replay.close();
+          open('earned');
+        };
+      }
       replay.showModal();
     }
     confetti(legendary,playing?replay:$('results'));
   }
-  replay.onclose=()=>replay.querySelector('canvas')?.remove();
-  replay.onkeydown=e=>e.stopPropagation();
+  replay.onclose=()=>{
+    if (replay.open) return;
+    replay.querySelector('canvas')?.remove();
+    if ($('cabinet').hidden && !$('quiz').hidden && locked) $('next').focus({preventScroll:true});
+  };
+  replay.onkeydown=e=>{
+    e.stopPropagation();
+    if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
+  };
   function renderCase(){
     const data=load(), counts=values(data);
     $('caseCount').textContent=awards.filter(a=>data.earned[a.id]).length+' of '+awards.length+' unlocked';
@@ -1701,10 +1709,9 @@ const trophies = (() => {
   function open(view){
     backTarget=$('quiz').hidden ? ($('results').hidden ? $('trophyButton') : $('roundAwards')) : (locked ? $('next') : $('check'));
     filter=view;
-    $('awardToast').hidden=true;
     $('cabinet').hidden=false;
     for (const el of document.body.children) {
-      if (el!==$('cabinet') && !el.inert && !el.matches('script,style')) {
+      if (el!==$('cabinet') && el!==replay && !el.inert && !el.matches('script,style')) {
         el.inert=true;
         suspended.push(el);
       }
