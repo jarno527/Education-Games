@@ -12,10 +12,11 @@ header{padding:0 0 22px}header h1{font-size:clamp(22px,3vw,34px)}
 .homeTools{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
 .homeTools button.secondary{justify-content:center;min-height:clamp(64px,13vh,120px);font-size:clamp(16px,2vw,23px);border-radius:16px;gap:12px}.homeTools svg{width:24px;height:24px}
 #err:empty{display:none}#err:not(:empty){position:absolute;bottom:calc(clamp(64px,13vh,120px) + 30px);left:24px;color:white}
-#quiz,#settings,#statistics{width:100%;max-width:1050px;align-self:center}
+#quiz{width:100%;max-width:1050px;align-self:center}
 @media(max-width:500px){body{padding:16px}#home{padding-top:16px}#startRound{border-radius:16px}.homeTools button.secondary{border-radius:12px}}
 
-.statsNav{display:flex;align-items:center;gap:20px;padding:24px 0 8px}.statsNav h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}.statsNav button,#cabinet #closeCase{padding:12px 18px;background:white;border:1px solid #dce2ea;border-radius:10px}body:has(#statistics:not([hidden])) #statistics{max-width:none;flex:1}body:has(#statistics:not([hidden])) #home{display:none!important}
+.weightTable{overflow-x:auto}.weightTable tbody th,.weightTable tr:first-child th:first-child{position:sticky;left:0;background:white}
+.statsNav{display:flex;align-items:center;gap:20px;padding:24px 0 8px}.statsNav h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}.statsNav button,#cabinet #closeCase{padding:12px 18px;background:white;border:1px solid #dce2ea;border-radius:10px}#statistics,#settings{width:100%;min-width:0}body:has(#statistics:not([hidden])) #home{display:none!important}
 #results{position:fixed;inset:0;z-index:20;background:#f3f6fb;overflow:auto;padding:clamp(8px,2dvh,24px);margin:0;border:0;border-radius:0;box-shadow:none}
 body:has(#results:not([hidden])){overflow:hidden}
 .resultInner{max-width:630px;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2dvh,18px)}
@@ -164,10 +165,10 @@ body:has(#quiz:not([hidden]))>p{display:none}
   #trophyButton{grid-column:1/-1}
 }
 body:has(#cabinet:not([hidden])){overflow:hidden}
-#cabinet{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:90;background:#f2f5fa;color:#192c46;padding:0;margin:0;border:0;border-radius:0;max-width:none;width:100%}
-#cabinet main{max-width:1120px;margin:auto;padding:clamp(14px,3vw,36px)}
+#cabinet{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:90;background:#f7f8fa;color:var(--ink);padding:clamp(16px,3vw,44px);margin:0;border:0;border-radius:0;max-width:none;width:100%}
+@media(max-width:500px){#cabinet{padding:16px}}
 #caseHead{background:radial-gradient(ellipse at top right,#315781,transparent 65%),linear-gradient(120deg,#0d203e,#19365c);border-radius:20px;padding:clamp(18px,3vw,32px);color:white;margin-bottom:22px;box-shadow:0 8px 22px #10294a17}
-#caseHead h2{color:white;font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;margin:18px 0 4px}
+#caseHead #caseCount{font-size:clamp(18px,2vw,24px)}
 #caseStreaks{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:#e5edfc;font-size:15px}
 #caseStreaks b{margin-left:5px;color:white;font-size:20px;font-variant-numeric:tabular-nums}
 #caseCount{color:#ffdf9c;font-weight:600}
@@ -179,7 +180,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 #tierCounts progress::-moz-progress-bar{background:var(--metal)}
 @media(max-width:580px){#tierCounts{grid-template-columns:repeat(2,1fr)}}
 #caseFilters{display:flex;gap:6px;flex-wrap:wrap}
-#cabinet main button,#roundAwards{font-size:14px;padding:8px 12px}
+#cabinet main button{font-size:14px;padding:8px 12px}
 #caseFilters button[aria-pressed=false]{background:white;color:#28486e;border:1px solid #d6dfeb}
 #caseInfo,#caseStatus{font-size:14px;color:#48617e;margin:12px 0}
 #caseStatus:empty{display:none}
@@ -210,7 +211,36 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 .legendary .featuredMedal{width:clamp(140px,21vh,190px)}
 .featuredMedal:before{content:"";position:absolute;z-index:-1;inset:-24%;background:repeating-conic-gradient(#ffe59b35 0 6deg,transparent 6deg 18deg);mask-image:radial-gradient(black 20%,transparent 68%)}
 .featuredMedal img{width:100%;filter:drop-shadow(0 5px 8px #090e2566)}
-#roundAwards{background:#ffe6aa;color:#553811}
+#results .resultActions button{border-radius:12px}
+#results #retry{background:#e3ebf6;color:#1e477c}
+#results .resultActions .secondary{background:white;border:1px solid #d6e0ee}
+#results #roundAwards{background:#fff6e4;color:#70460c;border:1px solid #ecd6a9}
+#results .resultActions button:hover{filter:brightness(.96)}
+@media(min-width:680px) and (min-height:540px){
+  .resultInner{max-width:940px}
+  .resultActions{gap:14px}
+  .resultActions button{font-size:20px;padding:18px 12px}
+  .resultHero{padding:32px 40px}
+  .scoreLine strong{font-size:clamp(72px,9vw,112px)}
+  .scoreLine small{font-size:15px;letter-spacing:.09em}
+  #resultCount{font-size:clamp(29px,3.2vw,42px);letter-spacing:-.035em}
+  #resultStreak{font-size:20px;margin-top:8px}
+  #results #resultMaster{border-top:1px solid #dce4ef;padding-top:22px;margin-top:24px;font-size:21px}
+  #resultMaster .masterbar{height:20px}
+  #resultMaster small{font-size:17px}
+  .resultInner:has(.reveal:not([hidden])){max-width:820px}
+  #results:has(.reveal:not([hidden])) .resultHero{padding:16px 24px}
+  #results:has(.reveal:not([hidden])) .scoreLine strong{font-size:68px}
+  #results:has(.reveal:not([hidden])) #resultCount{font-size:28px}
+  #results:has(.reveal:not([hidden])) #resultMaster{padding-top:10px;margin-top:10px;font-size:17px}
+  #results:has(.reveal:not([hidden])) .resultActions button{padding:12px}
+}
+@media(min-width:680px) and (max-height:760px){
+  #results .resultInner:has(.reveal:not([hidden])){display:grid;grid-template-columns:2fr 3fr;align-content:center;max-width:1100px}
+  #results #awardReveal:not([hidden]){display:flex;grid-row:span 2;flex-direction:column;align-items:center;justify-content:center}
+  #results:has(.reveal:not([hidden])) .scoreLine strong{font-size:clamp(40px,6vw,68px)}
+  #results:has(.reveal:not([hidden])) .resultActions button{font-size:16px}
+}
 #results #resultMaster{margin:clamp(8px,2dvh,18px) 0 0}
 #results .reveal{padding:16px}
 #results .featuredMedal{width:clamp(60px,14dvh,110px)}
@@ -252,9 +282,9 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
   @keyframes awardSun{from{transform:rotate(-85deg)}}
 }
 
-</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
+</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><div id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><section><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><div class="weightTable"><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table></div><h3>Answer requirements</h3><div id="answerWeights"></div>
 <label><input type="checkbox" id="enabledOnly"> All valid parsings — require only enabled tenses and forms</label>
-<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner">
+<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section></div><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner">
 <div class="reveal" id="awardReveal" role="status" hidden></div>
 <div class="resultHero">
   <div class="scoreLine"><div><small>ROUND COMPLETE</small><div id="resultCount"></div><div id="resultStreak"></div></div><strong id="resultScore"></strong></div>
@@ -267,9 +297,12 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
   <button id="roundAwards" aria-controls="cabinet">Trophy cabinet</button>
 </div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">New backups include earned trophies and progress. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
   <main>
-    <div id="caseHead">
+    <div class="statsNav">
       <button class="secondary" id="closeCase">← Back</button>
       <h2 id="caseTitle">Trophy cabinet</h2>
+    </div>
+    <section>
+    <div id="caseHead">
       <span id="caseCount"></span>
       <div id="caseStreaks">
         <span>Current streak <b id="caseCurrent"></b></span>
@@ -283,6 +316,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
     <p id="caseInfo">Select an earned trophy to replay its celebration.</p>
     <p id="caseStatus" role="status"></p>
     <div id="caseList"></div>
+    </section>
   </main>
 </section>
 <dialog id="replay" aria-label="Trophy celebration"><div class="reveal"></div></dialog>
@@ -1723,6 +1757,7 @@ const trophies = (() => {
       </article>`;
     }).join('') || (filter==='earned'?'Complete a round of at least 10 questions to earn your first trophy.':'All trophies unlocked!');
   }
+  $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
   let backTarget;
   function open(view){
