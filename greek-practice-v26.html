@@ -214,6 +214,7 @@ $('settings').addEventListener('change', savePreferences);
 let round=[],i=0,score=0,pool=[],locked=false;
 function readStats(){return JSON.parse(localStorage.getItem('greekAdaptiveV2') || '{}')}
 let stats = readStats();
+let cachedRevision = null, cachedHistory;
 // Serialize updates across tabs. Seed from v26 localStorage on the first write.
 // Keep the existing localStorage keys for the UI, exports and older saves.
 const progressDB = new Promise(resolve => {
@@ -232,23 +233,43 @@ async function withProgressLock(action){
   return new Promise((resolve, reject) => {
     const tx = db.transaction('progress', 'readwrite');
     const store = tx.objectStore('progress');
-    const request = store.get('current');
-    request.onsuccess = () => {
-      const saved = request.result;
-      stats = saved ? saved.stats : readStats();
-      const history = saved ? saved.history : JSON.parse(localStorage.getItem('greekHistory') || '[]');
-      action(history);
-      store.put({stats, history}, 'current');
+    // A small revision check avoids cloning every saved record back into JS
+    // on each answer. Other tabs invalidate the cache by changing the revision.
+    const check = store.get('revision');
+    check.onsuccess = () => {
+      const revision = check.result || 0;
+      function update(history){
+        action(history);
+        store.put({stats, history}, 'current');
+        store.put(revision + 1, 'revision');
+        cachedHistory = history;
+        cachedRevision = revision + 1;
+      }
+      if (cachedRevision === revision) {
+        update(cachedHistory);
+      } else {
+        const request = store.get('current');
+        request.onsuccess = () => {
+          const saved = request.result;
+          stats = saved ? saved.stats : readStats();
+          update(saved ? saved.history : JSON.parse(localStorage.getItem('greekHistory') || '[]'));
+        };
+      }
     };
     tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(tx.error || new Error('Could not save practice progress'));
+    tx.onabort = () => {
+      cachedRevision = null;
+      reject(tx.error || new Error('Could not save practice progress'));
+    };
   });
 }
 window.addEventListener('storage', event => {
   if (event.key === 'greekAdaptiveV2' || event.key === null) {
+    cachedRevision = null;
     stats = readStats();
     showStats();
-    updateLiveStats();
+    if ($('statistics').hidden) mastery();
+    if (!$('quiz').hidden) updateLiveStats();
   }
   if (event.key === 'greekHistory' || event.key === null) showHistory();
 });
@@ -348,13 +369,30 @@ function elementRows(){const groups=[['Tense',tenses],['Voice',['Active','Middle
 function cardRows(){return Object.entries(stats).filter(([k,z])=>k.startsWith('Word: ')&&z.n>=3&&z.n-z.c>=2&&(z.streak||0)<2&&z.c/z.n<.85).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).map(([k,z])=>{let w=k.slice(6),pct=Math.round(100*z.c/z.n),parses=[...new Set(bank.filter(x=>x.w===w).map(exact))],misses=Object.entries(z.misses||{}).sort((a,b)=>b[1]-a[1]).map(([label,n])=>label+' ('+n+')').join(', ');return `<p><b style="font-size:1.3em">${w}</b> — ${pct}% <small>(${z.c}/${z.n} correct)</small><br><small>${parses.join('<br>')}${misses?'<br>Frequently missed: '+misses:''}</small></p>`}).join('')||'<p>No repeatedly missed cards yet. Cards are flagged after at least three attempts and two mistakes, and leave this list after two consecutive correct answers.</p>'}
 function showStats(){let entries=Object.entries(stats).filter(([k])=>k!=='_clock');let rows=(prefix,limit,weak=false)=>entries.filter(([k,z])=>k.startsWith(prefix)&&(!weak||(z.c<z.n&&z.c/z.n<.85))).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).slice(0,limit).map(([k,z])=>{let pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${k.slice(prefix.length)} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');$('stats').innerHTML=entries.length?'<h3>Category performance</h3>'+rows('Group: ',100)+'<h3>Cards needing practice</h3>'+cardRows()+'<h3>Forms needing practice</h3>'+(rows('Form: ',10,true)||'<p>No weak forms recorded yet.</p>')+'<h3>Answer requirements</h3>'+rows('Answer mode: ',2)+'<h3>Parsing elements</h3>'+elementRows():'<p>No practice data yet.</p>'}
 function dropdown(k,label,options){return `<label>${label}<select id='a${k}' ${['t','v','f'].includes(k)?'onchange=dependent()':''}><option value=''>Choose…</option>${options.map(o=>`<option>${o}</option>`).join('')}</select></label>`}function render(){locked=false;submitted=[];showAdded();$('requirement').textContent=answerMode==='all'?'Identify all possible parsings.':'Give any one valid parsing.';$('addParse').hidden=answerMode!=='all';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=i?`${Math.round(score/i*100)}% correct`:'—% correct';$('promptText').textContent=round[i];$('fields').innerHTML=dropdown('t','Tense / nominal',tenses)+dropdown('v','Voice / declension',['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension'])+dropdown('f','Form',forms)+'<div id=dependent></div>';$('feedback').textContent='';$('check').hidden=false;$('next').hidden=true;dependent();updateCheckLabel();updateLiveStats()}function dependent(){let t=$('at').value,v=$('av').value,f=$('af').value;let filter=$('eliminate').value==='on';let allowed=bank.filter(x=>!t||x.t===t);for(const o of $('av').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.v===o.value);o.hidden=o.disabled}if($('av').selectedOptions[0]?.disabled)$('av').value='';v=$('av').value;allowed=allowed.filter(x=>!v||x.v===v);for(const o of $('af').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.f===o.value);o.hidden=o.disabled}if($('af').selectedOptions[0]?.disabled)$('af').value='';f=$('af').value;let previousForm=$('dependent').dataset.form; if(previousForm===f)return;$('dependent').dataset.form=f;$('dependent').innerHTML=f&&f!=='Infinitive'?dropdown('g',!['Participle','Noun'].includes(f)?'Person':'Gender',!['Participle','Noun'].includes(f)?['1st','2nd','3rd']:genders)+dropdown('n','Number',['Singular','Plural'])+(['Participle','Noun'].includes(f)?dropdown('c','Case',cases):''):''}
-$('fields').addEventListener('change',updateCheckLabel);function grade(){if(locked)return;let keys=parseKeys,a=readParse(),answers=[...submitted];if(complete(a))answers.push(a);else if(!answers.length||keys.some(k=>a[k])){$('feedback').textContent='Complete every field.';return}let valid=validFor(round[i]);answers=[...new Map(answers.map(x=>[parseId(x),x])).values()];let correct=x=>valid.some(y=>parseId(x)===parseId(y));let ok=answers.every(correct)&&(answerMode==='any'||valid.every(x=>answers.some(y=>parseId(x)===parseId(y))));if(ok)score++;recordAnswer(ok);record('Word: '+round[i],ok);record('Answer mode: '+answerMode,ok);let z=stats['Word: '+round[i]];z.misses=z.misses||{};if(answerMode==='all'&&valid.some(x=>!answers.some(y=>parseId(x)===parseId(y))))z.misses['Missing parsing']=(z.misses['Missing parsing']||0)+1;for(let a of answers){let matching=valid.find(x=>parseId(x)===parseId(a));let ref=matching||valid.slice().sort((x,y)=>keys.filter(k=>y[k]===a[k]).length-keys.filter(k=>x[k]===a[k]).length)[0];let good=!!matching;record('Group: '+group(ref),good);record('Form: '+exact(ref),good);keys.forEach(k=>{if(ref[k]){let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(ref.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+ref[k],ref[k]===a[k]);if(ref[k]!==a[k])z.misses[label]=(z.misses[label]||0)+1}})}locked=true;$('feedback').innerHTML=(ok?'<b style="color:green">Correct!</b>':'<b style="color:#b22">Incorrect.</b>')+'<br>Valid parsings:<br>'+valid.map(x=>keys.map(k=>x[k]).filter(Boolean).join(' · ')).join('<br>');$('fields').querySelectorAll('select').forEach(s=>s.disabled=true);$('added').querySelectorAll('button').forEach(s=>s.disabled=true);$('addParse').hidden=true;$('check').hidden=true;$('next').hidden=false;$('next').textContent=i===+$('count').value-1?'Finish round':'Next question';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=`${Math.round(score/(i+1)*100)}% correct`;updateLiveStats()}
+$('fields').addEventListener('change',updateCheckLabel);function grade(){if(locked)return;let keys=parseKeys,a=readParse(),answers=[...submitted];if(complete(a))answers.push(a);else if(!answers.length||keys.some(k=>a[k])){$('feedback').textContent='Complete every field.';return}let valid=validFor(round[i]);answers=[...new Map(answers.map(x=>[parseId(x),x])).values()];let correct=x=>valid.some(y=>parseId(x)===parseId(y));let ok=answers.every(correct)&&(answerMode==='any'||valid.every(x=>answers.some(y=>parseId(x)===parseId(y))));if(ok)score++;recordAnswer(ok);record('Word: '+round[i],ok);record('Answer mode: '+answerMode,ok);let z=stats['Word: '+round[i]];z.misses=z.misses||{};if(answerMode==='all'&&valid.some(x=>!answers.some(y=>parseId(x)===parseId(y))))z.misses['Missing parsing']=(z.misses['Missing parsing']||0)+1;for(let a of answers){let matching=valid.find(x=>parseId(x)===parseId(a));let ref=matching||valid.slice().sort((x,y)=>keys.filter(k=>y[k]===a[k]).length-keys.filter(k=>x[k]===a[k]).length)[0];let good=!!matching;record('Group: '+group(ref),good);record('Form: '+exact(ref),good);keys.forEach(k=>{if(ref[k]){let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(ref.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+ref[k],ref[k]===a[k]);if(ref[k]!==a[k])z.misses[label]=(z.misses[label]||0)+1}})}locked=true;$('feedback').innerHTML=(ok?'<b style="color:green">Correct!</b>':'<b style="color:#b22">Incorrect.</b>')+'<br>Valid parsings:<br>'+valid.map(x=>keys.map(k=>x[k]).filter(Boolean).join(' · ')).join('<br>');$('fields').querySelectorAll('select').forEach(s=>s.disabled=true);$('added').querySelectorAll('button').forEach(s=>s.disabled=true);$('addParse').hidden=true;$('check').hidden=true;$('next').hidden=false;$('next').textContent=i===+$('count').value-1?'Finish round':'Next question';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=`${Math.round(score/(i+1)*100)}% correct`}
 function showHistory(){let h=JSON.parse(localStorage.getItem('greekHistory')||'[]');$('history').innerHTML=h.length?`<p>Average: ${Math.round(h.reduce((s,r)=>s+r.score/r.total,0)/h.length*100)}%</p>`+h.map((r,j)=>`<p>Round ${j+1} · ${r.date} · ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</p><div class=bar style='width:${r.score/r.total*100}%'></div>`).join(''):'<p>No completed rounds yet.</p>'}showHistory();
 let beforeRound={};
 $('showLiveStats').checked=prefs?.showLiveStats!==false;
 $('showLiveStats').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.showLiveStats=$('showLiveStats').checked;localStorage.setItem('greekPrefs',JSON.stringify(saved));updateLiveStats()});
 function updateLiveStats(){let show=$('showLiveStats').checked;$('accuracy').hidden=!show;$('liveStats').hidden=!show;if(!show)return;let n=i+(locked?1:0);let values=[['This round',n?Math.round(100*score/n)+'%':'—'],...Object.entries(snapshot()).map(([k,z])=>[k,z.p===null?'—':z.p.toFixed(1)+'%'])];$('liveStats').innerHTML=values.map(([k,v])=>`<div class="liveStat"><small>${k}</small><strong>${v}</strong></div>`).join('')}
-function snapshot(){let out={};for(let [label,prefix] of [['Overall accuracy','Word: '],...['Tense','Voice','Form','Person','Gender','Number','Case'].map(x=>[x,'Element: '+x+' · '])]){let n=0,c=0;for(let [k,z] of Object.entries(stats)){if(k.startsWith(prefix)){n+=z.n;c+=z.c}}out[label]={n,c,p:n?100*c/n:null}}return out}
+// Only aggregate the combined word and element records. Directional records
+// and per-card details account for most of a large practice history.
+function snapshot(){
+  const out = {};
+  for (const label of ['Overall accuracy','Tense','Voice','Form','Person','Gender','Number','Case'])
+    out[label] = {n:0, c:0, p:null};
+  for (const key in stats) {
+    let label;
+    if (key.startsWith('Word: ')) label = 'Overall accuracy';
+    else if (key.startsWith('Element: ')) label = key.slice(9, key.indexOf(' · ', 9));
+    else continue;
+    if (!Object.hasOwn(out, label)) continue;
+    out[label].n += stats[key].n;
+    out[label].c += stats[key].c;
+  }
+  for (const item of Object.values(out)) if (item.n) item.p = 100*item.c/item.n;
+  return out;
+}
 function showResults(h){let pct=Math.round(100*score/round.length);$('resultScore').textContent=pct+'%';$('resultCount').textContent=score+' of '+round.length+' correct';let prev=h[h.length-2],d=prev?pct-Math.round(100*prev.score/prev.total):null;let comp=$('resultComparison');comp.className=d>0?'up':d<0?'down':'flat';comp.textContent=d===null?'First completed round':d===0?'Same score as your previous round':(d>0?'+':'')+d+' percentage points vs. previous round';let after=snapshot();$('resultChanges').innerHTML='<div class="resultRow"><b>Category</b><b>This round</b><b>Lifetime</b><b>Change</b></div>'+Object.entries(after).map(([label,z])=>{let b=beforeRound[label]||{n:0,c:0,p:null},delta=b.p===null||z.p===null?null:z.p-b.p;let fmt=x=>x===null?'—':x.toFixed(1)+'%';let tested=z.n>b.n;let rp=tested&&Number.isFinite(b.c)?100*(z.c-b.c)/(z.n-b.n):null;let status=!tested?'Not tested':delta===null?'New':Math.abs(delta)<.000001?'—':(delta>0?'+':'−')+(Math.abs(delta)<.1?'<0.1':Math.abs(delta).toFixed(1));return `<div class="resultRow"><span>${label}</span><span>${fmt(rp)}</span><span>${fmt(z.p)}</span><span class="${delta>0?'up':delta<0?'down':'flat'}">${status}</span></div>`}).join('')+masterChanges();$('results').hidden=false;$('results').scrollTop=0;$('results').querySelector('button').focus()}
 
 // v22 extensions
@@ -399,7 +437,10 @@ function paintMastery(host, keys, dir){
   track.setAttribute('aria-label', Array.from(track.children, layer => layer.title).join(', '));
   track.nextElementSibling.textContent = counts[4] + '/' + keys.length + ' mastered';
 }
-function activeWords(){return words.filter(w=>bank.some(x=>x.w===w&&+$(x.t+x.f).value>0))}
+function activeWords(){
+  const enabled = new Set(categories.filter(o => +$(o.k).value).map(o => o.k));
+  return [...new Set(bank.filter(x => enabled.has(x.t+x.f)).map(x => x.w))];
+}
 function wordKeys(ws){return [...new Set(ws)].map(w=>'Word: '+w)}
 function mastery(){
   const keys = wordKeys(activeWords());
@@ -413,7 +454,7 @@ function mastery(){
 }
 function elementKey(x,k){return 'Card element: '+x.w+' | '+k+' | '+x[k]}
 const groups22=[['Tense','t',tenses],['Form','f',forms],['Voice','v',['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension']],['Person','g',['1st','2nd','3rd']],['Gender','g',genders],['Number','n',['Singular','Plural']],['Case','c',cases]];
-const oldShow=showStats;showStats=function(){let allStats=stats,dir=$('statsDirection').value;if(dir!=='combined')stats=Object.fromEntries(Object.entries(allStats).filter(([k])=>k.startsWith(dir+' | ')).map(([k,v])=>[k.slice(dir.length+3),v]));oldShow();stats=allStats;renderMasteryStats(dir);mastery()};
+const oldShow=showStats;showStats=function(){if($('statistics').hidden)return;let allStats=stats,dir=$('statsDirection').value;if(dir!=='combined')stats=Object.fromEntries(Object.entries(allStats).filter(([k])=>k.startsWith(dir+' | ')).map(([k,v])=>[k.slice(dir.length+3),v]));oldShow();stats=allStats;renderMasteryStats(dir);mastery()};
 // The statistics rows stay in bank order. Only the deck changes membership.
 function showAttempts(card, key, dir){
   const record = stats[dir === 'combined' ? key : dir + ' | ' + key];
@@ -495,7 +536,12 @@ const oldStart=start;start=function(){
   $('err').textContent = roundError();
   if ($('err').textContent) return;
   total=+$('count').value;mistakes=[];retryQueue=[];restoreStreak();captureMaster();oldStart();if(!$('quiz').hidden){clearPause();saveRound()}};
-const oldAdd=addQuestion;addQuestion=function(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{oldAdd();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;let distractors=words.filter(w=>!bank.some(x=>x.w===w&&parseId(x)===parseId(target)&&(target.f!=='Noun'||x.lemma===target.lemma)));if(target.f==='Noun')distractors=distractors.filter(w=>bank.some(x=>x.w===w&&x.lemma===target.lemma));if(distractors.length<3)distractors=[...new Set([...distractors,...words.filter(w=>!bank.some(x=>x.w===w&&x.lemma===target.lemma&&parseId(x)===parseId(target)))])].filter(w=>w!==correct);let nearby=distractors.filter(w=>bank.some(x=>x.w===w&&x.f===target.f&&x.t===target.t));let opts=[correct];while(opts.length<4){let candidates=nearby.filter(w=>!opts.includes(w));if(!candidates.length)candidates=distractors.filter(w=>!opts.includes(w));opts.push(pick(candidates,()=>1))}
+const oldAdd=addQuestion;addQuestion=function(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{oldAdd();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;const same=target.f==='Noun'?bank.filter(x=>x.lemma===target.lemma):bank;
+const id=parseId(target);
+const valid=new Set(same.filter(x=>x.t===target.t && x.f===target.f && parseId(x)===id).map(x=>x.w));
+const distractors=[...new Set(same.map(x=>x.w))].filter(w=>!valid.has(w));
+const nearby=[...new Set(same.filter(x=>x.t===target.t && x.f===target.f && !valid.has(x.w)).map(x=>x.w))];
+let opts=[correct];while(opts.length<4){let candidates=nearby.filter(w=>!opts.includes(w));if(!candidates.length)candidates=distractors.filter(w=>!opts.includes(w));opts.push(pick(candidates,()=>1))}
   // Fisher-Yates gives each answer an equal chance at every position.
   for (let k = opts.length - 1; k > 0; k--) {
     const j = Math.floor(Math.random() * (k + 1));
@@ -575,28 +621,35 @@ function showGradedProgress(){
   $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · Streak '+streak;
   updateLiveStats();
 }
-let savingProgress = false;
+let savingProgress = false, advanceRequested = false;
 async function commitProgress(action){
   if (savingProgress) return;
   savingProgress = true;
+  advanceRequested = false;
+  const startedRound = round;
   try {
     await withProgressLock(action);
   } finally {
     savingProgress = false;
+  }
+  if (advanceRequested && startedRound === round && !$('quiz').hidden && !$('leaveDialog').open) {
+    return advance();
   }
 }
 const oldGrade=grade;
 grade=function(){
   if (!locked) return commitProgress(gradeAnswer);
 };
-function gradeAnswer(){if(locked)return;const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){if(!reverseChoice){$('feedback').textContent='Choose a form first.';return}let ok=reverseChoice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}saveStats();locked=true;$('feedback').textContent=(ok?'Correct!':'Incorrect. Correct answer: '+target.w);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{let answers=[...submitted];let a=readParse();if(complete(a))answers.push(a);oldGrade();if(!locked)return;let valid=validFor(round[i]);let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok);saveStats();showStats()}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
+function gradeAnswer(){if(locked)return;const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){if(!reverseChoice){$('feedback').textContent='Choose a form first.';return}let ok=reverseChoice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}saveStats();locked=true;$('feedback').textContent=(ok?'Correct!':'Incorrect. Correct answer: '+target.w);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{let answers=[...submitted];let a=readParse();if(complete(a))answers.push(a);oldGrade();if(!locked)return;let valid=validFor(round[i]);let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok);saveStats()}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
   const nextLevel = currentCardLevel();
   paintPrompt(nextLevel, true);
   roundCorrect[i] = score > prior;
   roundChanges[i] = previousLevel === 5 ? 0 : nextLevel > previousLevel ? 1 : nextLevel < previousLevel ? 2 : 3;
   showGradedProgress();mastery();saveRound()};
 function advance(){
-  if (!locked || savingProgress) return;
+  if (!locked || i >= total) return;
+  // A Next click or shortcut can arrive after feedback but before the save commits.
+  if (savingProgress) { advanceRequested = true; return; }
   if (i+1 < total) {i++;addQuestion();render();return}
   return commitProgress(finishRound);
 };
@@ -611,11 +664,11 @@ document.addEventListener('keydown', e => {
   const confirm = e.key === 'Enter' || e.key === ' ';
   if (confirm && !['SELECT','BUTTON','INPUT'].includes(document.activeElement.tagName)) {
     e.preventDefault();
-    if (savingProgress || e.repeat) return;
+    if (e.repeat) return;
     locked ? advance() : grade();
   } else if (!savingProgress && !e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
     chooseReverse(+e.key - 1);
   }
 });
-window.addEventListener('pagehide',()=>{if(!$('quiz').hidden)saveRound()});showStats();mastery();
+window.addEventListener('pagehide',()=>{if(!$('quiz').hidden)saveRound()});mastery();
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
