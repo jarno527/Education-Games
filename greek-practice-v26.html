@@ -54,6 +54,7 @@ body:has(#settings:not([hidden])) .homeTools button,body:has(#statistics:not([hi
 .cardEntry small{font-weight:400}
 .attempts{background:#f3f6fa;border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px}
 .attempts .attemptSummary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:0 0 8px;font-size:13px}
+.attempts ol + .attemptSummary{margin-top:14px}
 .attempts ol{display:flex;gap:4px;list-style:none;padding:0;margin:0}
 .attempts li{flex:0 1 32px;text-align:center;border-radius:6px;font-weight:700;line-height:30px;background:#d9f2e4;color:#14623e}
 .attempts li.miss{background:#fee2e2;color:#a02727}
@@ -581,17 +582,22 @@ const groups22=[['Tense','t',tenses],['Form','f',forms],['Voice','v',['Active','
 const oldShow=showStats;showStats=function(){if($('statistics').hidden)return;let allStats=stats,dir=$('statsDirection').value;if(dir!=='combined')stats=Object.fromEntries(Object.entries(allStats).filter(([k])=>k.startsWith(dir+' | ')).map(([k,v])=>[k.slice(dir.length+3),v]));oldShow();stats=allStats;renderMasteryStats(dir);mastery()};
 // The statistics rows stay in bank order. Only the deck changes membership.
 function showAttempts(card, key, dir){
-  const record = stats[dir === 'combined' ? key : dir + ' | ' + key];
-  const recent = record?.recent?.slice(-10) || [];
   const panel = card.querySelector('.attempts');
+  panel.innerHTML = dir === 'combined'
+    ? attemptHistory(key, 'normal', 'Normal · Parsing — ') +
+      attemptHistory(key, 'reverse', 'Reverse · Multiple choice — ')
+    : attemptHistory(key, dir);
+}
+function attemptHistory(key, dir, prefix = ''){
+  const record = stats[dir + ' | ' + key];
+  const recent = record?.recent?.slice(-10) || [];
   if (!recent.length) {
-    panel.textContent = record?.n ? 'No recent results saved.' : 'No attempts in this view yet.';
-    return;
+    return `<div class="attemptSummary"><strong>${prefix}${record?.n ? 'No recent results saved.' : 'No attempts in this view yet.'}</strong></div>`;
   }
   const correct = recent.filter(Boolean).length;
-  panel.innerHTML = `<div class="attemptSummary"><strong>${correct} of ${recent.length} correct</strong>
+  return `<div class="attemptSummary"><strong>${prefix}${correct} of ${recent.length} correct</strong>
     <small>Oldest → Newest</small></div>
-    <ol aria-label="Last ${recent.length} attempts">${recent.map((ok, index) => {
+    <ol aria-label="${prefix}Last ${recent.length} attempts">${recent.map((ok, index) => {
       const label = 'Attempt ' + (index + 1) + (ok ? ' correct' : ' incorrect');
       return `<li class="${ok ? '' : 'miss'}" aria-label="${label}" title="${label}">${ok ? '✓' : '✕'}</li>`;
     }).join('')}</ol>`;
