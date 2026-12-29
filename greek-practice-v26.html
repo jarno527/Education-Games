@@ -235,7 +235,17 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 #caseFilters button[aria-pressed=false]{background:white;color:#28486e;border:1px solid #d6dfeb}
 #caseInfo,#caseStatus{font-size:14px;color:#48617e;margin:12px 0}
 #caseStatus:empty{display:none}
-#caseList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,228px),1fr));gap:14px}
+#closestAward{display:flex;align-items:center;gap:16px;margin:14px 0;padding:14px 18px;background:#f2f6fc;border:1px solid #d9e4f3;border-radius:14px}
+#closestAward img{width:64px}
+#closestAward div{flex:1;min-width:0}
+#closestAward small{color:#47628a;font-weight:700}
+#closestAward h3{margin:4px 0;font-size:20px}
+#closestAward p{margin:0 0 6px;font-size:14px}
+#closestAward progress{width:min(65%,360px);accent-color:#285a94;margin-right:8px}
+#caseList>h3{grid-column:1/-1;margin:12px 0 0;font-size:21px}
+#caseList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1050px){#caseList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){#caseList{grid-template-columns:1fr}#closestAward{padding:12px;gap:10px}#closestAward img{width:44px}#closestAward progress{display:block;width:100%}}
 .prize{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #dce3ed;padding:16px 12px;border-radius:14px;background:white;gap:7px;min-width:0}
 .prize img{width:102px;height:116px;filter:drop-shadow(0 5px 5px #142d5029)}
 
@@ -378,6 +388,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
     </div>
     <section>
     <div id="olympus"></div>
+    <div id="closestAward" hidden></div>
     <div id="caseHead">
       <div id="collections" role="group" aria-label="Trophy collection">
         <button data-set="Classic"></button><button data-set="Elite"></button>
@@ -1678,7 +1689,7 @@ const trophies = (() => {
     ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Earn '+n.toLocaleString('en-US')+' parsing points. Correct answers earn 1 point, or 2 in Mixed.'],
     ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Earn '+n.toLocaleString('en-US')+' multiple-choice points. Correct answers earn 1 point, or 2 in Mixed.'],
     ['mastery',[25,100,200,words.length],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
-    ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Bring '+n+(n===1?' card':' different cards')+' from Struggling to Mastered in the same direction.']
+    ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Recover '+n+(n===1?' card':' different cards')+' from Struggling. Master that direction or get 10 straight across both directions, including 3+ in the struggling one.']
   ];
   // Engraved motifs, drawn in a shared 100-unit coordinate system.
   const emblems = [
@@ -1847,6 +1858,7 @@ const trophies = (() => {
   function backup(data=load()){
     data=withElite(data);
     const keys = [...counters,'originalElite','mixedParse','mixedChoice','perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
+    if (data.recoveryRuns) keys.push('recoveryRuns');
     return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
   function valid(data){
@@ -1875,8 +1887,12 @@ const trophies = (() => {
     // could qualify at any length from 10 through 100.
     if (data.perfect && (!data.rounds || data.perfect+10*(data.perfectRounds-1)>correct ||
         data.perfect+10*(data.rounds-1)>data.attempts)) return false;
+    if ('recoveryRuns' in data && (!map(data.recoveryRuns) ||
+        Object.entries(data.recoveryRuns).some(([word,run])=>!deck.has(word) ||
+          typeof run!=='string' || !/^[nr]{1,10}$/.test(run) || run.length>correct ||
+          !(data.struggling['normal|'+word] || data.struggling['reverse|'+word])))) return false;
     if (data.streak>correct || counts.mastery>correct ||
-        Object.keys(data.recovered).some(word=>!data.mastered[word] ||
+        Object.keys(data.recovered).some(word=>(!data.mastered[word] && !mixedRecovery(data,word)) ||
           !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
     if (!Array.isArray(data.originalElite) || data.originalElite.length>elite.length ||
         !data.originalElite.every(id=>data.earned[id] && elite.some(a=>a.id===id))) return false;
@@ -1899,6 +1915,26 @@ const trophies = (() => {
     if (!ids.length) return;
     const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
     if (featured) celebrate(replay.querySelector('.reveal'),featured,others,true);
+  }
+  function mixedRecovery(data,word){
+    const run=data.recoveryRuns?.[word];
+    if (run?.length!==10 || !run.includes('n') || !run.includes('r')) return false;
+    const normal=run.split('n').length-1;
+    return (normal>=3 && data.struggling['normal|'+word]) ||
+           (10-normal>=3 && data.struggling['reverse|'+word]);
+  }
+  // Keep direction order only for struggling cards. Retain a qualifying
+  // sequence for backup validation without granting any mastery credit.
+  function trackRecovery(data,word,dir,correct){
+    if (data.recovered[word] ||
+        !(data.struggling['normal|'+word] || data.struggling['reverse|'+word])) return;
+    if (!correct) {
+      delete data.recoveryRuns?.[word];
+      return;
+    }
+    const runs=data.recoveryRuns ??= {};
+    runs[word]=((runs[word] || '')+dir[0]).slice(-10);
+    if (mixedRecovery(data,word)) data.recovered[word]=true;
   }
   function progress(finished=false){
     try {
@@ -1930,6 +1966,7 @@ const trophies = (() => {
         if (!retryRound) data.run=correct ? Math.min(data.run+1,streak) : 0;
         data.streak=Math.max(data.streak,data.run);
         if (band===0) data.struggling[side]=true;
+        trackRecovery(data,word,dir,correct);
         if (correct) {
           data.right++;
           data[dir==='reverse'?'choice':'parse']++;
@@ -2112,6 +2149,18 @@ const trophies = (() => {
   function renderCase(){
     renderStreaks();
     const data=load(), counts=values(data);
+    // Compare progress across both collections. The Crown already has its own panel.
+    const closest=awards.filter(a=>a!==olympus && !data.earned[a.id] &&
+      (!a.requires || data.earned[a.requires])).sort((a,b)=>
+        counts[b.key]/b.goal-counts[a.key]/a.goal ||
+        (a.goal-counts[a.key])-(b.goal-counts[b.key]))[0];
+    const spot=$('closestAward');
+    spot.hidden=!closest || filter==='earned';
+    spot.innerHTML=closest ? `<img src="${closest.icon}" alt=""><div>
+      <small>Closest to unlocking · ${closest.requires?'Elite':'Classic'} · ${closest.tier}</small>
+      <h3>${closest.title}</h3><p>${closest.description}</p>
+      <progress aria-label="${closest.title}" max="${closest.goal}" value="${counts[closest.key]}"></progress>
+      <b>${counts[closest.key]} / ${closest.goal}</b></div>` : '';
     const selected=collection==='Elite'?elite:classic;
     const won=data.earned.olympus;
     const top=$('olympus');
@@ -2137,7 +2186,7 @@ const trophies = (() => {
     for (const b of $('caseFilters').children) b.setAttribute('aria-pressed',b.dataset.view===filter);
     const list=selected.filter(a=>filter==='all'||(filter==='earned')===!!data.earned[a.id]);
     if (filter==='earned') list.sort((a,b)=>data.earned[b.id]-data.earned[a.id]);
-    $('caseList').innerHTML=list.map(a=>{
+    function awardCard(a){
       a=displayedAward(a,data);
       const date=data.earned[a.id], value=Math.min(counts[a.key],a.goal);
       const [,,accent,shade]=tiers.find(t=>t[0]===a.tier);
@@ -2149,6 +2198,10 @@ const trophies = (() => {
           <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
           `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
+    }
+    $('caseList').innerHTML=tiers.map(([tier])=>{
+      const group=list.filter(a=>a.tier===tier);
+      return group.length ? `<h3>${tier}</h3>`+group.map(awardCard).join('') : '';
     }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
@@ -2278,7 +2331,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 1;
+const practiceBuild26 = 2;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
