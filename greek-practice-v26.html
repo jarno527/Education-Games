@@ -1,21 +1,17 @@
 <!doctype html><html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Greek Parsing Practice</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%23234b80%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2247%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2249%22%20fill%3D%22white%22%3E%CE%BB%3C%2Ftext%3E%3C%2Fsvg%3E"><style>body{font:16px system-ui;background:#f4f5f8;color:#202838;max-width:760px;margin:30px auto;padding:0 16px}section{background:white;border:1px solid #ddd;border-radius:14px;padding:22px;margin:16px 0}h1,h2{margin-top:0}button,select{font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#244d91;color:white;cursor:pointer}button:disabled{opacity:.5}label{display:block;margin:9px 0}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #eee}.greek{font:44px Georgia;text-align:center;margin:25px}#fields label{display:grid;grid-template-columns:110px 1fr;align-items:center}.bar{background:#244d91;height:12px;border-radius:4px}small{color:#666}
-:root{color-scheme:light;--ink:#172b39;--accent:#126b66}*{box-sizing:border-box}body{max-width:920px;background:#eef3f2;color:var(--ink);margin:0 auto;padding:28px 20px 50px;font-family:system-ui,sans-serif}header{padding:25px 8px 12px}header small{letter-spacing:.18em;font-weight:750;color:var(--accent)}header h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:10px 0}header p,.muted{color:#62747c}section{border:1px solid #dce5e3;border-radius:20px;padding:clamp(14px,3vw,28px);box-shadow:0 8px 28px #183b3510}h2{font-size:22px;letter-spacing:-.025em}button{background:var(--accent);border:0;font-weight:650;padding:12px 18px}button:hover{filter:brightness(.94)}button.secondary{background:#e6f1ee;color:#155b55;padding:8px 12px;font-size:14px}select{background:#f8faf9;color:var(--ink);border:1px solid #cbdad6;max-width:100%}table{font-size:14px;margin:15px 0 22px}th{font-weight:650}tbody th{text-align:left}td,th{padding:10px 4px}td select{padding:8px 5px} .presets{display:flex;gap:6px;flex-wrap:wrap}.greek{font-size:clamp(40px,8vw,64px);background:#edf5f2;border-radius:16px;padding:28px 10px;color:#164b47}#progress{font-size:14px;font-weight:650;color:#55716d}#fields label{grid-template-columns:100px 1fr;gap:8px}#feedback{line-height:1.65}.bar{background:var(--accent);height:9px;min-width:12px}#history p{margin-bottom:6px}#history{margin-bottom:20px}button[onclick*="confirm"]{background:#e8eeec;color:#435953} @media(max-width:500px){body{padding:12px 8px}section{padding:12px}table{font-size:11px}td,th{padding:7px 2px}td select{font-size:12px;padding:6px 2px}button{padding:10px 12px}}
-#home{text-align:center;padding:40px 20px}#startRound{font-size:26px;padding:20px 48px;min-width:min(320px,100%)}.homeTools{display:flex;justify-content:center;gap:10px;margin-top:20px}#err{display:block;margin-top:12px}[hidden]{display:none!important}
-:root{--ink:#18263b;--accent:#234b80}body{background:#f7f8fa;max-width:860px}header{display:flex;align-items:center;gap:13px;padding:24px 0 20px;border-bottom:1px solid #e0e5ec}header h1{font-size:clamp(19px,4vw,25px);letter-spacing:-.035em;margin:0;font-weight:650}.brandMark{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#234b80;color:white;font:32px Georgia,serif;flex:none}#home{border:0;background:transparent;box-shadow:none;margin:0;padding:clamp(70px,14vh,145px) 0 48px}#startRound{display:inline-flex;align-items:center;justify-content:space-between;gap:48px;min-width:0;width:min(340px,100%);padding:20px 25px;border-radius:13px;font-size:23px;letter-spacing:-.025em;box-shadow:0 5px 14px #234b8025}#startRound span{font-size:25px;font-weight:400}.homeTools{margin-top:23px;gap:12px}.homeTools button.secondary{display:inline-flex;align-items:center;gap:7px;background:white;color:#526176;border:1px solid #dce2ea;border-radius:9px;padding:10px 15px;font-weight:550;font-size:14px}.homeTools svg{width:17px;height:17px}.homeTools button[aria-expanded=true]{background:#e8eef7;color:#234b80;border-color:#aabbd1}button:focus-visible,select:focus-visible{outline:3px solid #8ba9d2;outline-offset:3px}section{border-color:#e0e5ec;box-shadow:0 4px 20px #18263b08;border-radius:14px}.greek{background:#edf1f7;color:#234b80}button.secondary{background:#e8eef7;color:#234b80}select{background:#fafbfc;border-color:#dce2ea}#progress,.muted{color:#64748b}@media(max-width:500px){body{padding:12px 16px}header{padding:14px 0 18px}#home{padding:80px 0 35px}}
+:root{color-scheme:light;--ink:#18263b;--accent:#234b80}*{box-sizing:border-box}body{background:#f7f8fa;color:var(--ink);margin:0 auto;font-family:system-ui,sans-serif}.muted{color:#62747c}section{border:1px solid #dce5e3;border-radius:20px;padding:clamp(14px,3vw,28px);box-shadow:0 8px 28px #183b3510}h2{font-size:22px;letter-spacing:-.025em}button{background:var(--accent);border:0;font-weight:650;padding:12px 18px}button:hover{filter:brightness(.94)}button.secondary{background:#e6f1ee;color:#155b55;padding:8px 12px;font-size:14px}select{background:#f8faf9;color:var(--ink);border:1px solid #cbdad6;max-width:100%}table{font-size:14px;margin:15px 0 22px}th{font-weight:650}tbody th{text-align:left}td,th{padding:10px 4px}td select{padding:8px 5px} .presets{display:flex;gap:6px;flex-wrap:wrap}.greek{font-size:clamp(40px,8vw,64px);background:#edf5f2;border-radius:16px;padding:28px 10px;color:#164b47}#progress{font-size:14px;font-weight:650;color:#55716d}#fields label{grid-template-columns:100px 1fr;gap:8px}#feedback{line-height:1.65}.bar{background:var(--accent);height:9px;min-width:12px}#history p{margin-bottom:6px}#history{margin-bottom:20px}button[onclick*="confirm"]{background:#e8eeec;color:#435953} @media(max-width:500px){body{padding:12px 8px}section{padding:12px}table{font-size:11px}td,th{padding:7px 2px}td select{font-size:12px;padding:6px 2px}button{padding:10px 12px}}
+#home{text-align:center}.homeTools{justify-content:center}#err{display:block;margin-top:12px}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:13px;padding:24px 0 20px;border-bottom:1px solid #e0e5ec}header h1{font-size:clamp(19px,4vw,25px);letter-spacing:-.035em;margin:0;font-weight:650}.brandMark{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#234b80;color:white;font:32px Georgia,serif;flex:none}#home{border:0;background:transparent;box-shadow:none;margin:0;padding:clamp(70px,14vh,145px) 0 48px}#startRound{display:inline-flex;align-items:center;justify-content:space-between;gap:48px;min-width:0;width:min(340px,100%);padding:20px 25px;border-radius:13px;font-size:23px;letter-spacing:-.025em;box-shadow:0 5px 14px #234b8025}#startRound span{font-size:25px;font-weight:400}.homeTools button.secondary{display:inline-flex;align-items:center;gap:7px;background:white;color:#526176;border:1px solid #dce2ea;border-radius:9px;padding:10px 15px;font-weight:550;font-size:14px}.homeTools button[aria-expanded=true]{background:#e8eef7;color:#234b80;border-color:#aabbd1}button:focus-visible,select:focus-visible{outline:3px solid #8ba9d2;outline-offset:3px}section{border-color:#e0e5ec;box-shadow:0 4px 20px #18263b08;border-radius:14px}.greek{background:#edf1f7;color:#234b80}button.secondary{background:#e8eef7;color:#234b80}select{background:#fafbfc;border-color:#dce2ea}#progress,.muted{color:#64748b}@media(max-width:500px){body{padding:12px 16px}header{padding:14px 0 18px}#home{padding:80px 0 35px}}
 
-/* Full-window home dashboard; compact controls when a panel is open. */
+/* Full-window home dashboard. */
 body{max-width:none;width:100%;min-height:100vh;min-height:100dvh;padding:clamp(16px,3vw,44px);display:flex;flex-direction:column}
 header{padding:0 0 22px}header h1{font-size:clamp(22px,3vw,34px)}
-#home{flex:1;display:grid;grid-template-rows:minmax(180px,1fr) auto;gap:clamp(12px,2vw,24px);padding:24px 0 0;position:relative}
+#home{flex:1;display:grid;gap:clamp(12px,2vw,24px);padding:24px 0 0;position:relative}
 #startRound{width:100%;height:100%;min-height:180px;padding:clamp(24px,5vw,76px);font-size:clamp(34px,6vw,88px);border-radius:20px;background:linear-gradient(125deg,#18365e,#234b80 65%,#315d96);text-align:left;box-shadow:none}
 #startRound span{font-size:clamp(38px,6vw,80px)}
 .homeTools{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
 .homeTools button.secondary{justify-content:center;min-height:clamp(64px,13vh,120px);font-size:clamp(16px,2vw,23px);border-radius:16px;gap:12px}.homeTools svg{width:24px;height:24px}
 #err:empty{display:none}#err:not(:empty){position:absolute;bottom:calc(clamp(64px,13vh,120px) + 30px);left:24px;color:white}
-body:has(#settings:not([hidden])) #home,body:has(#statistics:not([hidden])) #home{flex:none;grid-template-rows:auto auto;padding-top:16px;gap:12px}
-body:has(#settings:not([hidden])) #startRound,body:has(#statistics:not([hidden])) #startRound{min-height:0;padding:18px 24px;font-size:24px;border-radius:12px}
-body:has(#settings:not([hidden])) #startRound span,body:has(#statistics:not([hidden])) #startRound span{font-size:26px}
-body:has(#settings:not([hidden])) .homeTools button,body:has(#statistics:not([hidden])) .homeTools button{min-height:48px;font-size:15px}
 #quiz,#settings,#statistics{width:100%;max-width:1050px;align-self:center}
 @media(max-width:500px){body{padding:16px}#home{padding-top:16px}#startRound{border-radius:16px}.homeTools button.secondary{border-radius:12px}}
 
@@ -144,9 +140,9 @@ body:has(#quiz:not([hidden]))>p{display:none}
 @media (prefers-reduced-motion:no-preference){
   #quiz.graded{transition:background-color 1.2s ease-in-out}
 }
-</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes it; 4× appears four times as often as 1×, on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
+</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
 <label><input type="checkbox" id="enabledOnly"> All valid parsings — require only enabled tenses and forms</label>
-<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">Off categories stay excluded in every mode. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner"><div class="resultHero"><small>ROUND COMPLETE</small><strong id="resultScore"></strong><div id="resultCount"></div><div id="resultStreak"></div><p id="resultComparison"></p></div><div id="resultMaster"></div><div class="resultRows"><h2>Changes in your statistics</h2><p class="muted">This round, lifetime accuracy, and change in percentage points.</p><div id="resultChanges"></div></div><div class="resultActions"><button id="retry" onclick="retryMistakes()">Practise mistakes</button><button onclick="returnHome();start()">Start another round →</button><button class="secondary" onclick="returnHome()">Return home</button></div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
+<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner"><div class="resultHero"><small>ROUND COMPLETE</small><strong id="resultScore"></strong><div id="resultCount"></div><div id="resultStreak"></div><p id="resultComparison"></p></div><div id="resultMaster"></div><div class="resultRows"><h2>Changes in your statistics</h2><p class="muted">This round, lifetime accuracy, and change in percentage points.</p><div id="resultChanges"></div></div><div class="resultActions"><button id="retry" onclick="retryMistakes()">Practise mistakes</button><button onclick="returnHome();start()">Start another round →</button><button class="secondary" onclick="returnHome()">Return home</button></div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
 function togglePanel(id){let open=$(id).hidden;closePanels();$(id).hidden=!open;$(id+"Toggle").setAttribute("aria-expanded",String(open));if(open){
   if (id === 'statistics') {
     showStats();
@@ -194,7 +190,7 @@ $('choices').innerHTML=tenses.map(t=>`<tr><th scope="row">${t}</th>${forms.map(f
 $('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.eliminate=$('eliminate').value;localStorage.setItem('greekPrefs',JSON.stringify(saved))});
 let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const validFor=w=>[...new Map(bank.filter(x=>x.w===w).map(x=>[parseId(x),x])).values()];
 $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid parsings']].map(([k,label])=>`<label>${label} <select id="weight_${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(prefs?.answerWeights?.[k]??(k==='any'?1:0))?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
-function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound()}
+function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound()}
 function preset(weight){categories.forEach(o=>$(o.k).value=weight);savePreferences()}
 function savePreferences(event){
   if ($('err').textContent) $('err').textContent = roundError();
@@ -418,7 +414,24 @@ function restoreStreak(saved){
   streak = stats._clock?.streak ?? saved?.streak ?? 0;
   bestStreak = stats._clock?.bestStreak ?? saved?.bestStreak ?? streak;
 }
-function record(k,ok){changedKeys.add(k);let z=stats[k]||{n:0,c:0,p:1};z.n++;z.c+=ok?1:0;z.recent=[...(z.recent||[]),Number(ok)].slice(-10);z.p=z.n===1?Number(ok):z.p*.85+Number(ok)*.15;z.streak=ok?(z.streak||0)+1:0;z.last=Date.now();z.turn=stats._clock.n;stats[k]=z}
+function record(key, ok){
+  const direction = answerMode === 'reverse' ? 'reverse' : 'normal';
+  for (const name of [key, direction + ' | ' + key]) {
+    changedKeys.add(name);
+    const entry = stats[name] ||= {n:0, c:0};
+    entry.n++;
+    entry.c += Number(ok);
+    entry.recent = [...(entry.recent || []), Number(ok)].slice(-10);
+    entry.streak = ok ? (entry.streak || 0) + 1 : 0;
+    entry.turn = stats._clock.n;
+  }
+}
+function missed(label){
+  for (const prefix of ['', 'normal | ']) {
+    const counts = stats[prefix + 'Word: ' + round[i]].misses ||= {};
+    counts[label] = (counts[label] || 0) + 1;
+  }
+}
 function pick(items,weight){let r=Math.random()*items.reduce((s,x)=>s+weight(x),0);return items.find(x=>(r-=weight(x))<0)||items[items.length-1]}
 function roundError(){
   if (!categories.some(o => +$(o.k).value > 0)) return 'Select at least one category.';
@@ -427,6 +440,17 @@ function roundError(){
   return '';
 }
 function start(){
+  $('err').textContent = roundError();
+  if ($('err').textContent) return;
+  if (localStorage.getItem('greekResume22') &&
+      !confirm('Replace the unfinished round? Answers already graded will remain in your statistics. Cancel to keep the round.')) return;
+  claimRound();
+  total = +$('count').value;
+  mistakes = [];
+  retryQueue = [];
+  restoreStreak();
+  captureMaster();
+  clearPause();
   const active = categories.filter(o => +$(o.k).value > 0);
   beforeRound=snapshot();$('results').hidden=true;$('accuracy').hidden=!$('showLiveStats').checked;pool=active.map(o=>({...o,words:[...new Set(bank.filter(x=>x.t===o.t&&x.f===o.f).map(x=>x.w))]}));round=[];i=score=0;closePanels();$('home').hidden=true;$('err').textContent='';$('quiz').hidden=false;addQuestion();render()}
 let target;
@@ -483,7 +507,7 @@ function pickPracticeCard(cards, direction, mode){
   return pick(band.cards, card => cardPriority(card.word, card.practiceDir, band.index)
     * (mode === 'adaptive' ? 1 : card.weight));
 }
-function addQuestion(){
+function selectCard(){
   const mode = $('mode').value;
   const direction = $('direction').value;
   const previous = round[round.length - 1];
@@ -514,10 +538,15 @@ function addQuestion(){
   const matches = bank.filter(x => x.w === w && x.t === o.t && x.f === o.f);
   target = matches[Math.floor(Math.random() * matches.length)];
   round.push(w);answerMode=reverse ? 'reverse' : pick(['any','all'],k=>+$('weight_'+k).value)}
-function elementRows(){const groups=[['Tense',tenses],['Voice',['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension']],['Form',forms],['Person',['1st','2nd','3rd']],['Gender',genders],['Number',['Singular','Plural']],['Case',cases]];return groups.map(([label,options])=>{const items=options.map(value=>{const z=stats['Element: '+label+' · '+value];if(!z||!z.n)return `<p style="margin-bottom:5px">${value} — <small>No attempts</small></p><div class="bar" style="width:100%;background:#d1d5db"></div>`;const pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${value} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');return `<h4 style="margin-top:20px;margin-bottom:8px">${label}</h4>${items}`}).join('')}
-function cardRows(){return Object.entries(stats).filter(([k,z])=>k.startsWith('Word: ')&&z.n>=3&&z.n-z.c>=2&&(z.streak||0)<2&&z.c/z.n<.85).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).map(([k,z])=>{let w=k.slice(6),pct=Math.round(100*z.c/z.n),parses=[...new Set(bank.filter(x=>x.w===w).map(exact))],misses=Object.entries(z.misses||{}).sort((a,b)=>b[1]-a[1]).map(([label,n])=>label+' ('+n+')').join(', ');return `<p><b style="font-size:1.3em">${w}</b> — ${pct}% <small>(${z.c}/${z.n} correct)</small><br><small>${parses.join('<br>')}${misses?'<br>Frequently missed: '+misses:''}</small></p>`}).join('')||'<p>No repeatedly missed cards yet. Cards are flagged after at least three attempts and two mistakes, and leave this list after two consecutive correct answers.</p>'}
-function showStats(){let entries=Object.entries(stats).filter(([k])=>k!=='_clock');let rows=(prefix,limit,weak=false)=>entries.filter(([k,z])=>k.startsWith(prefix)&&(!weak||(z.c<z.n&&z.c/z.n<.85))).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).slice(0,limit).map(([k,z])=>{let pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${k.slice(prefix.length)} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');$('stats').innerHTML=entries.length?'<h3>Category performance</h3>'+rows('Group: ',100)+'<h3>Cards needing practice</h3>'+cardRows()+'<h3>Forms needing practice</h3>'+(rows('Form: ',10,true)||'<p>No weak forms recorded yet.</p>')+'<h3>Answer requirements</h3>'+rows('Answer mode: ',2)+'<h3>Parsing elements</h3>'+elementRows():'<p>No practice data yet.</p>'}
-function dropdown(k,label,options){return `<label>${label}<select id='a${k}' ${['t','v','f'].includes(k)?'onchange=dependent()':''}><option value=''>Choose…</option>${options.map(o=>`<option>${o}</option>`).join('')}</select></label>`}function render(){locked=false;submitted=[];showAdded();$('requirement').textContent=answerMode==='all'?'Identify all possible parsings.':'Give any one valid parsing.';$('addParse').hidden=answerMode!=='all';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=i?`${Math.round(score/i*100)}% correct`:'—% correct';$('promptText').textContent=round[i];$('fields').innerHTML=dropdown('t','Tense / nominal',tenses)+dropdown('v','Voice / declension',['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension'])+dropdown('f','Form',forms)+'<div id=dependent></div>';$('feedback').textContent='';$('check').hidden=false;$('next').hidden=true;dependent();updateCheckLabel();updateLiveStats()}function dependent(){let t=$('at').value,v=$('av').value,f=$('af').value;let filter=$('eliminate').value==='on';let allowed=bank.filter(x=>!t||x.t===t);for(const o of $('av').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.v===o.value);o.hidden=o.disabled}if($('av').selectedOptions[0]?.disabled)$('av').value='';v=$('av').value;allowed=allowed.filter(x=>!v||x.v===v);for(const o of $('af').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.f===o.value);o.hidden=o.disabled}if($('af').selectedOptions[0]?.disabled)$('af').value='';f=$('af').value;let previousForm=$('dependent').dataset.form; if(previousForm===f)return filterDetails();$('dependent').dataset.form=f;$('dependent').innerHTML=f&&f!=='Infinitive'?dropdown('g',!['Participle','Noun'].includes(f)?'Person':'Gender',!['Participle','Noun'].includes(f)?['1st','2nd','3rd']:genders)+dropdown('n','Number',['Singular','Plural'])+(['Participle','Noun'].includes(f)?dropdown('c','Case',cases):''):'';
+function elementRows(data){
+  const order = ['Tense','Voice','Form','Person','Gender','Number','Case'];
+  return order.map(label => {
+    const options = elementGroups.find(([name]) => name === label)[2];
+    const items=options.map(value=>{const z=data['Element: '+label+' · '+value];if(!z||!z.n)return `<p style="margin-bottom:5px">${value} — <small>No attempts</small></p><div class="bar" style="width:100%;background:#d1d5db"></div>`;const pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${value} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');return `<h4 style="margin-top:20px;margin-bottom:8px">${label}</h4>${items}`}).join('')}
+function cardRows(data){return Object.entries(data).filter(([k,z])=>k.startsWith('Word: ')&&z.n>=3&&z.n-z.c>=2&&(z.streak||0)<2&&z.c/z.n<.85).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).map(([k,z])=>{let w=k.slice(6),pct=Math.round(100*z.c/z.n),parses=[...new Set(bank.filter(x=>x.w===w).map(exact))],misses=Object.entries(z.misses||{}).sort((a,b)=>b[1]-a[1]).map(([label,n])=>label+' ('+n+')').join(', ');return `<p><b style="font-size:1.3em">${w}</b> — ${pct}% <small>(${z.c}/${z.n} correct)</small><br><small>${parses.join('<br>')}${misses?'<br>Frequently missed: '+misses:''}</small></p>`}).join('')||'<p>No repeatedly missed cards yet. Cards are flagged after at least three attempts and two mistakes, and leave this list after two consecutive correct answers.</p>'}
+function renderPerformance(data){let entries=Object.entries(data).filter(([k])=>k!=='_clock');let rows=(prefix,limit,weak=false)=>entries.filter(([k,z])=>k.startsWith(prefix)&&(!weak||(z.c<z.n&&z.c/z.n<.85))).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).slice(0,limit).map(([k,z])=>{let pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${k.slice(prefix.length)} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');$('stats').innerHTML=entries.length?'<h3>Category performance</h3>'+rows('Group: ',100)+'<h3>Cards needing practice</h3>'+cardRows(data)+'<h3>Forms needing practice</h3>'+(rows('Form: ',10,true)||'<p>No weak forms recorded yet.</p>')+'<h3>Answer requirements</h3>'+rows('Answer mode: ',Infinity)+'<h3>Parsing elements</h3>'+elementRows(data):'<p>No practice data yet.</p>'}
+function dropdown(k,label,options){return `<label>${label}<select id='a${k}' ${['t','v','f'].includes(k)?'onchange=dependent()':''}><option value=''>Choose…</option>${options.map(o=>`<option>${o}</option>`).join('')}</select></label>`}
+function dependent(){let t=$('at').value,v=$('av').value,f=$('af').value;let filter=$('eliminate').value==='on';let allowed=bank.filter(x=>!t||x.t===t);for(const o of $('av').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.v===o.value);o.hidden=o.disabled}if($('av').selectedOptions[0]?.disabled)$('av').value='';v=$('av').value;allowed=allowed.filter(x=>!v||x.v===v);for(const o of $('af').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.f===o.value);o.hidden=o.disabled}if($('af').selectedOptions[0]?.disabled)$('af').value='';f=$('af').value;let previousForm=$('dependent').dataset.form; if(previousForm===f)return filterDetails();$('dependent').dataset.form=f;$('dependent').innerHTML=f&&f!=='Infinitive'?dropdown('g',!['Participle','Noun'].includes(f)?'Person':'Gender',!['Participle','Noun'].includes(f)?['1st','2nd','3rd']:genders)+dropdown('n','Number',['Singular','Plural'])+(['Participle','Noun'].includes(f)?dropdown('c','Case',cases):''):'';
   filterDetails();
 }
 function filterDetails(){
@@ -548,9 +577,54 @@ function closestParsing(answer, candidates){
 function showCorrection(yours, correct){
   $('feedback').replaceChildren('Your answer — ' + yours, document.createElement('br'), 'Correct answer — ' + correct);
 }
+function elementLabels(x){
+  return {t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(x.f)?'Gender':'Person',n:'Number',c:'Case'};
+}
 function gradeParsing(answers){
   const keys=parseKeys;
-  let valid=requiredParsings();answers=[...new Map(answers.map(x=>[parseId(x),x])).values()];let correct=x=>valid.some(y=>parseId(x)===parseId(y));let ok=answers.every(correct)&&(answerMode==='any'||valid.every(x=>answers.some(y=>parseId(x)===parseId(y))));if(ok)score++;recordAnswer(ok);record('Word: '+round[i],ok);record('Answer mode: '+answerMode,ok);let z=stats['Word: '+round[i]];z.misses=z.misses||{};if(answerMode==='all'&&valid.some(x=>!answers.some(y=>parseId(x)===parseId(y))))z.misses['Missing parsing']=(z.misses['Missing parsing']||0)+1;for(let a of answers){let matching=valid.find(x=>parseId(x)===parseId(a));let ref=matching||valid.slice().sort((x,y)=>keys.filter(k=>y[k]===a[k]).length-keys.filter(k=>x[k]===a[k]).length)[0];let good=!!matching;record('Group: '+group(ref),good);record('Form: '+exact(ref),good);keys.forEach(k=>{if(ref[k]){let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(ref.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+ref[k],ref[k]===a[k]);if(ref[k]!==a[k])z.misses[label]=(z.misses[label]||0)+1}})}locked=true;
+  const valid = requiredParsings();
+  answers = [...new Map(answers.map(x => [parseId(x), x])).values()];
+  const correct = a => valid.some(x => parseId(x) === parseId(a));
+  const missing = answerMode === 'all'
+    ? valid.filter(x => !answers.some(a => parseId(x) === parseId(a))) : [];
+  const ok = answers.every(correct) && !missing.length;
+  if (ok) score++;
+  recordAnswer(ok);
+  record('Word: ' + round[i], ok);
+  record('Answer mode: ' + answerMode, ok);
+  if (missing.length) missed('Missing parsing');
+
+  // Pair wrong submissions with unmatched readings before counting omissions.
+  const unpaired = missing.slice();
+  const marks = new Map();
+  function assess(ref, answer){
+    const good = !!answer && parseId(ref) === parseId(answer);
+    // All-parsings mode can explicitly require readings from disabled categories.
+    if (answerMode === 'all' || +$(ref.t + ref.f).value > 0) {
+      record('Group: ' + group(ref), good);
+      record('Form: ' + exact(ref), good);
+    }
+    const labels = elementLabels(ref);
+    for (const k of keys) {
+      if (!ref[k]) continue;
+      // Omitted readings only cost elements the learner did not supply.
+      if (!answer && answers.some(a => a[k] === ref[k])) continue;
+      const match = answer?.[k] === ref[k];
+      record('Element: ' + labels[k] + ' · ' + ref[k], match);
+      if (!match) missed(labels[k]);
+      const key = elementKey(ref,k);
+      marks.set(key, (marks.get(key) ?? true) && match);
+    }
+  }
+  for (const a of answers) {
+    const match = valid.find(x => parseId(x) === parseId(a));
+    const ref = match || closestParsing(a, unpaired.length ? unpaired : valid);
+    if (!match && unpaired.length) unpaired.splice(unpaired.indexOf(ref), 1);
+    assess(ref, a);
+  }
+  for (const ref of unpaired) assess(ref, null);
+  for (const [key, match] of marks) record(key, match);
+  locked = true;
   const feedback = $('feedback');
   const describe = x => keys.map(k => x[k]).filter(Boolean).join(' · ');
   if (ok) {
@@ -567,7 +641,7 @@ function gradeParsing(answers){
     const expected = answerMode === 'all' ? valid : [closestParsing(wrong[0], valid)];
     showCorrection(forms.join(' / ') || 'Incomplete parsing list', expected.map(describe).join(' / '));
   }
-  $('fields').querySelectorAll('select').forEach(s=>s.disabled=true);$('added').querySelectorAll('button').forEach(s=>s.disabled=true);$('addParse').hidden=true;$('check').hidden=true;$('next').hidden=false;$('next').textContent=i===+$('count').value-1?'Finish round':'Next question';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=`${Math.round(score/(i+1)*100)}% correct`}
+}
 function showHistory(){let h=JSON.parse(localStorage.getItem('greekHistory')||'[]');$('history').innerHTML=h.length?`<p>Overall accuracy for these rounds — ${(100*h.reduce((s,r)=>s+r.score,0)/h.reduce((s,r)=>s+r.total,0)).toFixed(1)}%</p>`+h.map((r,j)=>`<p>Round ${j+1} · ${r.date} · ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</p><div class=bar style='width:${r.score/r.total*100}%'></div>`).join(''):'<p>No completed rounds yet.</p>'}showHistory();
 let beforeRound={};
 $('showLiveStats').checked=prefs?.showLiveStats!==false;
@@ -593,7 +667,7 @@ function snapshot(){
 }
 function showResults(h){let pct=Math.round(100*score/round.length);$('resultScore').textContent=pct+'%';$('resultCount').textContent=score+' of '+round.length+' correct';$('resultStreak').textContent='Current streak '+streak+' · Best streak '+bestStreak;let prev=h[h.length-2],d=prev?pct-Math.round(100*prev.score/prev.total):null;let comp=$('resultComparison');comp.className=d>0?'up':d<0?'down':'flat';comp.textContent=d===null?'First completed round':d===0?'Same score as your previous round':(d>0?'+':'')+d+' percentage points vs. previous round';let after=snapshot();$('resultChanges').innerHTML='<div class="resultRow"><b>Category</b><b>This round</b><b>Lifetime</b><b>Change</b></div>'+Object.entries(after).map(([label,z])=>{let b=beforeRound[label]||{n:0,c:0,p:null},delta=b.p===null||z.p===null?null:z.p-b.p;let fmt=x=>x===null?'—':x.toFixed(1)+'%';let tested=z.n>b.n;let rp=tested&&Number.isFinite(b.c)?100*(z.c-b.c)/(z.n-b.n):null;let status=!tested?'Not tested':delta===null?'New':Math.abs(delta)<.000001?'—':(delta>0?'+':'−')+(Math.abs(delta)<.1?'<0.1':Math.abs(delta).toFixed(1));return `<div class="resultRow"><span>${label}</span><span>${fmt(rp)}</span><span>${fmt(z.p)}</span><span class="${delta>0?'up':delta<0?'down':'flat'}">${status}</span></div>`}).join('')+masterChanges();$('results').hidden=false;$('results').scrollTop=0;$('results').querySelector('button').focus()}
 
-// v22 extensions
+// Round progress
 function captureMaster(){
   roundChanges=[];
   roundCorrect=[];
@@ -661,8 +735,19 @@ function mastery(){
   }
 }
 function elementKey(x,k){return 'Card element: '+x.w+' | '+k+' | '+x[k]}
-const groups22=[['Tense','t',tenses],['Form','f',forms],['Voice','v',['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension']],['Person','g',['1st','2nd','3rd']],['Gender','g',genders],['Number','n',['Singular','Plural']],['Case','c',cases]];
-const oldShow=showStats;showStats=function(){if($('statistics').hidden)return;let allStats=stats,dir=$('statsDirection').value;if(dir!=='combined')stats=Object.fromEntries(Object.entries(allStats).filter(([k])=>k.startsWith(dir+' | ')).map(([k,v])=>[k.slice(dir.length+3),v]));oldShow();stats=allStats;renderMasteryStats(dir);mastery()};
+const voices = ['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension'];
+const elementGroups=[['Tense','t',tenses],['Form','f',forms],['Voice','v',voices],['Person','g',['1st','2nd','3rd']],['Gender','g',genders],['Number','n',['Singular','Plural']],['Case','c',cases]];
+function showStats(){
+  if ($('statistics').hidden) return;
+  const dir = $('statsDirection').value;
+  const prefix = dir + ' | ';
+  const data = dir === 'combined' ? stats : Object.fromEntries(
+    Object.entries(stats).filter(([key]) => key.startsWith(prefix))
+      .map(([key,value]) => [key.slice(prefix.length),value]));
+  renderPerformance(data);
+  renderMasteryStats(dir);
+  mastery();
+}
 // The statistics rows stay in bank order. Only the deck changes membership.
 function showAttempts(card, key, dir){
   const panel = card.querySelector('.attempts');
@@ -693,7 +778,7 @@ function renderMasteryStats(dir){
       masteryRows.push(keys);
       return '<div class="masteryRow"></div>';
     }
-    let html='<p class="muted">Colours reflect up to your last ten attempts per direction, starting with the first. Combined mastery uses the direction you have tried, then the weaker of the two once you have tried both. Earlier mixed history remains in cumulative accuracy only.</p><h3>Deck mastery</h3>'+bar(() => wordKeys(activeWords()))+'<div class="legend">'+labels.map((l,j)=>`<span><i style="background:${colors[j]}"></i>${l}</span>`).join('')+'</div>';for(let [label,k,values] of groups22){html+='<h3>'+label+' mastery</h3>';for(let v of values){let keys=[...new Set(bank.filter(x=>x[k]===v).map(x=>elementKey(x,k)))];html+='<p>'+v+'</p>'+bar(keys)}}html+='<h3>Tense and form mastery</h3>'+categories.map(o=>'<p>'+o.t+' · '+o.f+'</p>'+bar(wordKeys(bank.filter(x=>x.t===o.t&&x.f===o.f).map(x=>x.w)))).join('');
+    let html='<p class="muted">Colours reflect up to your last ten attempts per direction, starting with the first. Combined mastery uses the direction you have tried, then the weaker of the two once you have tried both. Earlier mixed history remains in cumulative accuracy only.</p><h3>Deck mastery</h3>'+bar(() => wordKeys(activeWords()))+'<div class="legend">'+labels.map((l,j)=>`<span><i style="background:${colors[j]}"></i>${l}</span>`).join('')+'</div>';for(let [label,k,values] of elementGroups){html+='<h3>'+label+' mastery</h3>';for(let v of values){let keys=[...new Set(bank.filter(x=>x[k]===v).map(x=>elementKey(x,k)))];html+='<p>'+v+'</p>'+bar(keys)}}html+='<h3>Tense and form mastery</h3>'+categories.map(o=>'<p>'+o.t+' · '+o.f+'</p>'+bar(wordKeys(bank.filter(x=>x.t===o.t&&x.f===o.f).map(x=>x.w)))).join('');
     html += '<details class="cardList"><summary>Individual cards</summary></details>';
     panel.innerHTML = html;
     const list = panel.querySelector('.cardList');
@@ -718,7 +803,6 @@ function renderMasteryStats(dir){
     }
   });
 }
-const oldRecord=record;record=function(k,ok){oldRecord(k,ok);oldRecord((answerMode==='reverse'?'reverse':'normal')+' | '+k,ok)};
 // The quiz reads the hidden settings controls. Swap them only while resuming
 // a round, without firing change events or overwriting the user's preferences.
 let nextRoundSettings = null;
@@ -772,14 +856,9 @@ function checkRoundOwner(){
   return false;
 }
 function saveRound(){if(restoring || !round.length || i>=total || !checkRoundOwner())return;localStorage.setItem('greekResume22',JSON.stringify({roundId,settings:roundSettings(),roundChanges,roundCorrect,round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak}));}
-function pauseRound(){saveRound();localStorage.setItem('greekPaused25','1');$('resume').hidden=false}
-function clearPause(){localStorage.removeItem('greekPaused25');$('resume').hidden=true}
-const oldStart=start;start=function(){
-  $('err').textContent = roundError();
-  if ($('err').textContent) return;
-  claimRound();
-  total=+$('count').value;mistakes=[];retryQueue=[];restoreStreak();captureMaster();oldStart();if(!$('quiz').hidden){clearPause();saveRound()}};
-const oldAdd=addQuestion;addQuestion=function(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{oldAdd();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;const same=target.f==='Noun'?bank.filter(x=>x.lemma===target.lemma):bank;
+function pauseRound(){saveRound();$('resume').hidden=false}
+function clearPause(){$('resume').hidden=true}
+function addQuestion(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{selectCard();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;const same=target.f==='Noun'?bank.filter(x=>x.lemma===target.lemma):bank;
 const id=parseId(target);
 const valid=new Set(same.filter(x=>x.t===target.t && x.f===target.f && parseId(x)===id).map(x=>x.w));
 const distractors=[...new Set(same.map(x=>x.w))].filter(w=>!valid.has(w));
@@ -792,14 +871,36 @@ let opts=[correct];while(opts.length<4){let candidates=nearby.filter(w=>!opts.in
   }
   reverseOptions = opts;
 }};
-const oldRender=render;render=function(){oldRender();
-  $('accuracy').textContent += ' · Streak ' + streak;
-  if (limitedParsings()) $('requirement').textContent = 'Identify all parsings in enabled tenses and forms.';
+function render(){
+  locked = false;
+  submitted = [];
+  const reverse = answerMode === 'reverse';
+  $('feedback').textContent = '';
+  $('check').hidden = false;
+  $('next').hidden = true;
+  $('addParse').hidden = answerMode !== 'all';
+  $('accuracy').textContent = (i ? Math.round(score/i*100) : '—') + '% correct · Streak ' + streak;
+  $('progress').textContent = `Question ${i+1}/${total}`;
+  if (reverse) {
+    $('promptText').textContent = exact(target) + (target.f === 'Noun' ? ' · ' + nounLemma(target) : '');
+    $('requirement').textContent = 'Choose the matching Greek form.';
+    $('fields').innerHTML = reverseOptions.map((w,j)=>`<button class="secondary reverseOption" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');
+  } else {
+    $('promptText').textContent = round[i];
+    $('requirement').textContent = limitedParsings() ? 'Identify all parsings in enabled tenses and forms.'
+      : answerMode === 'all' ? 'Identify all possible parsings.' : 'Give any one valid parsing.';
+    $('fields').innerHTML = dropdown('t','Tense / nominal',tenses) +
+      dropdown('v','Voice / declension',voices) + dropdown('f','Form',forms) + '<div id=dependent></div>';
+    dependent();
+  }
+  showAdded();
   paintPrompt(currentCardLevel(), false);
-  // Leave room for every valid parsing before the answer is checked.
-  const lines = answerMode === 'reverse' ? 1 : 2 + requiredParsings().length;
-  $('feedback').parentElement.style.setProperty('--lines', lines);
-  $('progress').textContent=`Question ${i+1}/${total}`;drawRoundProgress(i);if(answerMode==='reverse'){$('promptText').textContent=exact(target)+(target.f==='Noun'?' · '+nounLemma(target):'');$('requirement').textContent='Choose the matching Greek form.';$('fields').innerHTML=reverseOptions.map((w,j)=>`<button class="secondary reverseOption" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');$('addParse').hidden=true}mastery();saveRound()};
+  $('feedback').parentElement.style.setProperty('--lines', reverse ? 1 : 2 + requiredParsings().length);
+  drawRoundProgress(i);
+  updateLiveStats();
+  mastery();
+  saveRound();
+}
 function chooseReverse(j){if(locked||savingProgress)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
 // Each entry describes one answer, even when the same word appears again.
 let roundChanges = [], roundCorrect = [];
@@ -867,6 +968,11 @@ function drawRoundProgress(done){
   });
 }
 function showGradedProgress(){
+  $('fields').querySelectorAll('select,button').forEach(b=>b.disabled=true);
+  $('added').querySelectorAll('button').forEach(b=>b.disabled=true);
+  $('check').hidden=true;
+  $('addParse').hidden=true;
+  $('next').hidden=false;
   $('next').textContent=i===total-1?'Finish round':'Next question';
   drawRoundProgress(i+1);
   $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · Streak '+streak;
@@ -911,7 +1017,7 @@ function grade(){
 function recordChoiceElements(choice, ok){
   const readings = ok ? [target] : bank.filter(x => x.w === choice && x.lemma === target.lemma);
   const reading = readings.length ? closestParsing(target, readings) : null;
-  const labels = {t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'};
+  const labels = elementLabels(target);
   for (const k of parseKeys) {
     if (!target[k]) continue;
     const matched = reading?.[k] === target[k];
@@ -934,7 +1040,23 @@ function gradeAnswer(answers,choice){
     $('feedback').textContent='This question has already been graded in another tab.';
     return false;
   }
-  const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){let ok=choice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);recordChoiceElements(choice,ok);locked=true;showChoiceFeedback(ok, choice);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{gradeParsing(answers);if(!locked)return;let valid=requiredParsings();let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok)}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
+  const previousLevel = currentCardLevel();
+  const prior = score;
+  if (answerMode === 'reverse') {
+    const ok = choice === target.w;
+    if (ok) score++;
+    recordAnswer(ok);
+    record('Word: ' + target.w, ok);
+    record('Group: ' + group(target), ok);
+    record('Form: ' + exact(target), ok);
+    record('Answer mode: reverse', ok);
+    recordChoiceElements(choice, ok);
+    locked = true;
+    showChoiceFeedback(ok, choice);
+  } else {
+    gradeParsing(answers);
+  }
+  if (score === prior) mistakes.push({w:round[i],target,mode:answerMode});
   const nextLevel = currentCardLevel();
   paintPrompt(nextLevel, true);
   roundCorrect[i] = score > prior;
@@ -955,9 +1077,67 @@ function advance(){
 };
 function finishRound(h){i++;if(h.length>=10)h.shift();h.push({score,total:round.length,date:new Date().toLocaleDateString()});localStorage.setItem('greekHistory',JSON.stringify(h.slice(-10)));localStorage.removeItem('greekResume22');clearPause();$('quiz').hidden=true;showHistory();showResults(h);$('retry').hidden=!mistakes.length;mastery()};
 function retryMistakes(){claimRound();retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();beforeRound=snapshot();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
-function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;$('fields').querySelectorAll('select,button').forEach(b=>b.disabled=true);$('added').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('addParse').hidden=true;$('next').hidden=false;showGradedProgress()}restoring=false;saveRound()}
+function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails();updateCheckLabel()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;showGradedProgress()}restoring=false;saveRound()}
 function exportStats(){let data={version:23,stats,history:JSON.parse(localStorage.getItem('greekHistory')||'[]')};let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='greek-practice-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function importStats(file){if(!file)return;try{let d=JSON.parse(await file.text());if(![22,23].includes(d.version)||!d.stats||typeof d.stats!=='object'||Array.isArray(d.stats)||!Array.isArray(d.history)||Object.values(d.stats).some(z=>!z||!Number.isFinite(z.n)||z.n<0)||d.history.some(r=>!Number.isFinite(r.score)||!Number.isFinite(r.total)||r.total<=0))throw Error('Invalid backup');if(!confirm('Replace current statistics and round history with this backup?'))return;await withProgressLock(h=>{h.splice(0,h.length,...d.history.slice(-10));stats=d.stats;localStorage.removeItem('greekRoundOwner26');saveStats();localStorage.setItem('greekHistory',JSON.stringify(d.history.slice(-10)));localStorage.removeItem('greekResume22');clearPause();showStats();showHistory()})}catch(e){alert('Could not import this backup.')}}
+function validBackup(data){
+  const count = x => Number.isSafeInteger(x) && x >= 0;
+  const object = x => x && typeof x === 'object' && !Array.isArray(x);
+  const safeText = x => typeof x === 'string' && !/[<>]/.test(x);
+  if (!object(data) || ![22,23].includes(data.version) || !object(data.stats) || !Array.isArray(data.history)) return false;
+  for (const [key, row] of Object.entries(data.stats)) {
+    if (!safeText(key) || !object(row) || !count(row.n)) return false;
+    for (const field of ['turn','streak','bestStreak']) {
+      if (field in row && !count(row[field])) return false;
+    }
+    if (key === '_clock') continue;
+    if (!count(row.c) || row.c > row.n) return false;
+    if ('recent' in row) {
+      if (!Array.isArray(row.recent) || row.recent.length > row.n ||
+          row.recent.some(x => ![0,1,true,false].includes(x))) return false;
+      const hits = row.recent.filter(Boolean).length;
+      if (hits > row.c || row.recent.length - hits > row.n - row.c) return false;
+    }
+    if ('misses' in row && (!object(row.misses) ||
+        Object.entries(row.misses).some(([label,n]) => !safeText(label) || !count(n)))) return false;
+  }
+  return data.history.every(r => object(r) && count(r.score) && count(r.total) &&
+    r.total > 0 && r.score <= r.total && (!('date' in r) || safeText(r.date)));
+}
+async function importStats(file){
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!validBackup(data)) {
+      alert('Invalid statistics backup. No changes were made.');
+      return;
+    }
+    if (!confirm('Replace current statistics and round history with this backup? This also ends any unfinished round.')) return;
+    await withProgressLock(history => {
+      const rounds = data.history.slice(-10);
+      const previous = localStorage.getItem('greekHistory');
+      localStorage.setItem('greekHistory',JSON.stringify(rounds));
+      try {
+        localStorage.setItem('greekAdaptiveV2',JSON.stringify(data.stats));
+      } catch (error) {
+        if (previous === null) localStorage.removeItem('greekHistory');
+        else localStorage.setItem('greekHistory',previous);
+        throw error;
+      }
+      changedKeys.clear();
+      localStorage.removeItem(pendingKey);
+      stats = data.stats;
+      history.splice(0,history.length,...rounds);
+      localStorage.removeItem('greekRoundOwner26');
+      localStorage.removeItem('greekResume22');
+      clearPause();
+      restoreStreak();
+      showStats();
+      showHistory();
+    });
+  } catch (error) {
+    alert('Could not import this backup.');
+  }
+}
 $('direction').value=localStorage.getItem('greekDirection')||'normal';$('direction').onchange=()=>localStorage.setItem('greekDirection',$('direction').value);$('resume').hidden=!localStorage.getItem('greekResume22');$('fields').addEventListener('change',saveRound);
 document.addEventListener('keydown', e => {
   if ($('quiz').hidden || $('leaveDialog').open) return;
