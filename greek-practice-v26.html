@@ -223,7 +223,98 @@ function requiredParsings(){
   return limitedParsings() ? all.filter(x => +$(x.t+x.f).value > 0) : all;
 }
 let round=[],i=0,score=0,pool=[],locked=false;
-function readStats(){return JSON.parse(localStorage.getItem('greekAdaptiveV2') || '{}')}
+// Store absolute records, so replay after a reload or interrupted write is idempotent.
+const pendingKey = 'greekPending26';
+function pendingStats(){return JSON.parse(localStorage.getItem(pendingKey) || '{}')}
+function readStats(){
+  return Object.assign(JSON.parse(localStorage.getItem('greekAdaptiveV2') || '{}'),pendingStats());
+}
+const changedKeys = new Set();
+let flushTimer, writer;
+function scheduleFlush(){
+  clearTimeout(flushTimer);
+  flushTimer = setTimeout(() => {
+    flushStats().catch(() => {
+      $('roundNotice').textContent = 'Statistics save delayed. Export a backup before clearing browser data.';
+    });
+  }, 350);
+}
+function journalAnswer(){
+  const pending = pendingStats();
+  pending._clock = stats._clock;
+  for (const key of changedKeys) pending[key] = stats[key];
+  localStorage.setItem(pendingKey, JSON.stringify(pending));
+  changedKeys.clear();
+  scheduleFlush();
+}
+// Run the full structured clone and JSON serialization outside the UI thread.
+// Use the same store and revision as round completion, resets and imports.
+function statsWriter(){
+  self.onmessage = ({data:{changes,base,history}}) => {
+    const open = indexedDB.open('greekPracticeProgress',1);
+    open.onupgradeneeded = () => open.result.createObjectStore('progress');
+    open.onerror = () => self.postMessage(null);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('progress','readwrite');
+      const store = tx.objectStore('progress');
+      const current = store.get('current');
+      const revision = store.get('revision');
+      let json;
+      revision.onsuccess = () => {
+        const saved = current.result || {stats:JSON.parse(base), history:JSON.parse(history)};
+        Object.assign(saved.stats, JSON.parse(changes));
+        store.put(saved,'current');
+        store.put((revision.result || 0)+1,'revision');
+        json = JSON.stringify(saved.stats);
+      };
+      tx.oncomplete = () => { db.close(); self.postMessage(json); };
+      tx.onabort = () => { db.close(); self.postMessage(null); };
+    };
+  };
+}
+// Serialize background checkpoints with import, reset and round completion.
+// Grading stays outside this lock and only extends the pending records.
+function flushStats(){
+  if (!navigator.locks || !window.Worker || !window.indexedDB) {
+    return withProgressLock(()=>{
+      if (!localStorage.getItem(pendingKey)) return false;
+      saveStats();
+    });
+  }
+  return navigator.locks.request('greekCheckpoint26',writeCheckpoint);
+}
+async function writeCheckpoint(){
+  const changes = localStorage.getItem(pendingKey);
+  if (!changes) return;
+  try {
+    const json = await new Promise((resolve,reject)=>{
+      if (!writer) {
+        const url = URL.createObjectURL(new Blob(['('+statsWriter.toString()+')()'],{type:'text/javascript'}));
+        try { writer = new Worker(url); } finally { URL.revokeObjectURL(url); }
+      }
+      const timeout = setTimeout(()=>reject(Error('Checkpoint timeout')),15000);
+      writer.onmessage = event => { clearTimeout(timeout); resolve(event.data); };
+      writer.onerror = error => { clearTimeout(timeout); reject(error); };
+      writer.postMessage({changes,base:localStorage.getItem('greekAdaptiveV2') || '{}',
+        history:localStorage.getItem('greekHistory') || '[]'});
+    });
+    if (!json) throw Error('Background save failed');
+    if (localStorage.getItem(pendingKey) === changes) {
+      localStorage.setItem('greekAdaptiveV2',json);
+      localStorage.removeItem(pendingKey);
+    }
+  } catch (error) {
+    writer?.terminate();
+    writer = null;
+    if (localStorage.getItem(pendingKey) === changes) {
+      await updateProgress(()=>{saveStats()});
+    }
+  } finally {
+    if (localStorage.getItem(pendingKey) && localStorage.getItem(pendingKey)!==changes) scheduleFlush();
+  }
+}
+if(localStorage.getItem(pendingKey)) scheduleFlush();
 let stats = readStats();
 let cachedRevision = null, cachedHistory;
 // Serialize updates across tabs. Seed from v26 localStorage on the first write.
@@ -235,7 +326,11 @@ const progressDB = new Promise(resolve => {
   request.onsuccess = () => resolve(request.result);
   request.onerror = () => resolve(null);
 });
-async function withProgressLock(action){
+function withProgressLock(action){
+  return navigator.locks ? navigator.locks.request('greekCheckpoint26',()=>updateProgress(action))
+    : updateProgress(action);
+}
+async function updateProgress(action){
   const db = await progressDB;
   if (!db) {
     const update = () => { stats = readStats(); action(JSON.parse(localStorage.getItem('greekHistory') || '[]')); };
@@ -250,6 +345,7 @@ async function withProgressLock(action){
     check.onsuccess = () => {
       const revision = check.result || 0;
       function update(history){
+        Object.assign(stats,pendingStats());
         if (action(history) === false) return;
         store.put({stats, history}, 'current');
         store.put(revision + 1, 'revision');
@@ -279,9 +375,11 @@ window.addEventListener('storage', event => {
     checkRoundOwner();
     if ($('quiz').hidden) $('resume').hidden = !localStorage.getItem('greekResume22');
   }
-  if (event.key === 'greekAdaptiveV2' || event.key === null) {
+  if (event.key === pendingKey && event.newValue === null) return;
+  if (event.key === 'greekAdaptiveV2' || event.key === pendingKey || event.key === null) {
     cachedRevision = null;
-    stats = readStats();
+    if (event.key === pendingKey) Object.assign(stats,pendingStats());
+    else stats = readStats();
     restoreStreak();
     showStats();
     if ($('statistics').hidden) mastery();
@@ -291,7 +389,11 @@ window.addEventListener('storage', event => {
 });
 const group=x=>[x.t,x.v,x.f].join(' · ');
 const exact=x=>[x.t,x.v,x.f,x.g,x.n,x.c].filter(Boolean).join(' · ');
-function saveStats(){localStorage.setItem('greekAdaptiveV2',JSON.stringify(stats))}
+function saveStats(){
+  changedKeys.clear();
+  localStorage.setItem('greekAdaptiveV2',JSON.stringify(stats));
+  localStorage.removeItem(pendingKey);
+}
 // Update the shared streak once per graded question, before either mode saves stats.
 function recordAnswer(ok){
   const clock = stats._clock;
@@ -303,7 +405,7 @@ function restoreStreak(saved){
   streak = stats._clock?.streak ?? saved?.streak ?? 0;
   bestStreak = stats._clock?.bestStreak ?? saved?.bestStreak ?? streak;
 }
-function record(k,ok){let z=stats[k]||{n:0,c:0,p:1};z.n++;z.c+=ok?1:0;z.recent=[...(z.recent||[]),Number(ok)].slice(-10);z.p=z.n===1?Number(ok):z.p*.85+Number(ok)*.15;z.streak=ok?(z.streak||0)+1:0;z.last=Date.now();z.turn=stats._clock.n;stats[k]=z}
+function record(k,ok){changedKeys.add(k);let z=stats[k]||{n:0,c:0,p:1};z.n++;z.c+=ok?1:0;z.recent=[...(z.recent||[]),Number(ok)].slice(-10);z.p=z.n===1?Number(ok):z.p*.85+Number(ok)*.15;z.streak=ok?(z.streak||0)+1:0;z.last=Date.now();z.turn=stats._clock.n;stats[k]=z}
 function pick(items,weight){let r=Math.random()*items.reduce((s,x)=>s+weight(x),0);return items.find(x=>(r-=weight(x))<0)||items[items.length-1]}
 function roundError(){
   if (!categories.some(o => +$(o.k).value > 0)) return 'Select at least one category.';
@@ -673,11 +775,10 @@ function showGradedProgress(){
   $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · Streak '+streak;
   updateLiveStats();
 }
-let savingProgress = false, advanceRequested = false;
+let savingProgress = false;
 async function commitProgress(action){
   if (savingProgress) return;
   savingProgress = true;
-  advanceRequested = false;
   const startedRound = round;
   const back = $('quiz').querySelector('.statsNav button');
   const controls = [$('fields'),$('added'),$('addParse'),$('check'),back];
@@ -691,13 +792,10 @@ async function commitProgress(action){
     controls.forEach(el => el.inert = false);
     savingProgress = false;
   }
-  if (advanceRequested && startedRound === round && !$('quiz').hidden && !$('leaveDialog').open) {
-    return advance();
-  }
 }
 function grade(){
   if (locked || savingProgress || !checkRoundOwner()) return;
-  // Validate and capture the answer before waiting for storage.
+  // Grade immediately from the selected answers.
   const answers = submitted.slice();
   const choice = reverseChoice;
   if (answerMode === 'reverse') {
@@ -710,7 +808,7 @@ function grade(){
       return;
     }
   }
-  return commitProgress(()=>gradeAnswer(answers,choice));
+  gradeAnswer(answers,choice);
 }
 function gradeAnswer(answers,choice){
   const answerId = roundId + '/' + i;
@@ -718,16 +816,22 @@ function gradeAnswer(answers,choice){
     $('feedback').textContent='This question has already been graded in another tab.';
     return false;
   }
-  const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){let ok=choice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}saveStats();locked=true;$('feedback').textContent=(ok?'Correct!':'Incorrect. Correct answer: '+target.w);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{gradeParsing(answers);if(!locked)return;let valid=requiredParsings();let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok);saveStats()}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
+  const previousLevel=currentCardLevel();let prior=score;if(answerMode==='reverse'){let ok=choice===target.w;if(ok)score++;recordAnswer(ok);record('Reverse: '+exact(target),ok);record('Word: '+target.w,ok);record('Group: '+group(target),ok);record('Form: '+exact(target),ok);record('Answer mode: reverse',ok);for(let k of parseKeys)if(target[k]){record(elementKey(target,k),ok);let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(target.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+target[k],ok)}locked=true;$('feedback').textContent=(ok?'Correct!':'Incorrect. Correct answer: '+target.w);$('fields').querySelectorAll('button').forEach(b=>b.disabled=true);$('check').hidden=true;$('next').hidden=false}else{gradeParsing(answers);if(!locked)return;let valid=requiredParsings();let marks=new Map();for(let a of answers){let ref=valid.slice().sort((x,y)=>parseKeys.filter(k=>y[k]===a[k]).length-parseKeys.filter(k=>x[k]===a[k]).length)[0];for(let k of parseKeys)if(ref[k]){let key=elementKey(ref,k);marks.set(key,(marks.get(key)??true)&&ref[k]===a[k])}}for(let [k,ok] of marks)record(k,ok)}if(score===prior)mistakes.push({w:round[i],target,mode:answerMode});
   const nextLevel = currentCardLevel();
   paintPrompt(nextLevel, true);
   roundCorrect[i] = score > prior;
   roundChanges[i] = previousLevel === 5 ? 0 : nextLevel > previousLevel ? 1 : nextLevel < previousLevel ? 2 : 3;
-  showGradedProgress();mastery();saveRound()};
+  showGradedProgress();mastery();
+  try {
+    journalAnswer();
+    saveRound();
+  } catch (error) {
+    $('feedback').append(' Storage full or unavailable. Export your statistics before leaving.');
+  }
+};
 function advance(){
   if (!locked || i >= total || !checkRoundOwner()) return;
-  // A Next click or shortcut can arrive after feedback but before the save commits.
-  if (savingProgress) { advanceRequested = true; return; }
+  if (savingProgress) return;
   if (i+1 < total) {i++;addQuestion();render();return}
   return commitProgress(finishRound);
 };
