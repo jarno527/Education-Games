@@ -29,7 +29,6 @@ body:has(#results:not([hidden])){overflow:hidden}
 .resultActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .resultActions button{padding:clamp(10px,1.8dvh,16px) 6px;font-size:clamp(14px,2vw,17px)}
 #retry[hidden]+button{grid-column:1/-1}
-.up{color:#25865e}.down{color:#c45151}.flat{color:#64748b}
 
 .liveStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin:14px 0}.liveStat{background:#edf1f7;border-radius:9px;padding:9px 12px}.liveStat small{display:block}.liveStat strong{font-size:19px;color:#234b80}
 
@@ -320,9 +319,10 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
   </main>
 </section>
 <dialog id="replay" aria-label="Trophy celebration"><div class="reveal"></div></dialog>
-<dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceDescription">
+<dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceDescription retryDescription">
   <div class="leaveIcon" aria-hidden="true">→</div>
   <h2 id="replaceTitle">Start a new round?</h2>
+  <p id="retryDescription" hidden>Starting a new round ends mistake practice. Your streak and graded answers are kept.</p>
   <p id="replaceDescription">Starting over will replace your unfinished round and <strong>reset your current streak to zero</strong>. Your best streak and graded answers will stay in your statistics.</p>
   <div class="leaveActions">
     <button class="secondary" autofocus onclick="$('replaceDialog').close()">Keep current round</button>
@@ -596,7 +596,7 @@ function saveStats(){
 // Update the shared streak once per graded question, before either mode saves stats.
 function recordAnswer(ok){
   const clock = stats._clock;
-  streak = ok ? (clock?.streak ?? (clock ? streak : 0)) + 1 : 0;
+  if (!retryRound) streak = ok ? (clock?.streak ?? (clock ? streak : 0)) + 1 : 0;
   bestStreak = Math.max(clock?.bestStreak ?? bestStreak, streak);
   stats._clock = {n:(clock?.n || 0)+1, streak, bestStreak, lastAnswer:roundId+'/'+i};
 }
@@ -629,16 +629,23 @@ function roundError(){
     return 'Enable at least one answer requirement.';
   return '';
 }
+function unfinishedRegularRound(){
+  const saved=localStorage.getItem('greekResume22');
+  return !!saved && !JSON.parse(saved).retryRound;
+}
 function start(replaceConfirmed=false){
   $('err').textContent = roundError();
   if ($('err').textContent) return;
   const replacing = !!localStorage.getItem('greekResume22');
+  const resetStreak=replacing && unfinishedRegularRound();
   if (replacing && !replaceConfirmed) {
+    $('replaceDescription').hidden=!resetStreak;
+    $('retryDescription').hidden=resetStreak;
     $('replaceDialog').showModal();
     return;
   }
   claimRound();
-  if (replacing) {
+  if (resetStreak) {
     if (stats._clock?.streak) {
       stats._clock.streak = 0;
       journalAnswer();
@@ -842,7 +849,17 @@ function gradeParsing(answers){
     showCorrection(forms.join(' / ') || 'Incomplete parsing list', expected.map(describe).join(' / '));
   }
 }
-function showHistory(){let h=JSON.parse(localStorage.getItem('greekHistory')||'[]');$('history').innerHTML=h.length?`<p>Overall accuracy for these rounds — ${(100*h.reduce((s,r)=>s+r.score,0)/h.reduce((s,r)=>s+r.total,0)).toFixed(1)}%</p>`+h.map((r,j)=>`<p>Round ${j+1} · ${r.date} · ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</p><div class=bar style='width:${r.score/r.total*100}%'></div>`).join(''):'<p>No completed rounds yet.</p>'}showHistory();
+function showHistory(){
+  const rows=JSON.parse(localStorage.getItem('greekHistory')||'[]');
+  const regular=rows.filter(r=>!r.retry);
+  const total=regular.reduce((sum,r)=>sum+r.total,0);
+  const hits=regular.reduce((sum,r)=>sum+r.score,0);
+  const summary=total ? `<p>Regular round accuracy — ${(100*hits/total).toFixed(1)}%</p>` : '';
+  $('history').innerHTML=rows.length ? summary+rows.map((r,j)=>
+    `<p>${r.retry?'Mistake practice':'Round'} ${j+1} · ${r.date||'—'} · ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</p><div class=bar style="width:${r.score/r.total*100}%"></div>`
+  ).join('') : '<p>No completed rounds yet.</p>';
+}
+showHistory();
 
 $('showLiveStats').checked=prefs?.showLiveStats!==false;
 $('showLiveStats').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.showLiveStats=$('showLiveStats').checked;localStorage.setItem('greekPrefs',JSON.stringify(saved));updateLiveStats()});
@@ -865,10 +882,13 @@ function snapshot(){
   for (const item of Object.values(out)) if (item.n) item.p = 100*item.c/item.n;
   return out;
 }
+function streakLabel(){
+  return (retryRound?'Streak paused at ':'Streak ')+streak;
+}
 function showResults(){
   $('resultScore').textContent=Math.round(100*score/round.length)+'%';
   $('resultCount').textContent=score+' of '+round.length+' correct';
-  $('resultStreak').textContent='Streak '+streak+' · Best '+bestStreak;
+  $('resultStreak').textContent=streakLabel()+' · Best '+bestStreak;
   $('results').hidden=false;
   $('results').scrollTop=0;
   $('anotherRound').focus({preventScroll:true});
@@ -1085,7 +1105,7 @@ function render(){
   $('check').hidden = false;
   $('next').hidden = true;
   $('addParse').hidden = answerMode !== 'all';
-  $('accuracy').textContent = (i ? Math.round(score/i*100) : '—') + '% correct · Streak ' + streak;
+  $('accuracy').textContent = (i ? Math.round(score/i*100) : '—') + '% correct · ' + streakLabel();
   $('progress').textContent = `Question ${i+1}/${total}`;
   if (reverse) {
     $('promptText').textContent = exact(target) + (target.f === 'Noun' ? ' · ' + nounLemma(target) : '');
@@ -1107,7 +1127,7 @@ function render(){
   mastery();
   saveRound();
 }
-function chooseReverse(j){if(locked||savingProgress)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
+function chooseReverse(j){if(locked)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
 // Each entry describes one answer, even when the same word appears again.
 let roundChanges = [], roundCorrect = [];
 const changeBands = [
@@ -1181,29 +1201,11 @@ function showGradedProgress(){
   $('next').hidden=false;
   $('next').textContent=i===total-1?'View results':'Next question';
   drawRoundProgress(i+1);
-  $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · Streak '+streak;
+  $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · '+streakLabel();
   updateLiveStats();
 }
-let savingProgress = false;
-async function commitProgress(action){
-  if (savingProgress) return;
-  savingProgress = true;
-  const startedRound = round;
-  const back = $('quiz').querySelector('.statsNav button');
-  const controls = [$('fields'),$('added'),$('addParse'),$('check'),back];
-  controls.forEach(el => el.inert = true);
-  try {
-    await withProgressLock(history => {
-      if (startedRound !== round || !checkRoundOwner()) return false;
-      return action(history);
-    });
-  } finally {
-    controls.forEach(el => el.inert = false);
-    savingProgress = false;
-  }
-}
 function grade(){
-  if (locked || savingProgress || !checkRoundOwner()) return;
+  if (locked || !checkRoundOwner()) return;
   // Grade immediately from the selected answers.
   const answers = submitted.slice();
   const choice = reverseChoice;
@@ -1274,31 +1276,33 @@ function gradeAnswer(answers,choice){
   } catch (error) {
     $('feedback').append(' Storage full or unavailable. Export your statistics before leaving.');
   }
-  trophies.answer();
-  if (i+1===total) creditRound();
+  const awards=trophies.answer() || [];
+  if (i+1===total) creditRound(awards);
+  else trophies.notify(awards);
 };
 function advance(){
   if (!locked || i >= total || !checkRoundOwner()) return;
-  if (savingProgress) return;
   if (i+1 < total) {i++;addQuestion();render();return}
-  if (creditRound()) return commitProgress(finishRound);
+  if (creditRound()) finishRound();
 };
 // Save the final grade immediately, even if the learner never opens Results.
-function creditRound(){
+function creditRound(awards=[]){
   if (roundCredited) return true;
   if (!locked || i+1!==total || !checkRoundOwner()) return false;
   try {
     const history=JSON.parse(localStorage.getItem('greekHistory') || '[]');
-    history.push({score,total:round.length,date:new Date().toLocaleDateString()});
+    history.push({score,total:round.length,retry:retryRound,date:new Date().toLocaleDateString()});
     localStorage.setItem('greekHistory',JSON.stringify(history.slice(-10)));
     localStorage.removeItem('greekResume22');
     roundCredited=true;
     clearPause();
-    trophies.complete();
+    awards.push(...(trophies.complete() || []));
     return true;
   } catch {
     $('feedback').append(' Could not save round history. Free storage and try View results again.');
     return false;
+  } finally {
+    trophies.notify(awards);
   }
 }
 function finishRound(){
@@ -1322,7 +1326,7 @@ function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'
 function exportStats(){
   let data;
   try {
-    data = {version:24, unfinished:!!localStorage.getItem('greekResume22'), stats, history:JSON.parse(localStorage.getItem('greekHistory') || '[]'), trophies:trophies.backup()};
+    data = {version:24, unfinished:unfinishedRegularRound(), stats, history:JSON.parse(localStorage.getItem('greekHistory') || '[]'), trophies:trophies.backup()};
   } catch {
     alert('Could not read all progress. No backup was created.');
     return;
@@ -1333,6 +1337,7 @@ function validBackup(data){
   const object = x => x && typeof x === 'object' && !Array.isArray(x);
   const safeText = x => typeof x === 'string' && !/[<>]/.test(x);
   if (!object(data) || ![22,23,24].includes(data.version) || !object(data.stats) || !Array.isArray(data.history)) return false;
+  if ('unfinished' in data && typeof data.unfinished!=='boolean') return false;
   if (data.version === 24 && !trophies.valid(data.trophies)) return false;
   for (const [key, row] of Object.entries(data.stats)) {
     if (!safeText(key) || !object(row) || !count(row.n)) return false;
@@ -1355,7 +1360,7 @@ function validBackup(data){
         Object.entries(row.misses).some(([label,n]) => !safeText(label) || !count(n)))) return false;
   }
   return data.history.every(r => object(r) && count(r.score) && count(r.total) &&
-    r.total > 0 && r.score <= r.total && (!('date' in r) || safeText(r.date)));
+    r.total > 0 && r.score <= r.total && (!('retry' in r) || typeof r.retry==='boolean') && (!('date' in r) || safeText(r.date)));
 }
 async function importStats(file){
   if (!file) return;
@@ -1369,14 +1374,14 @@ async function importStats(file){
     const message = includesAwards
       ? 'Replace statistics, round history, trophies and trophy progress with this backup? Newer local progress will be lost.'
       : 'Replace statistics and round history? This older backup keeps your earned trophies.';
-    const unfinished = data.unfinished === true || !!localStorage.getItem('greekResume22');
+    const unfinished = data.unfinished === true || unfinishedRegularRound();
     const resetRun = unfinished || !includesAwards;
     const warning = (unfinished ? ' Unfinished rounds cannot be transferred.' : '') +
       (!includesAwards ? ' This backup has no trophy records.' : '') +
       (resetRun ? ' Current study and trophy streaks will reset to zero. Your best streak in the backup is kept.' : '');
     if (!confirm(message + warning)) return;
     await withProgressLock(history => {
-      if (!unfinished && localStorage.getItem('greekResume22')) {
+      if (!unfinished && unfinishedRegularRound()) {
         alert('A round started in another tab. Please review the import again.');
         return;
       }
@@ -1445,7 +1450,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     if (e.repeat) return;
     locked ? advance() : grade();
-  } else if (!savingProgress && !e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
+  } else if (!e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
     chooseReverse(+e.key - 1);
   }
 });
@@ -1602,6 +1607,14 @@ const trophies = (() => {
         ? /^(normal|reverse)\|/.test(key) && deck.has(key.split('|').slice(1).join('|'))
         : deck.has(key))))) return false;
     const counts=values(data);
+    const correct=data.parse+data.choice;
+    // A perfect round occupies one of the completed rounds. Older retries
+    // could qualify at any length from 10 through 100.
+    if (data.perfect && (!data.rounds || data.perfect>correct ||
+        data.perfect+10*(data.rounds-1)>data.attempts)) return false;
+    if (data.streak>correct || counts.mastery>correct ||
+        Object.keys(data.recovered).some(word=>!data.mastered[word] ||
+          !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
     return awards.every(a=>!Object.hasOwn(data.earned,a.id) || counts[a.key]>=a.goal);
   }
   function values(data){
@@ -1609,6 +1622,7 @@ const trophies = (() => {
   }
   let notice='', filter='all';
   function notify(ids){
+    if (!ids.length) return;
     const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
     if (featured) celebrate(replay.querySelector('.reveal'),featured,others,true);
   }
@@ -1639,7 +1653,7 @@ const trophies = (() => {
         data.count++;
         data.attempts++;
         // A stale trophy run must never outlast the current study streak.
-        data.run=correct ? Math.min(data.run+1,streak) : 0;
+        if (!retryRound) data.run=correct ? Math.min(data.run+1,streak) : 0;
         data.streak=Math.max(data.streak,data.run);
         if (band===0) data.struggling[side]=true;
         if (correct) {
@@ -1661,7 +1675,7 @@ const trophies = (() => {
         }
       }
       localStorage.setItem(storageKey,JSON.stringify(data));
-      if (!finished && unlocked.length) notify(unlocked);
+      return unlocked;
     } catch {
       notice='Trophy progress could not be saved on this device.';
     }
@@ -1914,7 +1928,7 @@ const trophies = (() => {
       localStorage.setItem(storageKey,JSON.stringify(data));
     }
   }
-  return {answer:()=>progress(false),complete:()=>progress(true),finish,storageKey,backup,valid,resetRun};
+  return {answer:()=>progress(false),complete:()=>progress(true),notify,finish,storageKey,backup,valid,resetRun};
 })();
 
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
