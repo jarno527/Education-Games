@@ -284,7 +284,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 
 </style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><div id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><section><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><div class="weightTable"><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table></div><h3>Answer requirements</h3><div id="answerWeights"></div>
 <label><input type="checkbox" id="enabledOnly"> All valid parsings — require only enabled tenses and forms</label>
-<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section></div><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner">
+<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section></div><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="if(roundCredited) returnHome(); else document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner">
 <div class="reveal" id="awardReveal" role="status" hidden></div>
 <div class="resultHero">
   <div class="scoreLine"><div><small>ROUND COMPLETE</small><div id="resultCount"></div><div id="resultStreak"></div></div><strong id="resultScore"></strong></div>
@@ -448,6 +448,7 @@ function statsWriter(){
       revision.onsuccess = () => {
         const saved = current.result || {stats:JSON.parse(base), history:JSON.parse(history)};
         Object.assign(saved.stats, JSON.parse(changes));
+        saved.history=JSON.parse(history);
         store.put(saved,'current');
         store.put((revision.result || 0)+1,'revision');
         json = JSON.stringify(saved.stats);
@@ -500,7 +501,7 @@ async function writeCheckpoint(){
 }
 if(localStorage.getItem(pendingKey)) scheduleFlush();
 let stats = readStats();
-let cachedRevision = null, cachedHistory;
+let cachedRevision = null;
 // Serialize updates across tabs. Seed from v26 localStorage on the first write.
 // Keep the existing localStorage keys for the UI, exports and older saves.
 const progressDB = new Promise(resolve => {
@@ -528,22 +529,23 @@ async function updateProgress(action){
     const check = store.get('revision');
     check.onsuccess = () => {
       const revision = check.result || 0;
-      function update(history){
+      function update(){
+        // Final grades write history synchronously, ahead of the IndexedDB checkpoint.
+        const history=JSON.parse(localStorage.getItem('greekHistory') || '[]');
         Object.assign(stats,pendingStats());
         if (action(history) === false) return;
         store.put({stats, history}, 'current');
         store.put(revision + 1, 'revision');
-        cachedHistory = history;
         cachedRevision = revision + 1;
       }
       if (cachedRevision === revision) {
-        update(cachedHistory);
+        update();
       } else {
         const request = store.get('current');
         request.onsuccess = () => {
           const saved = request.result;
           stats = saved ? saved.stats : readStats();
-          update(saved ? saved.history : JSON.parse(localStorage.getItem('greekHistory') || '[]'));
+          update();
         };
       }
     };
@@ -1035,7 +1037,12 @@ function resumeSettings(saved){
 }
 // The single resume slot follows the tab that most recently started or resumed it.
 let owner, roundId, restoring = false;
+let retryRound=false, roundCredited=false;
 function claimRound(saved){
+  roundCredited=false;
+  // Earlier saves did not mark retries explicitly.
+  retryRound=saved?.retryRound ?? (!!saved?.retryQueue?.length ||
+    (!!saved?.settings?.count && saved.total!==Number(saved.settings.count)));
   owner = crypto.randomUUID();
   roundId = saved?.roundId || crypto.randomUUID();
   localStorage.setItem('greekRoundOwner26',owner);
@@ -1054,8 +1061,8 @@ function checkRoundOwner(){
   $('resume').hidden = !localStorage.getItem('greekResume22');
   return false;
 }
-function saveRound(){if(restoring || !round.length || i>=total || !checkRoundOwner())return;localStorage.setItem('greekResume22',JSON.stringify({roundId,settings:roundSettings(),roundChanges,roundCorrect,round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak}));}
-function pauseRound(){saveRound();$('resume').hidden=false}
+function saveRound(){if(roundCredited || restoring || !round.length || i>=total || !checkRoundOwner())return;localStorage.setItem('greekResume22',JSON.stringify({roundId,retryRound,settings:roundSettings(),roundChanges,roundCorrect,round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak}));}
+function pauseRound(){if(roundCredited)return;saveRound();$('resume').hidden=false}
 function clearPause(){$('resume').hidden=true}
 function addQuestion(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{selectCard();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;const same=target.f==='Noun'?bank.filter(x=>x.lemma===target.lemma):bank;
 const id=parseId(target);
@@ -1172,7 +1179,7 @@ function showGradedProgress(){
   $('check').hidden=true;
   $('addParse').hidden=true;
   $('next').hidden=false;
-  $('next').textContent=i===total-1?'Finish round':'Next question';
+  $('next').textContent=i===total-1?'View results':'Next question';
   drawRoundProgress(i+1);
   $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · Streak '+streak;
   updateLiveStats();
@@ -1268,14 +1275,41 @@ function gradeAnswer(answers,choice){
     $('feedback').append(' Storage full or unavailable. Export your statistics before leaving.');
   }
   trophies.answer();
+  if (i+1===total) creditRound();
 };
 function advance(){
   if (!locked || i >= total || !checkRoundOwner()) return;
   if (savingProgress) return;
   if (i+1 < total) {i++;addQuestion();render();return}
-  return commitProgress(finishRound);
+  if (creditRound()) return commitProgress(finishRound);
 };
-function finishRound(h){i++;if(h.length>=10)h.shift();h.push({score,total:round.length,date:new Date().toLocaleDateString()});localStorage.setItem('greekHistory',JSON.stringify(h.slice(-10)));localStorage.removeItem('greekResume22');clearPause();$('quiz').hidden=true;showHistory();showResults();trophies.finish();$('retry').hidden=!mistakes.length;mastery()};
+// Save the final grade immediately, even if the learner never opens Results.
+function creditRound(){
+  if (roundCredited) return true;
+  if (!locked || i+1!==total || !checkRoundOwner()) return false;
+  try {
+    const history=JSON.parse(localStorage.getItem('greekHistory') || '[]');
+    history.push({score,total:round.length,date:new Date().toLocaleDateString()});
+    localStorage.setItem('greekHistory',JSON.stringify(history.slice(-10)));
+    localStorage.removeItem('greekResume22');
+    roundCredited=true;
+    clearPause();
+    trophies.complete();
+    return true;
+  } catch {
+    $('feedback').append(' Could not save round history. Free storage and try View results again.');
+    return false;
+  }
+}
+function finishRound(){
+  i++;
+  $('quiz').hidden=true;
+  showHistory();
+  showResults();
+  trophies.finish();
+  $('retry').hidden=!mistakes.length;
+  mastery();
+}
 function retryMistakes(){
   if (localStorage.getItem('greekResume22')) {
     returnHome();
@@ -1283,8 +1317,8 @@ function retryMistakes(){
     $('err').textContent='Finish the round already in progress before practising mistakes.';
     return;
   }
-  claimRound();retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
-function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails();updateCheckLabel()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;showGradedProgress()}restoring=false;saveRound()}
+  claimRound();retryRound=true;retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
+function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails();updateCheckLabel()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;showGradedProgress()}restoring=false;if(locked && i+1===total)creditRound();else saveRound()}
 function exportStats(){
   let data;
   try {
@@ -1305,7 +1339,11 @@ function validBackup(data){
     for (const field of ['turn','streak','bestStreak']) {
       if (field in row && !count(row[field])) return false;
     }
-    if (key === '_clock') continue;
+    if (key === '_clock') {
+      const current=row.streak ?? 0, best=row.bestStreak ?? current;
+      if (current>best || best>row.n) return false;
+      continue;
+    }
     if (!count(row.c) || row.c > row.n) return false;
     if ('recent' in row) {
       if (!Array.isArray(row.recent) || row.recent.length > row.n ||
@@ -1425,8 +1463,8 @@ const trophies = (() => {
     ['Legendary','#fff3c1','#ffc74b','#a25d24','#37205d']
   ];
   const series = [
-    ['rounds',[1,10,50,200],['First Steps','The Agora','The Academy','Archon'],n=>'Complete '+(n===1?'a round':n+' rounds')+' of 10 or more questions.'],
-    ['perfect',[10,25,50,100],['Flawless','Laurel of Delphi','Golden Laurel','Perfection'],n=>'Finish a perfect round of at least '+n+' questions.'],
+    ['rounds',[1,10,50,200],['First Steps','The Agora','The Academy','Archon'],n=>'Complete '+(n===1?'a round':n+' rounds')+' of 10 or more questions. Mistake retries excluded.'],
+    ['perfect',[10,25,50,100],['Flawless','Laurel of Delphi','Golden Laurel','Perfection'],n=>'Finish a perfect round of at least '+n+' questions. Mistake retries excluded.'],
     ['streak',[5,10,25,100],['First Spark','Torchbearer','Unstoppable','Leonidas'],n=>'Get '+n+' answers right in a row.'],
     ['attempts',[50,250,1000,5000],['Scribe','Archivist','Scholar','Marathon'],n=>'Answer '+n.toLocaleString('en-US')+' questions.'],
     ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Parse '+n.toLocaleString('en-US')+' Greek words correctly.'],
@@ -1559,10 +1597,12 @@ const trophies = (() => {
     if (!map(data.earned) || !Object.entries(data.earned).every(([id,time])=>
       awards.some(a=>a.id===id) && Number.isSafeInteger(time) && time>0 && time<=8640000000000000)) return false;
     const deck = new Set(words);
-    return ['mastered','recovered','struggling'].every(k=>map(data[k]) &&
+    if (!['mastered','recovered','struggling'].every(k=>map(data[k]) &&
       Object.entries(data[k]).every(([key,flag])=>flag===true && (k==='struggling'
         ? /^(normal|reverse)\|/.test(key) && deck.has(key.split('|').slice(1).join('|'))
-        : deck.has(key))));
+        : deck.has(key))))) return false;
+    const counts=values(data);
+    return awards.every(a=>!Object.hasOwn(data.earned,a.id) || counts[a.key]>=a.goal);
   }
   function values(data){
     return {...data, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
@@ -1576,8 +1616,8 @@ const trophies = (() => {
     try {
       const data=load();
       if (finished) {
-        // No credit for rounds partly played before installation, or short retries.
-        if (data.round!==roundId || data.count!==total || data.finished || total<10) return;
+        // Only full regular rounds qualify for round and perfect-score trophies.
+        if (retryRound || data.round!==roundId || data.count!==total || data.finished || total<10) return;
         data.finished=true;
         data.rounds++;
         if (data.right===total) data.perfect=Math.max(data.perfect,total);
@@ -1675,7 +1715,6 @@ const trophies = (() => {
     requestAnimationFrame(draw);
   }
   function finish(){
-    progress(true);
     $('awardConfetti')?.remove();
     const panel=$('awardReveal');
     panel.hidden=true;
@@ -1875,7 +1914,7 @@ const trophies = (() => {
       localStorage.setItem(storageKey,JSON.stringify(data));
     }
   }
-  return {answer:()=>progress(false),finish,storageKey,backup,valid,resetRun};
+  return {answer:()=>progress(false),complete:()=>progress(true),finish,storageKey,backup,valid,resetRun};
 })();
 
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
