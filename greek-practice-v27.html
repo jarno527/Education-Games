@@ -1086,7 +1086,17 @@ $('direction').value=localStorage.getItem('greekDirectionV27')||'normal';$('dire
 document.addEventListener('keydown', e => {
   if ($('quiz').hidden || $('leaveDialog').open) return;
   const confirm = e.key === 'Enter' || e.key === ' ';
-  if (confirm && (document.activeElement.matches('.reverseOption.chosen') || !['SELECT','BUTTON','INPUT'].includes(document.activeElement.tagName))) {
+  const focus = document.activeElement;
+  // Leave incomplete fields and open menus to the browser's dropdown controls.
+  if (confirm && focus.matches('#fields select')) {
+    if (CSS.supports('selector(select:open)') && focus.matches(':open')) return;
+    const fields = readParse();
+    const addedOnly = submitted.length && !parseKeys.some(k => fields[k]);
+    if (!locked && !complete(fields) && !addedOnly) return;
+  } else if (confirm && focus.matches('select, input, button:not(.reverseOption.chosen)')) {
+    return;
+  }
+  if (confirm) {
     e.preventDefault();
     if (e.repeat) return;
     locked ? advance() : grade();
