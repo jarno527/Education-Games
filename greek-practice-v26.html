@@ -2686,11 +2686,12 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 6;
+const practiceBuild26 = 7;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
-  let checking = false, available = 0, retry;
+  const cooldownMs = 30_000;
+  let checking = false, available = 0, retry, nextCheck = 0;
 
   function applyUpdate(){
     clearTimeout(retry);
@@ -2711,6 +2712,10 @@ const practiceBuild26 = 6;
 
   async function check(){
     if (checking || document.visibilityState !== 'visible') return;
+    // Throttle requests only. A known update can still apply on a safe return.
+    const now = performance.now();
+    if (now < nextCheck) return applyUpdate();
+    nextCheck = now + cooldownMs;
     checking = true;
     try {
       // Revalidate the original URL so the browser can reuse the fresh page.
@@ -2724,11 +2729,13 @@ const practiceBuild26 = 6;
         available = 0;
       }
     } catch { /* Offline study can continue. */ }
-    finally { checking = false; }
-    applyUpdate();
+    finally { checking = false; applyUpdate(); }
   }
 
-  const observer = new MutationObserver(applyUpdate);
+  const observer = new MutationObserver(() => {
+    // The cabinet can cover Home without changing Home's hidden attribute.
+    if (!$('home').hidden && $('cabinet').hidden) check();
+  });
   for (const panel of [$('home'), $('cabinet')]) observer.observe(panel, {attributeFilter:['hidden']});
   document.addEventListener('visibilitychange', check);
   window.addEventListener('pageshow', check);
