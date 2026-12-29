@@ -421,7 +421,7 @@ $('choices').innerHTML=tenses.map(t=>`<tr><th scope="row">${t}</th>${forms.map(f
 $('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.eliminate=$('eliminate').value;localStorage.setItem('greekPrefs',JSON.stringify(saved))});
 let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const validFor=w=>[...new Map(bank.filter(x=>x.w===w).map(x=>[parseId(x),x])).values()];
 $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid parsings']].map(([k,label])=>`<label>${label} <select id="weight_${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(prefs?.answerWeights?.[k]??(k==='any'?1:0))?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
-function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound()}
+function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound();$('at').focus({preventScroll:true})}
 function preset(weight){categories.forEach(o=>$(o.k).value=weight);savePreferences()}
 function savePreferences(event){
   if ($('err').textContent) $('err').textContent = roundError();
@@ -1479,18 +1479,24 @@ async function importStats(file){
 $('direction').value=localStorage.getItem('greekDirection')||'normal';$('direction').onchange=()=>localStorage.setItem('greekDirection',$('direction').value);$('resume').hidden=!localStorage.getItem('greekResume22');$('fields').addEventListener('change',saveRound);
 // Greek input produces Greek characters, but the parsing labels are English.
 // Match physical QWERTY keys and leave native English type-ahead alone.
+// Some keyboards supply a Greek character without a physical key code.
+const greekKeys = new Map([...'ςερτυθιοπασδφγηξκλζχψωβνμ'].map((ch,i)=>[ch,'wertyuiopasdfghjklzxcvbnm'[i]]));
 let parsePrefix='', lastLetterTime=0;
+$('fields').addEventListener('pointerdown',()=>{ parsePrefix=''; });
 $('fields').addEventListener('focusout',()=>{ parsePrefix=''; });
 $('fields').addEventListener('keydown', e=>{
   const field=e.target;
   if (locked || !field.matches('select:enabled') || e.ctrlKey || e.metaKey ||
       e.altKey || e.isComposing || e.defaultPrevented) return;
-  if (!/^Key[A-Z]$/.test(e.code) || !/^\p{Script=Greek}$/u.test(e.key)) {
+  if (!/^\p{Script=Greek}$/u.test(e.key)) {
     parsePrefix='';
     return;
   }
+  const letter=/^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase()
+    : greekKeys.get(e.key.toLowerCase().normalize('NFD')[0]);
+  if (!letter) return;
   e.preventDefault();
-  const letter=e.code.slice(3).toLowerCase();
+  if (e.repeat) return;
   const now=performance.now();
   if (now-lastLetterTime>1000) parsePrefix='';
   lastLetterTime=now;
@@ -1513,8 +1519,10 @@ $('fields').addEventListener('keydown', e=>{
 });
 
 document.addEventListener('keydown', e => {
-  if ($('quiz').hidden || $('leaveDialog').open || !$('cabinet').hidden) return;
+  if ($('quiz').hidden || $('leaveDialog').open || !$('cabinet').hidden ||
+      e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   const confirm = e.key === 'Enter' || e.key === ' ';
+  if (confirm && e.repeat) { e.preventDefault(); return; }
   const focus = document.activeElement;
   // Leave incomplete fields and open menus to the browser's dropdown controls.
   if (confirm && focus.matches('#fields select')) {
@@ -1527,10 +1535,12 @@ document.addEventListener('keydown', e => {
   }
   if (confirm) {
     e.preventDefault();
-    if (e.repeat) return;
     locked ? advance() : grade();
   } else if (!e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
+    e.preventDefault();
     chooseReverse(+e.key - 1);
+    // Enter/Space must follow the number selection even after a mouse click.
+    $('fields').querySelector('.chosen')?.focus({preventScroll:true});
   }
 });
 // All choices are saved as they change. Never write an old snapshot on tab close.
@@ -1680,7 +1690,7 @@ const trophies = (() => {
     const goal=targets[base.key][t];
     const key=({perfect:'perfectRounds',mastery:'peakMastery'})[base.key] || base.key;
     const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
-      key==='peakMastery' ? `Master ${goal} cards at once with at least 10 attempts per card across both directions.` :
+      key==='peakMastery' ? `Master ${goal} cards at once with at least 10 attempts per card in total. Both directions count.` :
       series[j][3](goal);
     return {...base,id:'elite-'+base.id,requires:base.id,title:'Elite '+base.title,key,goal,description,icon:medal(j,t,true)};
   });
@@ -1728,10 +1738,11 @@ const trophies = (() => {
         ? /^(normal|reverse)\|/.test(key) && deck.has(key.split('|').slice(1).join('|'))
         : deck.has(key))))) return false;
     const counts=values(data);
+    if (counts.collection===olympus.goal && !data.earned.olympus) return false;
     const correct=data.parse+data.choice;
     // A perfect round occupies one of the completed rounds. Older retries
     // could qualify at any length from 10 through 100.
-    if (data.perfect && (!data.rounds || data.perfect>correct ||
+    if (data.perfect && (!data.rounds || data.perfect+10*(data.perfectRounds-1)>correct ||
         data.perfect+10*(data.rounds-1)>data.attempts)) return false;
     if (data.streak>correct || counts.mastery>correct ||
         Object.keys(data.recovered).some(word=>!data.mastered[word] ||
@@ -1789,7 +1800,7 @@ const trophies = (() => {
         }
       }
       const counts=values(data);
-      data.peakMastery=counts.peakMastery=Math.max(data.peakMastery,qualifiedCards());
+      if (!finished) data.peakMastery=counts.peakMastery=Math.max(data.peakMastery,qualifiedCards());
       const unlocked=[];
       for (const a of awards) {
         if (!data.earned[a.id] && (!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal) {
@@ -1901,6 +1912,7 @@ const trophies = (() => {
     $('awardConfetti')?.remove();
     const panel=$('awardReveal');
     panel.hidden=true;
+    delete panel.dataset.featured;
     try {
       const data=load();
       if (data.round!==roundId || !data.newAwards?.length) return;
@@ -1927,13 +1939,14 @@ const trophies = (() => {
         <button autofocus>Continue studying</button>
         <button aria-controls="cabinet">Trophy cabinet</button>
       </div>`:playing?'<button autofocus>Back to cabinet</button>':''}`;
+    panel.dataset.featured=featured.id;
     panel.hidden=false;
     if (playing) {
       panel.querySelector('button').onclick=()=>replay.close();
       if (studying) {
         panel.querySelector('[aria-controls="cabinet"]').onclick=()=>{
           replay.close();
-          openCabinet();
+          openCabinet(featured);
         };
       }
       replay.showModal();
@@ -1991,14 +2004,15 @@ const trophies = (() => {
         <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}${a.requires && !data.earned[a.requires]?'<br>Requires Classic · '+classic.find(x=>x.id===a.requires).title:''}</p>
         ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
           <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
-          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':''}${value} / ${a.goal}</span>`}
+          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
-    }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies unlocked!');
+    }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
   let backTarget;
-  function openCabinet(){
+  function openCabinet(featured){
+    if (featured) collection=featured.requires?'Elite':'Classic';
     backTarget=$('quiz').hidden ? ($('results').hidden ? $('trophyButton') : $('roundAwards')) : (locked ? $('next') : $('check'));
     filter='all';
     $('cabinet').hidden=false;
@@ -2018,9 +2032,9 @@ const trophies = (() => {
   $('caseFilters').onclick=e=>{
     if (e.target.dataset.view) {filter=e.target.dataset.view;renderCase()}
   };
-  $('trophyButton').onclick=openCabinet;
+  $('trophyButton').onclick=()=>openCabinet();
   $('trophyButton').querySelector('img').src=awards.find(a=>a.id==='rounds-2').icon;
-  $('roundAwards').onclick=openCabinet;
+  $('roundAwards').onclick=()=>openCabinet(awards.find(a=>a.id===$('awardReveal').dataset.featured));
   $('closeCase').onclick=()=>{
     $('cabinet').hidden=true;
     for (const el of suspended.splice(0)) el.inert=false;
