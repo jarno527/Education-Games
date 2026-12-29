@@ -449,7 +449,7 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
   <button id="anotherRound" onclick="returnHome();start()">Next round →</button>
   <button class="secondary" onclick="returnHome()">Home</button>
   <button id="roundAwards" aria-controls="cabinet">Trophy cabinet</button>
-</div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">New backups include earned trophies and progress. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
+</div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">New backups include earned trophies and progress. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Parse Greek</option><option value="reverse">Multiple choice</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
   <main>
     <div class="statsNav">
       <button class="secondary" id="closeCase">← Back</button>
@@ -499,6 +499,7 @@ function togglePanel(id){let open=$(id).hidden;closePanels();$(id).hidden=!open;
   $("home").hidden=true;window.scrollTo(0,0);$(id==="statistics"?"statsBack":"settingsBack").focus()}}
 function closePanels(){for(let id of ["settings","statistics"]){$(id).hidden=true;$(id+"Toggle").setAttribute("aria-expanded","false")}}
 function returnHome(){
+  if (saveFailed) $('roundNotice').textContent='A save failed. Export your statistics before leaving or starting another round.';
   if (nextRoundSettings) {
     applyRoundSettings(nextRoundSettings);
     nextRoundSettings = null;
@@ -612,7 +613,8 @@ for(const [lemma,gloss,b,imperfect,future,pass,augPass,perfect,plup] of miVerbs)
     }
   }
   if(stand){
-    ind(R,A,'εστην εστης εστη εστημεν εστητε εστησαν');
+    // Third plural εστησαν is already in the first aorist above.
+    ind(R,A,'εστην εστης εστη εστημεν εστητε');
     imp(R,A,'στηθι στητω στητε στητωσαν');
     inf(R,A,'στηναι');
     rootForms(R,'στ','α');
@@ -784,6 +786,8 @@ function readStats(){
 }
 const changedKeys = new Set();
 let flushTimer, writer;
+// A failed save can leave this tab holding the only copy of a grade.
+let saveFailed = false;
 function scheduleFlush(){
   clearTimeout(flushTimer);
   flushTimer = setTimeout(() => {
@@ -1404,16 +1408,28 @@ const masteryRows = [];
 function renderMasteryStats(dir){
   const panel = $('masteryStats');
   // Disabled families must not dilute existing mastery percentages.
-  const families = [...studyFilters.map(box=>box.checked),+$('omega').value>0,+$('mi').value>0,...miVerbs.map((_,i)=>$('verb'+i).checked)].join(',');
+  const families = [...categories.map(o=>+$(o.k).value>0),...studyFilters.map(box=>box.checked),+$('omega').value>0,+$('mi').value>0,...miVerbs.map((_,i)=>$('verb'+i).checked)].join(',');
   if (panel.dataset.families!==families) {
     panel.dataset.families=families;
     masteryRows.length=0;
-    const visibleBank=bank.filter(enabledFamilies());
+    const visibleBank=activeBank();
     function bar(keys){
       masteryRows.push(keys);
       return '<div class="masteryRow"></div>';
     }
-    let html='<p class="muted">Colours reflect up to your last ten attempts per direction, starting with the first. Combined mastery uses the direction you have tried, then the weaker of the two once you have tried both. Earlier mixed history remains in cumulative accuracy only.</p><h3>Deck mastery</h3>'+bar(() => wordKeys(activeWords()))+'<div class="legend">'+labels.map((l,j)=>`<span><i style="background:${colors[j]}"></i>${l}</span>`).join('')+'</div>';for(let [label,k,values] of elementGroups){html+='<h3>'+label+' mastery</h3>';for(let v of values){let keys=[...new Set(visibleBank.filter(x=>x[k]===v).map(x=>elementKey(x,k)))];html+='<p>'+v+'</p>'+bar(keys)}}html+='<h3>Tense and form mastery</h3>'+categories.map(o=>'<p>'+o.t+' · '+o.f+'</p>'+bar(wordKeys(visibleBank.filter(x=>x.t===o.t&&x.f===o.f).map(x=>x.w)))).join('');
+    let html='<p class="muted">Mastery covers the selected deck. Performance below includes all practice in this view. Colours reflect up to your last ten attempts per direction, starting with the first. Combined mastery uses the direction you have tried, then the weaker of the two once you have tried both. Earlier mixed history remains in cumulative accuracy only.</p><h3>Deck mastery</h3>'+bar(() => wordKeys(activeWords()))+'<div class="legend">'+labels.map((l,j)=>`<span><i style="background:${colors[j]}"></i>${l}</span>`).join('')+'</div>';
+    for (const [label,k,values] of elementGroups) {
+      const rows=values.map(v=>{
+        const keys=[...new Set(visibleBank.filter(x=>x[k]===v).map(x=>elementKey(x,k)))];
+        return keys.length ? '<p>'+v+'</p>'+bar(keys) : '';
+      }).join('');
+      if (rows) html+='<h3>'+label+' mastery</h3>'+rows;
+    }
+    if (visibleBank.length) html+='<h3>Tense and form mastery</h3>';
+    for (const o of categories) {
+      const keys=wordKeys(visibleBank.filter(x=>x.t===o.t && x.f===o.f).map(x=>x.w));
+      if (keys.length) html+='<p>'+o.t+' · '+o.f+'</p>'+bar(keys);
+    }
     if (visibleBank.some(x=>x.f!=='Noun')) html += '<h3>Verb mastery</h3>';
     for(const lemma of [undefined,...miVerbs.map(v=>v[0])]){
       const forms=visibleBank.filter(x=>x.lemma===lemma);
@@ -1768,6 +1784,7 @@ function gradeAnswer(answers,choice){
     journalAnswer();
     saveRound();
   } catch (error) {
+    saveFailed = true;
     $('feedback').append(' Storage full or unavailable. Export your statistics before leaving.');
   }
   const awards=trophies.answer() || [];
@@ -2344,6 +2361,7 @@ const trophies = (() => {
       localStorage.setItem(storageKey,JSON.stringify(data));
       return unlocked;
     } catch {
+      saveFailed = true;
       notice='Trophy progress could not be saved on this device.';
     }
   }
@@ -2686,16 +2704,17 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 7;
+const practiceBuild26 = 8;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
   const cooldownMs = 30_000;
+  const retryKey = reloadKey + ':retryAt';
   let checking = false, available = 0, retry, nextCheck = 0;
 
   function applyUpdate(){
     clearTimeout(retry);
-    if (!available || document.visibilityState !== 'visible' || $('home').hidden ||
+    if (!available || saveFailed || changedKeys.size || document.visibilityState !== 'visible' || $('home').hidden ||
         !$('cabinet').hidden || document.querySelector('dialog[open]')) return;
     try {
       if (localStorage.getItem('greekResume22')) return;
@@ -2704,7 +2723,10 @@ const practiceBuild26 = 7;
         return;
       }
       // A stale navigation response must never cause a reload loop.
-      if (Number(sessionStorage.getItem(reloadKey)) >= available) return;
+      // Allow a later check to recover if the browser served stale HTML.
+      if (Number(sessionStorage.getItem(reloadKey)) >= available &&
+          Date.now() < Number(sessionStorage.getItem(retryKey))) return;
+      sessionStorage.setItem(retryKey, String(Date.now()+600_000));
       sessionStorage.setItem(reloadKey, String(available));
       location.reload();
     } catch { /* Skip automatic reload if browser storage is unavailable. */ }
@@ -2717,19 +2739,21 @@ const practiceBuild26 = 7;
     if (now < nextCheck) return applyUpdate();
     nextCheck = now + cooldownMs;
     checking = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 10_000);
     try {
       // Revalidate the original URL so the browser can reuse the fresh page.
-      const response = await fetch(location.href, {cache:'no-cache', redirect:'error'});
+      const response = await fetch(location.href, {cache:'no-cache', redirect:'error', signal:controller.signal});
       if (response.status !== 200) return;
       const html = await response.text();
       const build = Number(html.match(/^const practiceBuild26 = (\d+);/m)?.[1]);
       if (Number.isSafeInteger(build) && build > practiceBuild26 && html.trimEnd().endsWith('</html>')) {
         available = build;
-      } else {
+      } else if (build === practiceBuild26) {
         available = 0;
       }
     } catch { /* Offline study can continue. */ }
-    finally { checking = false; applyUpdate(); }
+    finally { clearTimeout(timeout); checking = false; applyUpdate(); }
   }
 
   const observer = new MutationObserver(() => {
@@ -2740,6 +2764,10 @@ const practiceBuild26 = 7;
   document.addEventListener('visibilitychange', check);
   window.addEventListener('pageshow', check);
   window.addEventListener('online', check);
+  // Another tab may finish the paused round while this one stays on Home.
+  window.addEventListener('storage', event=>{
+    if (event.key==='greekResume22' && !event.newValue) applyUpdate();
+  });
 })();
 
 </script><p><small>Regular λύω forms, selected μι-verb paradigms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
