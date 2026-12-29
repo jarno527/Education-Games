@@ -179,13 +179,13 @@ body:has(#quiz:not([hidden]))>p{display:none}
 @media(prefers-reduced-motion:no-preference){#awardToast{animation:appearAward .32s ease-out}@keyframes appearAward{from{opacity:0;transform:translateY(-12px)}}}
 </style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-haspopup="dialog"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><section id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><h2>Build your round</h2><p class="muted">Changes apply to new rounds. Resuming keeps the original settings.</p><p class="muted">Choose a weight for each tense and form. Off excludes a category from question selection. In Manual mode, 4× appears four times as often as 1× on average.</p><div class="presets"><button class="secondary" onclick="preset(0)">Clear all</button> <button class="secondary" onclick="preset(1)">All forms</button></div><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th><th>Noun</th></tr><tbody id=choices></tbody></table><h3>Answer requirements</h3><div id="answerWeights"></div>
 <label><input type="checkbox" id="enabledOnly"> All valid parsings — require only enabled tenses and forms</label>
-<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner"><div class="resultHero"><small>ROUND COMPLETE</small><strong id="resultScore"></strong><div id="resultCount"></div><div id="resultStreak"></div><button id="roundAwards" hidden></button><p id="resultComparison"></p></div><div id="resultMaster"></div><div class="resultRows"><h2>Changes in your statistics</h2><p class="muted">This round, lifetime accuracy, and change in percentage points.</p><div id="resultChanges"></div></div><div class="resultActions"><button id="retry" onclick="retryMistakes()">Practise mistakes</button><button onclick="returnHome();start()">Start another round →</button><button class="secondary" onclick="returnHome()">Return home</button></div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><dialog id="cabinet" aria-labelledby="caseTitle">
+<p class="muted">Leave unchecked to require every valid parsing, including categories set to Off. This setting only affects All valid parsings.</p><label>Practice mode <select id="mode"><option value="combined">Combined — custom weights + weak forms</option><option value="adaptive">Adaptive — weak forms in enabled categories</option><option value="manual">Manual — custom weights only</option></select></label><p class="muted">A word may have other valid parsings. Any valid parsing accepts alternatives from disabled categories. These count toward word and element accuracy without adding category or form attempts. Adaptive and Combined favour unseen and weaker cards. Even with perfect accuracy, cards get extra practice until the tenth attempt in each direction.</p><label>Eliminate impossible parsings <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label><p class="muted">Off keeps all tense, voice and form combinations available. Person, gender, number and case fields still follow the selected form.</p><label>Question direction <select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Reverse parsing (multiple choice)</option><option value="mixed">Mixed</option></select></label><h3>Study display</h3><label><input type="checkbox" id="showLiveStats" checked> Show statistics while studying</label><p class="muted">Your results are recorded even when statistics are hidden.</p><label>Questions per round <select id=count><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label></section><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><p id=feedback></p><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner"><div class="resultHero"><small>ROUND COMPLETE</small><strong id="resultScore"></strong><div id="resultCount"></div><div id="resultStreak"></div><button id="roundAwards" hidden></button><p id="resultComparison"></p></div><div id="resultMaster"></div><div class="resultRows"><h2>Changes in your statistics</h2><p class="muted">This round, lifetime accuracy, and change in percentage points.</p><div id="resultChanges"></div></div><div class="resultActions"><button id="retry" onclick="retryMistakes()">Practise mistakes</button><button onclick="returnHome();start()">Start another round →</button><button class="secondary" onclick="returnHome()">Return home</button></div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">New backups include earned trophies and progress. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Normal</option><option value="reverse">Reverse</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><dialog id="cabinet" aria-labelledby="caseTitle">
   <div id="caseHead"><div><h2 id="caseTitle">Trophy cabinet</h2><span id="caseCount"></span></div><button id="closeCase">Close</button></div>
   <main>
     <div id="caseFilters" role="group" aria-label="Filter trophies">
       <button data-view="all">All</button><button data-view="earned">Earned</button><button data-view="locked">Locked</button>
     </div>
-    <p id="caseInfo">Only practice since trophies were introduced counts. Awards stay unlocked in this browser, separately from statistics and their backups. Share sends the award and game link to your device’s share menu or copies the message. Your scores stay private.</p>
+    <p id="caseInfo">Only practice since trophies were introduced counts. Export statistics to save your trophies and progress with your learning records. Share sends the award and game link to your device’s share menu or copies the message. Your scores stay private.</p>
     <p id="caseStatus" role="status"></p>
     <div id="caseList"></div>
   </main>
@@ -1128,12 +1128,21 @@ function advance(){
 function finishRound(h){i++;if(h.length>=10)h.shift();h.push({score,total:round.length,date:new Date().toLocaleDateString()});localStorage.setItem('greekHistory',JSON.stringify(h.slice(-10)));localStorage.removeItem('greekResume22');clearPause();$('quiz').hidden=true;showHistory();showResults(h);trophies.finish();$('retry').hidden=!mistakes.length;mastery()};
 function retryMistakes(){claimRound();retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();beforeRound=snapshot();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
 function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,beforeRound}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails();updateCheckLabel()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;showGradedProgress()}restoring=false;saveRound()}
-function exportStats(){let data={version:23,stats,history:JSON.parse(localStorage.getItem('greekHistory')||'[]')};let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='greek-practice-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportStats(){
+  let data;
+  try {
+    data = {version:24, stats, history:JSON.parse(localStorage.getItem('greekHistory') || '[]'), trophies:trophies.backup()};
+  } catch {
+    alert('Could not read all progress. No backup was created.');
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='greek-practice-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function validBackup(data){
   const count = x => Number.isSafeInteger(x) && x >= 0;
   const object = x => x && typeof x === 'object' && !Array.isArray(x);
   const safeText = x => typeof x === 'string' && !/[<>]/.test(x);
-  if (!object(data) || ![22,23].includes(data.version) || !object(data.stats) || !Array.isArray(data.history)) return false;
+  if (!object(data) || ![22,23,24].includes(data.version) || !object(data.stats) || !Array.isArray(data.history)) return false;
+  if (data.version === 24 && !trophies.valid(data.trophies)) return false;
   for (const [key, row] of Object.entries(data.stats)) {
     if (!safeText(key) || !object(row) || !count(row.n)) return false;
     for (const field of ['turn','streak','bestStreak']) {
@@ -1161,16 +1170,29 @@ async function importStats(file){
       alert('Invalid statistics backup. No changes were made.');
       return;
     }
-    if (!confirm('Replace current statistics and round history with this backup? This also ends any unfinished round.')) return;
+    const includesAwards = data.version === 24;
+    const message = includesAwards
+      ? 'Replace statistics, round history, trophies and trophy progress with this backup? Newer local progress will be lost.'
+      : 'Replace statistics and round history? This older backup will leave your trophies and trophy progress unchanged.';
+    if (!confirm(message + ' This also ends any unfinished round.')) return;
     await withProgressLock(history => {
       const rounds = data.history.slice(-10);
-      const previous = localStorage.getItem('greekHistory');
-      localStorage.setItem('greekHistory',JSON.stringify(rounds));
+      // Roll back preceding writes if any part of the backup exceeds browser storage.
+      const previous = [];
+      function replace(key, value){
+        const old = localStorage.getItem(key);
+        localStorage.setItem(key, JSON.stringify(value));
+        previous.push([key,old]);
+      }
       try {
-        localStorage.setItem('greekAdaptiveV2',JSON.stringify(data.stats));
+        replace('greekHistory', rounds);
+        if (includesAwards) replace(trophies.storageKey, trophies.backup(data.trophies));
+        replace('greekAdaptiveV2', data.stats);
       } catch (error) {
-        if (previous === null) localStorage.removeItem('greekHistory');
-        else localStorage.setItem('greekHistory',previous);
+        for (const [key,old] of previous.reverse()) {
+          if (old === null) localStorage.removeItem(key);
+          else localStorage.setItem(key,old);
+        }
         throw error;
       }
       changedKeys.clear();
@@ -1234,7 +1256,7 @@ const trophies = (() => {
     ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Bring '+n+(n===1?' card':' different cards')+' from Struggling to Mastered in the same direction.']
   ];
   // Engraved motifs, drawn in a shared 100-unit coordinate system.
-  const art = [
+  const emblems = [
     '<path d="M31 28H69L66 49Q64 60 53 63V72H65L69 78H31L35 72H47V63Q36 60 34 49Z"/><path fill="none" stroke-width="4" d="M32 34H22Q22 54 36 54M68 34H78Q78 54 64 54"/><path fill="var(--night)" d="M50 33L53 40L61 41L55 46L57 54L50 50L43 54L45 46L39 41L47 40Z"/>',
     '<path d="M21 40L36 49L40 32L50 46L60 32L64 49L79 40L69 65H31Z M31 69H69V75H31Z"/><path fill="var(--night)" d="M50 48L56 56L50 63L44 56Z"/><circle cx="50" cy="28" r="5"/>',
     '<path d="M49 54Q25 46 44 28L45 37Q55 27 51 16Q75 38 59 50L55 52Q62 43 53 36Q54 43 48 45Z M33 55H67L61 62H39Z M43 65H57L53 82H47Z"/>',
@@ -1243,6 +1265,80 @@ const trophies = (() => {
     '<path d="M22 60Q46 65 78 55L67 71H34Z M49 24V58H25Q39 49 49 24M54 29Q69 39 71 54H54Z M54 21L70 25L54 29Z"/><path fill="none" stroke-width="3" d="M29 77Q35 73 42 77T56 77T70 77"/>',
     '<path d="M20 38L50 20L80 38Z M22 41H78V46H22Z M27 49H34V68H27Z M40 49H47V68H40Z M53 49H60V68H53Z M66 49H73V68H66Z M23 71H77V75H23Z M19 78H81V81H19Z"/><circle fill="var(--night)" cx="50" cy="31" r="3"/>',
     '<path d="M48 68Q22 56 19 30L35 44L29 25L43 40L50 54Q58 37 50 34L57 27L68 31L60 35L57 47L76 25L67 46L83 33Q77 57 54 68L62 77L51 73L46 83L43 73L35 77Z"/><path fill="none" stroke="var(--night)" stroke-width="2" d="M27 42L44 58M72 46L56 60"/>'
+  ];
+  // Each tier has its own eight illustrations, indexed in the same order as series.
+  const [cup,crown,torch,scroll,owl,ship,temple,phoenix] = emblems;
+  const shape = d => `<path d="${d}"/>`;
+  const line = (d,width=3,color='currentColor') =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+  const cut = (d,width=3) => line(d,width,'var(--night)');
+  const disc = (x,y,r,fill='url(#metal)') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+  const mirror = motif => motif+`<g transform="translate(100 0) scale(-1 1)">${motif}</g>`;
+  const sprig = shape('M49 75Q19 64 31 32Q24 62 49 72Z M30 43Q24 28 38 22Q39 34 30 43 M30 51Q19 47 19 35Q29 39 30 51 M31 58Q29 43 42 38Q40 51 31 58 M36 65Q20 65 20 53Q30 54 36 65 M40 69Q33 56 45 51Q46 63 40 69');
+  const star = shape('M50 19L56 43L79 50L56 56L50 81L44 56L21 50L44 43Z');
+  const art = [
+    [
+      cup,
+      // Cut diamond
+      shape('M19 41L32 26H68L81 41L50 77Z')+cut('M21 41H79M34 27L50 76L66 27M39 41L50 27L61 41',2),
+      // First spark
+      star+mirror(shape('M26 26L41 34L37 39Z M26 74L40 66L36 61Z'))+disc(50,50,5,'var(--night)'),
+      // Reed pen and ink pot
+      shape('M37 60Q36 28 71 22L69 34L57 39L67 38Q59 54 37 60 M29 64H47L52 77H24Z')+cut('M38 59L61 33',2)+line('M32 66L45 50'),
+      // Wax tablet
+      shape('M27 24H67V73H27Z')+cut('M33 30H61V67H33Z',3)+line('M39 58L47 39L55 58M42 52H52',3,'var(--night)')+shape('M72 30H78L75 66L71 73Z'),
+      // Scout's eye
+      shape('M18 50Q50 10 82 50Q50 90 18 50Z')+disc(50,50,15,'var(--night)')+disc(50,50,8)+disc(53,46,3,'white')+line('M50 25V19M35 29L31 23M65 29L69 23'),
+      // Decorated amphora
+      mirror(line('M42 37Q20 22 25 43Q28 52 38 52',4))+shape('M36 23H64L60 28V37Q81 48 55 68L61 76H39L45 68Q19 48 40 37V28Z')+cut('M35 46H65M36 56H64M40 51H60',2),
+      // West wind
+      line('M23 42H55C75 42 67 20 55 28L51 32M20 51H71C85 51 80 32 71 38M26 60H55C71 60 62 80 51 72L48 69',5)
+    ],
+    [
+      // Agora colonnade
+      shape('M21 31H79L74 39H26Z M25 42H75V68H25Z M22 71H78V76H22Z')+mirror(shape('M31 68V52A8 8 0 0 1 47 52V68Z').replace('<path','<path fill="var(--night)"'))+disc(50,24,4),
+      sprig+line('M43 75Q70 55 68 29',4)+shape('M58 28L69 19L77 32Z'),
+      torch,
+      // Archivist's scroll bundle
+      mirror(shape('M24 36L36 31L49 70L36 74Z')+disc(30,34,7)+disc(30,34,3,'var(--night)'))+shape('M43 24H57V76H43Z')+disc(50,25,7)+disc(50,25,3,'var(--night)')+cut('M32 51Q50 56 68 51M34 57Q50 62 66 57',3),
+      // Open book
+      mirror(shape('M21 32Q33 25 48 36V74Q35 63 21 68Z')+cut('M26 39L42 43M26 47L42 51M26 55L42 59',2)),
+      // Compass
+      disc(50,50,28)+disc(50,50,23,'var(--night)')+shape('M69 28L56 56L31 72L44 44Z')+disc(50,50,4,'var(--night)')+line('M50 23V30M50 70V77M23 50H30M70 50H77'),
+      // Hoplite shield
+      disc(50,50,29)+disc(50,50,22,'var(--night)')+line('M37 61L50 34L63 61',6)+mirror(disc(25,50,2,'var(--night)')),
+      // Rising flame
+      shape('M50 80Q18 67 34 39L39 51Q52 37 44 19Q64 29 60 51L70 38Q82 66 50 80Z')+shape('M50 77Q35 68 51 49Q68 69 50 77Z').replace('<path','<path fill="var(--night)"')
+    ],
+    [
+      // Ionic column
+      shape('M25 24H75V30H25Z M36 37H64V68H36Z M32 69H68V74H32Z M27 75H73V79H27Z')+mirror(disc(32,36,8)+disc(32,36,3,'var(--night)'))+cut('M42 43V65M50 43V65M58 43V65'),
+      mirror(sprig)+shape('M50 22L53 30L61 31L54 37L56 45L50 41L44 45L46 37L39 31L47 30Z'),
+      // Thunderbolt
+      shape('M51 19H71L52 44H70L32 82L44 55H29Z')+line('M25 35L32 40M69 61L77 65M36 24L39 31'),
+      scroll,
+      // Lyre
+      mirror(line('M33 27Q19 62 50 73M30 33H50',5)+line('M39 35V62M46 35V65',2)+disc(33,26,5))+shape('M31 57Q50 66 69 57L62 73H38Z'),
+      ship,
+      // Philosopher's lamp
+      shape('M22 44L46 53Q67 43 73 55Q78 65 57 71H39Z M37 74H64V77H37Z M26 41Q15 33 30 20Q28 30 35 34Q36 41 26 41Z')+line('M64 51Q79 31 80 51Q79 60 73 60',4)+cut('M36 59Q51 64 66 57',3),
+      // Broken chains
+      mirror(line('M44 45L38 51Q23 66 24 50Q24 45 31 39L37 33Q44 28 47 36',6))+line('M50 53V64M39 69L44 63M61 69L56 63M50 20V27',4)
+    ],
+    [
+      // Archon's sceptre
+      shape('M46 38H54L52 79H48Z M30 29L36 41H64L70 29L55 34L50 21L45 34Z')+mirror(line('M42 49L30 59L41 70',4))+disc(50,30,6),
+      crown,
+      // Corinthian helmet
+      shape('M27 45Q29 18 57 26Q75 30 73 56L66 74L56 63L63 50L54 48L50 62L46 48L37 50L44 64L34 76L27 56Z')+cut('M29 42L45 44M55 44L71 42',4)+shape('M27 34Q37 7 66 23L77 35Q48 11 27 34Z'),
+      // Runner
+      disc(61,26,7)+line('M31 46L42 34L56 39L63 48L76 40M53 39L42 55L59 61L51 78M42 55L32 66L20 58',6)+line('M23 51H34M29 28H42',2),
+      owl,
+      // Odysseus' bow
+      line('M28 27Q74 25 73 72L28 27M28 72L70 30',4)+shape('M57 27L76 23L72 42Z M25 62L37 60L38 73L23 77Z'),
+      temple,
+      phoenix
+    ]
   ];
   function medal(index,tier){
     const [,light,mid,shadow,night]=tiers[tier];
@@ -1254,7 +1350,7 @@ const trophies = (() => {
     <g fill="url(#metal)">${stars}<circle cx="50" cy="50" r="46" stroke="${shadow}"/>
     <circle cx="50" cy="50" r="40" fill="${night}" stroke="${light}" stroke-width="1.5"/>
     <circle cx="50" cy="50" r="36" fill="none" stroke="${mid}" stroke-dasharray="${tier===3?'2 2':'1 4'}"/>
-    <g stroke="${light}" stroke-width=".65" stroke-linejoin="round">${art[index]}</g>
+    <g color="${light}" stroke="${light}" stroke-width=".65" stroke-linejoin="round">${art[tier][index]}</g>
     <g stroke="${shadow}" stroke-width=".6">${leaves}<g transform="translate(100 0) scale(-1 1)">${leaves}</g></g>
     ${tier===3?'<path fill="#81e7ec" stroke="#fffac1" d="M50 0L57 9L50 18L43 9Z M50 82L56 90L50 98L44 90Z"/>':''}</g></svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
@@ -1269,6 +1365,25 @@ const trophies = (() => {
       earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
       parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
     };
+  }
+  // Keep permanent progress only. The unfinished round is not part of a stats backup.
+  const counters = ['attempts','rounds','perfect','streak','run','parse','choice'];
+  function backup(data=load()){
+    const keys = [...counters,'earned','mastered','recovered','struggling'];
+    return Object.fromEntries(keys.map(key=>[key,data[key]]));
+  }
+  function valid(data){
+    const map = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (!map(data) || counters.some(k=>!Number.isSafeInteger(data[k]) || data[k]<0)) return false;
+    if (data.run>data.streak || data.streak>data.attempts || data.parse+data.choice>data.attempts ||
+        data.rounds*10>data.attempts || (data.perfect!==0 && (data.perfect<10 || data.perfect>100))) return false;
+    if (!map(data.earned) || !Object.entries(data.earned).every(([id,time])=>
+      awards.some(a=>a.id===id) && Number.isSafeInteger(time) && time>0 && time<=8640000000000000)) return false;
+    const deck = new Set(words);
+    return ['mastered','recovered','struggling'].every(k=>map(data[k]) &&
+      Object.entries(data[k]).every(([key,flag])=>flag===true && (k==='struggling'
+        ? /^(normal|reverse)\|/.test(key) && deck.has(key.split('|').slice(1).join('|'))
+        : deck.has(key))));
   }
   function values(data){
     return {...data, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
@@ -1451,7 +1566,7 @@ const trophies = (() => {
       status.scrollIntoView({block:'nearest'});
     }
   };
-  return {answer:()=>progress(false),finish};
+  return {answer:()=>progress(false),finish,storageKey,backup,valid};
 })();
 
 </script><p><small>Regular λύω forms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
