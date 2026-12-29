@@ -512,7 +512,34 @@ $('fields').addEventListener('change',()=>{
 });
 function gradeParsing(answers){
   const keys=parseKeys;
-  let valid=requiredParsings();answers=[...new Map(answers.map(x=>[parseId(x),x])).values()];let correct=x=>valid.some(y=>parseId(x)===parseId(y));let ok=answers.every(correct)&&(answerMode==='any'||valid.every(x=>answers.some(y=>parseId(x)===parseId(y))));if(ok)score++;recordAnswer(ok);record('Word: '+round[i],ok);record('Answer mode: '+answerMode,ok);let z=stats['Word: '+round[i]];z.misses=z.misses||{};if(answerMode==='all'&&valid.some(x=>!answers.some(y=>parseId(x)===parseId(y))))z.misses['Missing parsing']=(z.misses['Missing parsing']||0)+1;for(let a of answers){let matching=valid.find(x=>parseId(x)===parseId(a));let ref=matching||valid.slice().sort((x,y)=>keys.filter(k=>y[k]===a[k]).length-keys.filter(k=>x[k]===a[k]).length)[0];let good=!!matching;record('Group: '+group(ref),good);record('Form: '+exact(ref),good);keys.forEach(k=>{if(ref[k]){let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(ref.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+ref[k],ref[k]===a[k]);if(ref[k]!==a[k])z.misses[label]=(z.misses[label]||0)+1}})}locked=true;$('feedback').innerHTML=(ok?'<b style="color:green">Correct!</b>':'<b style="color:#b22">Incorrect.</b>')+'<br>Valid parsings:<br>'+valid.map(x=>keys.map(k=>x[k]).filter(Boolean).join(' · ')).join('<br>');$('fields').querySelectorAll('select').forEach(s=>s.disabled=true);$('added').querySelectorAll('button').forEach(s=>s.disabled=true);$('addParse').hidden=true;$('check').hidden=true;$('next').hidden=false;$('next').textContent=i===+$('count').value-1?'Finish round':'Next question';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=`${Math.round(score/(i+1)*100)}% correct`}
+  let valid=requiredParsings();answers=[...new Map(answers.map(x=>[parseId(x),x])).values()];let correct=x=>valid.some(y=>parseId(x)===parseId(y));let ok=answers.every(correct)&&(answerMode==='any'||valid.every(x=>answers.some(y=>parseId(x)===parseId(y))));if(ok)score++;recordAnswer(ok);record('Word: '+round[i],ok);record('Answer mode: '+answerMode,ok);let z=stats['Word: '+round[i]];z.misses=z.misses||{};if(answerMode==='all'&&valid.some(x=>!answers.some(y=>parseId(x)===parseId(y))))z.misses['Missing parsing']=(z.misses['Missing parsing']||0)+1;for(let a of answers){let matching=valid.find(x=>parseId(x)===parseId(a));let ref=matching||valid.slice().sort((x,y)=>keys.filter(k=>y[k]===a[k]).length-keys.filter(k=>x[k]===a[k]).length)[0];let good=!!matching;record('Group: '+group(ref),good);record('Form: '+exact(ref),good);keys.forEach(k=>{if(ref[k]){let label={t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(ref.f)?'Gender':'Person',n:'Number',c:'Case'}[k];record('Element: '+label+' · '+ref[k],ref[k]===a[k]);if(ref[k]!==a[k])z.misses[label]=(z.misses[label]||0)+1}})}locked=true;
+  const feedback = $('feedback');
+  feedback.innerHTML = ok ? '<b style="color:green">Correct!</b>' : '<b style="color:#b22">Incorrect.</b>';
+  const describe = x => keys.map(k => x[k]).filter(Boolean).join(' · ');
+  if (!ok) {
+    // Compare only forms of the same dictionary entry, including disabled categories.
+    const forms = bank.filter(x => x.lemma === target.lemma);
+    for (const answer of answers.filter(a => !correct(a))) {
+      const id = parseId(answer);
+      const words = [...new Set(forms.filter(x => parseId(x) === id).map(x => x.w))];
+      if (answers.length > 1) feedback.append(document.createElement('br'), describe(answer), ' → ');
+      else feedback.append(' ');
+      if (words.includes(round[i])) {
+        feedback.append('This parsing is outside the enabled categories.');
+      } else if (words.length) {
+        if (answers.length === 1) feedback.append('Your parsing would give ');
+        const greek = document.createElement('strong');
+        greek.lang = 'grc';
+        greek.textContent = words.join(' / ');
+        feedback.append(greek);
+      } else {
+        feedback.append('No matching form for this word in the deck.');
+      }
+    }
+  }
+  feedback.append(document.createElement('br'), 'Valid parsings:');
+  for (const x of valid) feedback.append(document.createElement('br'), describe(x));
+  $('fields').querySelectorAll('select').forEach(s=>s.disabled=true);$('added').querySelectorAll('button').forEach(s=>s.disabled=true);$('addParse').hidden=true;$('check').hidden=true;$('next').hidden=false;$('next').textContent=i===+$('count').value-1?'Finish round':'Next question';$('progress').textContent=`Question ${i+1}/${$('count').value}`;$('accuracy').textContent=`${Math.round(score/(i+1)*100)}% correct`}
 function showHistory(){let h=JSON.parse(localStorage.getItem('greekHistory')||'[]');$('history').innerHTML=h.length?`<p>Average: ${Math.round(h.reduce((s,r)=>s+r.score/r.total,0)/h.length*100)}%</p>`+h.map((r,j)=>`<p>Round ${j+1} · ${r.date} · ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</p><div class=bar style='width:${r.score/r.total*100}%'></div>`).join(''):'<p>No completed rounds yet.</p>'}showHistory();
 let beforeRound={};
 $('showLiveStats').checked=prefs?.showLiveStats!==false;
