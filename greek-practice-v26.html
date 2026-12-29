@@ -1518,9 +1518,25 @@ $('fields').addEventListener('keydown', e=>{
   field.dispatchEvent(new Event('change',{bubbles:true}));
 });
 
+function studyShortcutAllowed(e){
+  return !$('quiz').hidden && $('cabinet').hidden && !document.querySelector('dialog[open]') &&
+    !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing;
+}
+function confirmStudy(){
+  if (locked) advance();
+  else grade();
+}
+// Cancel autoscroll on press. Act only once, on the completed wheel click.
+document.addEventListener('mousedown', e=>{
+  if (e.button===1 && studyShortcutAllowed(e)) e.preventDefault();
+});
+document.addEventListener('auxclick', e=>{
+  if (e.button!==1 || !studyShortcutAllowed(e)) return;
+  e.preventDefault();
+  confirmStudy();
+});
 document.addEventListener('keydown', e => {
-  if ($('quiz').hidden || $('leaveDialog').open || !$('cabinet').hidden ||
-      e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (!studyShortcutAllowed(e)) return;
   const confirm = e.key === 'Enter' || e.key === ' ';
   if (confirm && e.repeat) { e.preventDefault(); return; }
   const focus = document.activeElement;
@@ -1535,7 +1551,7 @@ document.addEventListener('keydown', e => {
   }
   if (confirm) {
     e.preventDefault();
-    locked ? advance() : grade();
+    confirmStudy();
   } else if (!e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
     e.preventDefault();
     chooseReverse(+e.key - 1);
