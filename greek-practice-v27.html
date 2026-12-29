@@ -1082,10 +1082,8 @@ function showChoiceFeedback(ok, choice){
     feedback.textContent = 'Correct!';
     return;
   }
-  const matches = bank.filter(x => x.w === choice);
-  const sameLemma = matches.filter(x => x.lemma === target.lemma);
-  const readings = sameLemma.length ? sameLemma : matches;
-  showCorrection(readings.length ? exact(closestParsing(target, readings)) : choice, target.w);
+  const readings = new Set(bank.filter(x => x.w === choice).map(exact));
+  showCorrection([...readings].join(' / ') || choice, target.w);
 }
 function gradeAnswer(answers,choice){
   const answerId = roundId + '/' + i;
