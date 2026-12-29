@@ -1577,8 +1577,8 @@ const trophies = (() => {
     ['perfect',[10,25,50,100],['Flawless','Laurel of Delphi','Golden Laurel','Perfection'],n=>'Finish a perfect round of at least '+n+' questions. Mistake retries excluded.'],
     ['streak',[5,10,25,100],['First Spark','Torchbearer','Unstoppable','Leonidas'],n=>'Get '+n+' answers right in a row.'],
     ['attempts',[50,250,1000,5000],['Scribe','Archivist','Scholar','Marathon'],n=>'Answer '+n.toLocaleString('en-US')+' questions.'],
-    ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Parse '+n.toLocaleString('en-US')+' Greek words correctly.'],
-    ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Get '+n.toLocaleString('en-US')+' multiple-choice questions right.'],
+    ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Earn '+n.toLocaleString('en-US')+' parsing points. Correct answers earn 1 point, or 2 in Mixed.'],
+    ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Earn '+n.toLocaleString('en-US')+' multiple-choice points. Correct answers earn 1 point, or 2 in Mixed.'],
     ['mastery',[25,100,200,words.length],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
     ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Bring '+n+(n===1?' card':' different cards')+' from Struggling to Mastered in the same direction.']
   ];
@@ -1706,7 +1706,7 @@ const trophies = (() => {
     const goal=targets[base.key][t];
     const key=({perfect:'perfectRounds',mastery:'peakMastery'})[base.key] || base.key;
     const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
-      key==='peakMastery' ? `Master ${goal} cards at once with at least 10 attempts per card in total. Both directions count.` :
+      key==='peakMastery' ? `Master ${goal} cards at once with 10+ attempts each. Ten straight correct across directions also qualifies.` :
       series[j][3](goal);
     return {...base,id:'elite-'+base.id,requires:base.id,title:'Elite '+base.title,key,goal,description,icon:medal(j,t,true)};
   });
@@ -1716,13 +1716,17 @@ const trophies = (() => {
   function qualifiedCards(){
     return words.filter(word=>{
       const key='Word: '+word;
-      return (stats['normal | '+key]?.n||0)+(stats['reverse | '+key]?.n||0)>=10 && level(key)===4;
+      const attempts=(stats['normal | '+key]?.n||0)+(stats['reverse | '+key]?.n||0);
+      if (attempts<10) return false;
+      // A mixed ten-answer window can clear a miss still in one direction's history.
+      const recent=stats[key]?.recent;
+      return level(key)===4 || (recent?.length>=10 && recent.slice(-10).every(Boolean));
     }).length;
   }
   function load(){
     const saved=localStorage.getItem(storageKey);
     return saved ? withElite(JSON.parse(saved)) : {
-      perfectRounds:0,peakMastery:0,
+      perfectRounds:0,peakMastery:0,mixedParse:0,mixedChoice:0,
       earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
       parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
     };
@@ -1730,17 +1734,20 @@ const trophies = (() => {
   // Keep permanent progress only. The unfinished round is not part of a stats backup.
   const counters = ['attempts','rounds','perfect','streak','run','parse','choice'];
   function withElite(data){
-    return {perfectRounds:data.perfect?1:0,peakMastery:0,...data};
+    return {perfectRounds:data.perfect?1:0,peakMastery:0,mixedParse:0,mixedChoice:0,...data};
   }
   function backup(data=load()){
     data=withElite(data);
-    const keys = [...counters,'perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
+    const keys = [...counters,'mixedParse','mixedChoice','perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
     return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
   function valid(data){
     const map = x => x && typeof x === 'object' && !Array.isArray(x);
     if (!map(data) || counters.some(k=>!Number.isSafeInteger(data[k]) || data[k]<0)) return false;
     data=withElite(data);
+    for (const [bonus,total] of [[data.mixedParse,data.parse],[data.mixedChoice,data.choice]]) {
+      if (!Number.isSafeInteger(bonus) || bonus<0 || bonus>total) return false;
+    }
     if (!Number.isSafeInteger(data.perfectRounds) || data.perfectRounds<0 || data.perfectRounds>data.rounds ||
         !!data.perfectRounds!==!!data.perfect || !Number.isSafeInteger(data.peakMastery) ||
         data.peakMastery<0 || data.peakMastery>words.length) return false;
@@ -1766,7 +1773,9 @@ const trophies = (() => {
     return awards.every(a=>!Object.hasOwn(data.earned,a.id) || ((!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal));
   }
   function values(data){
-    return {...data, collection:awards.filter(a=>a!==olympus && data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
+    // Only trophy thresholds and progress bars use points. Keep raw totals for backups.
+    return {...data, parse:data.parse+data.mixedParse, choice:data.choice+data.mixedChoice,
+      collection:awards.filter(a=>a!==olympus && data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
   }
   let notice='', filter='all', collection='Classic';
   const priority=a=>a===olympus?10:tiers.findIndex(t=>t[0]===a.tier)*2+Number(!!a.requires);
@@ -1809,6 +1818,7 @@ const trophies = (() => {
         if (correct) {
           data.right++;
           data[dir==='reverse'?'choice':'parse']++;
+          if ($('direction').value==='mixed') data[dir==='reverse'?'mixedChoice':'mixedParse']++;
           if (band===4) {
             data.mastered[word]=true;
             if (data.struggling[side]) data.recovered[word]=true;
