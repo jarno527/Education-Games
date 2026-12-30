@@ -2136,7 +2136,6 @@ const trophies = (() => {
       phoenix
     ]
   ];
-  art[3].push('<path fill="none" stroke="url(#metal)" stroke-width="4" d="M24 61L34 35L44 61M28 51H40M51 60H60C44 40 65 28 74 40Q81 49 70 60H79"/><path d="M50 22L53 28L60 29L53 32L50 38L47 32L40 29L47 28Z"/>');
   function medal(index,tier,elite=false){
     const [,light,mid,shadow,night]=tiers[tier];
     const leaves=Array.from({length:4+tier},(_,j)=>`<path transform="rotate(${j*16-52} 50 50)" d="M11 54Q3 48 8 39Q15 44 11 54Z"/>`).join('');
@@ -2194,11 +2193,8 @@ const trophies = (() => {
   const coreAward=classic.find(a=>a.id==='mastery-3');
   coreAward.key='coreMastery';
   coreAward.description=`Master all ${coreWords.size} original λύω and noun cards in either direction.`;
-  const expanded={id:'expanded',key:'mastery',goal:words.length,title:'Alpha to Omega',
-    tier:'Legendary',description:`Master all ${words.length.toLocaleString('en-US')} cards, including μι-verbs. Optional for the Crown.`,
-    icon:medal(8,3)};
   const crownAwards=[...classic,...elite];
-  const awards=[...crownAwards,expanded,olympus];
+  const awards=[...crownAwards,olympus];
   function qualifiedCards(){
     return words.filter(word=>{
       const key='Word: '+word;
@@ -2243,7 +2239,8 @@ const trophies = (() => {
     if (data.run>data.streak || data.streak>data.attempts || data.parse+data.choice>data.attempts ||
         data.rounds*10>data.attempts || (data.perfect!==0 && (data.perfect<10 || data.perfect>100))) return false;
     if (!map(data.earned) || !Object.entries(data.earned).every(([id,time])=>
-      awards.some(a=>a.id===id) && Number.isSafeInteger(time) && time>0 && time<=8640000000000000)) return false;
+      // Accept the retired award ID in older saves without counting or displaying it.
+      (id==='expanded' || awards.some(a=>a.id===id)) && Number.isSafeInteger(time) && time>0 && time<=8640000000000000)) return false;
     const deck = new Set(words);
     if (!['mastered','recovered','struggling'].every(k=>map(data[k]) &&
       Object.entries(data[k]).every(([key,flag])=>flag===true && (k==='struggling'
@@ -2353,7 +2350,7 @@ const trophies = (() => {
       for (const a of awards) {
         if (!data.earned[a.id] && (!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal) {
           data.earned[a.id]=Date.now();
-          if (a!==olympus && a!==expanded) counts.collection++;
+          if (a!==olympus) counts.collection++;
           unlocked.push(a.id);
           data.newAwards.push(a.id);
         }
@@ -2528,7 +2525,7 @@ const trophies = (() => {
     const spot=$('closestAward');
     spot.hidden=!closest || filter==='earned';
     spot.innerHTML=closest ? `<img src="${closest.icon}" alt=""><div>
-      <small>Closest to unlocking · ${closest===expanded?'Bonus':closest.requires?'Elite':'Classic'} · ${closest.tier}</small>
+      <small>Closest to unlocking · ${closest.requires?'Elite':'Classic'} · ${closest.tier}</small>
       <h3>${closest.title}</h3><p>${closest.description}</p>
       <progress aria-label="${closest.title}" max="${closest.goal}" value="${counts[closest.key]}"></progress>
       <b>${counts[closest.key]} / ${closest.goal}</b></div>` : '';
@@ -2570,12 +2567,10 @@ const trophies = (() => {
           `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
     }
-    const showBonus=collection==='Classic' && (filter==='all'||(filter==='earned')===!!data.earned.expanded);
-    const bonus=showBonus ? '<h3>Expanded deck · Bonus</h3>'+awardCard(expanded) : '';
     $('caseList').innerHTML=tiers.map(([tier])=>{
       const group=list.filter(a=>a.tier===tier);
       return group.length ? `<h3>${tier}</h3>`+group.map(awardCard).join('') : '';
-    }).join('') + bonus || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
+    }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
@@ -2704,7 +2699,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 8;
+const practiceBuild26 = 9;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
