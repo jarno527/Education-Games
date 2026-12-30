@@ -320,6 +320,12 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 #replay .unlockActions button{margin:0}
 #replay .unlockActions button+button{color:white;background:#ffffff14;border:1px solid #ffffff80}
 #replay small{display:block}
+.tierMedals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px auto;max-width:min(430px,66dvh)}
+.tierMedals img{width:100%;filter:drop-shadow(0 4px 6px #0006)}
+@media(prefers-reduced-motion:no-preference){
+  .tierMedals img{animation:tierArrival .48s cubic-bezier(.2,.8,.3,1.3) backwards}
+  @keyframes tierArrival{from{opacity:0;transform:translateY(12px) scale(.5) rotate(-10deg)}}
+}
 @media(max-height:500px){#replay .featuredMedal{width:20dvh}#replay .reveal{padding:16px}}
 .prize[data-award]{cursor:pointer;position:relative}
 .prize[data-award]:hover{box-shadow:0 5px 20px #162b5133}
@@ -472,7 +478,7 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
     <div id="caseFilters" role="group" aria-label="Filter trophies">
       <button data-view="all">All</button><button data-view="earned">Earned</button><button data-view="locked">Locked</button>
     </div>
-    <p id="caseInfo">Select an earned trophy to replay its celebration. <small id="caseBuild"></small></p>
+    <p id="caseInfo">Complete all eight trophies to open the next tier. Progress counts while locked. Classic and Elite advance separately. Select an earned trophy to replay it. <small id="caseBuild"></small></p>
     <p id="caseStatus" role="status"></p>
     <div id="caseList"></div>
     </section>
@@ -2252,12 +2258,12 @@ const trophies = (() => {
     const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
       key==='peakMastery' ? `Master ${goal} cards at once with 10+ attempts each. Ten straight correct across directions also qualifies.` :
       series[j][3](goal);
-    return {...base,id:'elite-'+base.id,requires:base.id,title:reliefs[t][j][0],key,goal,description,
+    return {...base,id:'elite-'+base.id,isElite:true,title:reliefs[t][j][0],key,goal,description,
       originalGoal,originalDescription:goal===originalGoal?description:series[j][3](originalGoal),icon:insignia(j,t)};
   });
   const olympus={id:'olympus',key:'collection',goal:classic.length+elite.length,title:'Crown of Olympus',
     tier:'Mythic',description:'Earn every Classic and Elite trophy.',icon:'crown-v26.webp'};
-  // Keep mastery-3 and its Elite prerequisite stable across v26 imports.
+  // Keep the original Classic mastery target stable across v26 imports.
   const coreAward=classic.find(a=>a.id==='mastery-3');
   coreAward.key='coreMastery';
   coreAward.description=`Master all ${coreWords.size} original λύω and noun cards in either direction.`;
@@ -2330,11 +2336,11 @@ const trophies = (() => {
           !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
     if (!Array.isArray(data.originalElite) || data.originalElite.length>elite.length ||
         !data.originalElite.every(id=>data.earned[id] && elite.some(a=>a.id===id))) return false;
-    return awards.every(a=>!Object.hasOwn(data.earned,a.id) || ((!a.requires || data.earned[a.requires]) &&
-      counts[a.key]>=(data.originalElite.includes(a.id)?a.originalGoal:a.goal)));
+    return awards.every(a=>!Object.hasOwn(data.earned,a.id) ||
+      counts[a.key]>=(data.originalElite.includes(a.id)?a.originalGoal:a.goal));
   }
   function displayedAward(a,data){
-    if (!a?.requires || !(data || load()).originalElite.includes(a.id)) return a;
+    if (!a?.isElite || !(data || load()).originalElite.includes(a.id)) return a;
     return {...a,goal:a.originalGoal,description:a.originalDescription};
   }
   function values(data){
@@ -2344,12 +2350,73 @@ const trophies = (() => {
       collection:crownAwards.filter(a=>data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
   }
   let notice='', filter='all', collection='Classic';
-  const priority=a=>a===olympus?10:tiers.findIndex(t=>t[0]===a.tier)*2+Number(!!a.requires);
+  const priority=a=>a===olympus?10:tiers.findIndex(t=>t[0]===a.tier)*2+Number(!!a.isElite);
   awards.sort((a,b)=>priority(a)-priority(b));
+  // Walk each collection in order. A saved later award always counts, even
+  // when its owner still needs to finish an earlier tier.
+  const rows=[classic,elite].flatMap(group=>tiers.map(([tier],index)=>({
+    name:group===elite?'Elite':'Classic', tier, index,
+    medals:group.filter(a=>a.tier===tier)
+  })));
+  const completeRow=(row,data)=>row.medals.every(a=>data.earned[a.id]);
+  function firstOpen(group,data){
+    return rows.find(row=>row.name===group && !completeRow(row,data));
+  }
+  function grant(data,counts){
+    const unlocked=[];
+    function earn(a){
+      if (data.earned[a.id] || counts[a.key]<a.goal) return;
+      data.earned[a.id]=Date.now();
+      unlocked.push(a.id);
+      if (a!==olympus) counts.collection++;
+    }
+    for (const group of ['Classic','Elite']){
+      for (const row of rows){
+        if (row.name!==group) continue;
+        row.medals.forEach(earn);
+        if (!completeRow(row,data)) break;
+      }
+    }
+    earn(olympus);
+    return unlocked;
+  }
   function notify(ids){
     if (!ids.length) return;
     const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
-    if (featured) celebrate(replay.querySelector('.reveal'),featured,others,true);
+    if (!featured) return;
+    const data=load(), panel=replay.querySelector('.reveal');
+    const completed=rows.filter(row=>completeRow(row,data) && row.medals.some(a=>ids.includes(a.id)));
+    function show(index){
+      const row=completed[index];
+      if (!row) {
+        celebrate(panel,featured,others,true);
+        panel.querySelector('button').focus();
+        return;
+      }
+      const next=firstOpen(row.name,data);
+      const following=completed.slice(index+1).find(r=>r.name===row.name);
+      const message=following ? following.tier+' also complete' : next ?
+        next.tier+' is open' : row.name+' collection complete';
+      panel.classList.remove('mythic');
+      panel.classList.toggle('legendary',row.index===3);
+      panel.hidden=false;
+      panel.innerHTML=`<small>${row.name} · 8 of 8</small>
+        <h2>${row.tier} complete</h2>
+        <div class="tierMedals">${row.medals.map((a,i)=>`<img alt="${a.title}" title="${a.title}" style="animation-delay:${i*85}ms" src="${a.icon}">`).join('')}</div>
+        <p>${message}</p>
+        <div class="unlockActions"><button autofocus>${completed[index+1]?'Next tier':'View trophy'}</button>
+        <button aria-controls="cabinet">Trophy cabinet</button></div>`;
+      const button=panel.querySelector('button');
+      button.onclick=()=>show(index+1);
+      panel.querySelector('[aria-controls]').onclick=()=>{
+        replay.close();
+        openCabinet(row.medals.find(a=>ids.includes(a.id)));
+      };
+      if (!replay.open) replay.showModal();
+      button.focus();
+      confetti(true,replay,false);
+    }
+    show(0);
   }
   function mixedRecovery(data,word){
     const run=data.recoveryRuns?.[word];
@@ -2414,15 +2481,8 @@ const trophies = (() => {
       }
       const counts=values(data);
       if (!finished) data.peakMastery=counts.peakMastery=Math.max(data.peakMastery,qualifiedCards());
-      const unlocked=[];
-      for (const a of awards) {
-        if (!data.earned[a.id] && (!a.requires || data.earned[a.requires]) && counts[a.key]>=a.goal) {
-          data.earned[a.id]=Date.now();
-          if (a!==olympus) counts.collection++;
-          unlocked.push(a.id);
-          data.newAwards.push(a.id);
-        }
-      }
+      const unlocked=grant(data,counts);
+      data.newAwards.push(...unlocked);
       localStorage.setItem(storageKey,JSON.stringify(data));
       return unlocked;
     } catch {
@@ -2564,7 +2624,7 @@ const trophies = (() => {
           openCabinet(featured);
         };
       }
-      replay.showModal();
+      if (!replay.open) replay.showModal();
     }
     confetti(legendary,playing?replay:$('results'),featured===olympus);
   }
@@ -2587,14 +2647,14 @@ const trophies = (() => {
     renderStreaks();
     const data=load(), counts=values(data);
     // Compare progress across both collections. The Crown already has its own panel.
-    const closest=awards.filter(a=>a!==olympus && !data.earned[a.id] &&
-      (!a.requires || data.earned[a.requires])).sort((a,b)=>
+    const closest=['Classic','Elite'].flatMap(name=>firstOpen(name,data)?.medals || [])
+      .filter(a=>!data.earned[a.id]).sort((a,b)=>
         counts[b.key]/b.goal-counts[a.key]/a.goal ||
         (a.goal-counts[a.key])-(b.goal-counts[b.key]))[0];
     const spot=$('closestAward');
     spot.hidden=!closest || filter==='earned';
     spot.innerHTML=closest ? `<img src="${closest.icon}" alt=""><div>
-      <small>Closest to unlocking · ${closest.requires?'Elite':'Classic'} · ${closest.tier}</small>
+      <small>Closest to unlocking · ${closest.isElite?'Elite':'Classic'} · ${closest.tier}</small>
       <h3>${closest.title}</h3><p>${closest.description}</p>
       <progress aria-label="${closest.title}" max="${closest.goal}" value="${counts[closest.key]}"></progress>
       <b>${counts[closest.key]} / ${closest.goal}</b></div>` : '';
@@ -2628,24 +2688,27 @@ const trophies = (() => {
       const date=data.earned[a.id], value=Math.min(counts[a.key],a.goal);
       const [,,accent,shade]=tiers.find(t=>t[0]===a.tier);
       const metal=a.tier==='Legendary'?'#af89ec':accent;
-      return `<article ${date?`data-award="${a.id}"`:''} style="--metal:${metal};--shade:${a.tier==='Legendary'?'#55298b':shade}" class="prize${a.requires?" elite":""}${date?'':' locked'}">
+      return `<article ${date?`data-award="${a.id}"`:''} style="--metal:${metal};--shade:${a.tier==='Legendary'?'#55298b':shade}" class="prize${a.isElite?" elite":""}${date?'':' locked'}">
         <img src="${a.icon}" alt=""><small>${a.tier} · ${date?'Earned':'Locked'}</small>
-        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}${a.requires && !data.earned[a.requires]?'<br>Requires Classic · '+classic.find(x=>x.id===a.requires).title:''}</p>
+        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}</p>
         ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
           <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
           `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
     }
-    $('caseList').innerHTML=tiers.map(([tier])=>{
+    const active=firstOpen(collection,data);
+    $('caseList').innerHTML=tiers.map(([tier],index)=>{
       const group=list.filter(a=>a.tier===tier);
-      return group.length ? `<h3>${tier}</h3>`+group.map(awardCard).join('') : '';
+      const gate=active && index>active.index && group.some(a=>!data.earned[a.id])
+        ? ' · Finish '+active.tier+' first' : '';
+      return group.length ? `<h3>${tier}${gate}</h3>`+group.map(awardCard).join('') : '';
     }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
   const suspended=[];
   let backTarget;
   function openCabinet(featured){
-    if (featured) collection=featured.requires?'Elite':'Classic';
+    if (featured) collection=featured.isElite?'Elite':'Classic';
     backTarget=$('quiz').hidden ? ($('results').hidden ? $('trophyButton') : $('roundAwards')) : (locked ? $('next') : $('check'));
     filter='all';
     $('cabinet').hidden=false;
@@ -2768,7 +2831,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 10;
+const practiceBuild26 = 11;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;

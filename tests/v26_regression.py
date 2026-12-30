@@ -162,10 +162,53 @@ def failed_save(page):
     assert page.evaluate('saveFailed && changedKeys.size>0')
 
 
+def tier_progression(page):
+    page.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
+    page.goto(URL)
+    page.evaluate("""() => {
+      const data=trophies.backup();
+      total=10;
+      window.creditFixture=()=>{
+        Object.assign(data,{round:roundId='fixture',count:10,right:8,newAwards:[],finished:false});
+        localStorage.setItem(trophies.storageKey,JSON.stringify(data));
+        const ids=trophies.complete();
+        Object.assign(data,trophies.backup());
+        if(!trophies.valid(data)) throw Error('Invalid backup');
+        return ids;
+      };
+      window.fixture=data;
+      Object.assign(data,{attempts:20000,rounds:999,perfect:10,perfectRounds:100,
+        streak:200,peakMastery:400,parse:9000,choice:9000});
+      data.earned['attempts-2']=123;
+      for(const w of words)data.mastered[w]=true;
+      for(const w of words.slice(0,200))data.struggling['normal|'+w]=true;
+    }""")
+    page.evaluate('creditFixture()')
+    assert page.evaluate('fixture.earned["attempts-2"]===123 && !fixture.earned["attempts-1"]')
+    page.evaluate("""() => {
+      for(const w of words.slice(0,200))fixture.recovered[w]=true;
+      trophies.notify(creditFixture());
+    }""")
+    assert page.evaluate('fixture.earned["elite-perfect-3"] && !fixture.earned["perfect-1"] && !fixture.earned["attempts-3"] && !fixture.earned.olympus')
+    for name in ['Classic','Elite','Elite','Elite','Elite']:
+        assert name in page.text_content('#replay small')
+        assert page.locator('#replay .tierMedals img').count() == 8
+        page.click('#replay button:first-child')
+    page.click('#replay button:first-child')
+    page.evaluate('fixture.perfect=100; trophies.notify(creditFixture())')
+    assert page.evaluate('fixture.earned["attempts-2"]===123 && fixture.earned.olympus && Object.keys(fixture.earned).length===65')
+    for tier in ['Silver','Gold','Legendary']:
+        assert page.inner_text('#replay h2') == tier+' complete'
+        page.click('#replay button:first-child')
+    assert page.inner_text('#replay h2') == 'Crown of Olympus'
+    page.click('#replay button:first-child')
+    assert page.evaluate('creditFixture()') == []
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-        for test in [settings, updates, update_recovery, failed_save]:
+        for test in [tier_progression, settings, updates, update_recovery, failed_save]:
             page = browser.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
