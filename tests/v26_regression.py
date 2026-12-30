@@ -190,6 +190,23 @@ def tier_progression(page):
       trophies.notify(creditFixture());
     }""")
     assert page.evaluate('fixture.earned["elite-perfect-3"] && !fixture.earned["perfect-1"] && !fixture.earned["attempts-3"] && !fixture.earned.olympus')
+    # An Elite trophy can now precede its Classic counterpart. Exercise the
+    # actual import path on v27 using only this isolated synthetic save.
+    backup = page.evaluate('trophies.backup()')
+    other = page.context.new_page()
+    url = URL.replace('v26', 'v27')
+    other.route(url, lambda route: route.fulfill(
+        body=PAGE.with_name('greek-practice-v27.html').read_text(encoding='utf-8'),
+        content_type='text/html'))
+    other.on('dialog', lambda dialog: dialog.accept())
+    other.goto(url)
+    other.evaluate("""async awards => {
+      const data={version:24,stats:{},history:[],trophies:awards};
+      await importStats(new Blob([JSON.stringify(data)]));
+    }""", backup)
+    assert other.evaluate('trophies.backup()') == backup
+    assert page.evaluate('trophies.backup()') == backup
+    other.close()
     for name in ['Classic','Elite','Elite','Elite','Elite']:
         assert name in page.text_content('#replay small')
         assert page.locator('#replay .tierMedals img').count() == 8
@@ -209,12 +226,13 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
         for test in [tier_progression, settings, updates, update_recovery, failed_save]:
-            page = browser.new_page()
+            context = browser.new_context()
+            page = context.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.set_default_timeout(10000)
             test(page)
             assert not errors, errors
-            page.close()
+            context.close()
             print(test.__name__, 'passed')
         browser.close()
