@@ -417,7 +417,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
     <div id="caseFilters" role="group" aria-label="Filter trophies">
       <button data-view="all">All</button><button data-view="earned">Earned</button><button data-view="locked">Locked</button>
     </div>
-    <p id="caseInfo">Select an earned trophy to replay its celebration.</p>
+    <p id="caseInfo">Select an earned trophy to replay its celebration. <small id="caseBuild"></small></p>
     <p id="caseStatus" role="status"></p>
     <div id="caseList"></div>
     </section>
@@ -2008,20 +2008,89 @@ const trophies = (() => {
       phoenix
     ]
   ];
-  function medal(index,tier,elite=false){
+  // Each entry has a relief, a contrasting enamel inlay and engraved lines.
+  // Rows follow tiers, columns follow series. Saved IDs remain independent of titles.
+  const reliefs = [
+    [
+      ['City Gates','M22 73V31H28V37H34V31H40V45H60V31H66V37H72V31H78V73H60V60A10 10 0 0 0 40 60V73Z','M43 41L50 23L57 41Z','M29 46H33V54H29ZM67 46H71V54H67ZM22 64H36M64 64H78'],
+      ['Crystal Garden','M50 18L62 35L56 66L50 77L44 66L38 35Z M22 37L36 43L43 72L28 60ZM78 37L64 43L57 72L72 60Z','M50 19V72L61 35ZM23 38L41 69L29 60ZM77 38L59 69L71 60Z','M38 35L50 40L62 35M28 50L36 43M64 43L72 50'],
+      ['Firebrand','M22 67Q41 65 33 40L44 49Q42 30 66 20L59 40L76 32Q75 63 52 70L31 76Z','M36 68Q55 57 53 42L58 52L68 44Q60 68 36 68Z','M26 56L21 47M33 32L30 26M66 69L73 62'],
+      ['The Inkwell','M33 53H67L75 64L68 77H32L25 64ZM37 51V44H63V51ZM45 41L39 29L50 18L61 29L55 41Z','M37 58H63L69 65L63 72H37L31 65Z','M50 20V33M41 65H59M42 48H58'],
+      ['Wordsmith','M19 47H80L73 57H59Q53 67 68 71V76H32V71Q47 67 41 58Q25 58 19 47Z M32 24L62 34L58 44L28 34Z','M51 30L64 16L69 21L59 33Z M35 51H68L62 55H41Z','M23 39L29 42M65 39L74 34M43 68H57'],
+      ['Trailfinder','M21 65L40 27L51 45L62 33L81 65Z','M40 28L40 45L32 48ZM62 34L60 50L72 55Z M28 69H72L56 74H41Z','M30 47L39 41L46 46M55 47L61 44L70 50M43 65L57 60L48 56'],
+      ['Treasury','M23 46Q23 28 39 28H61Q77 28 77 46Z M23 49H77V72H23Z','M31 49H69V66H31Z M32 43Q32 33 41 33H59Q68 33 68 43Z','M39 29V71M61 29V71M46 48V57H54V48M50 51V54'],
+      ['New Growth','M47 67Q47 51 37 50Q21 50 20 31Q43 30 49 48Q51 22 79 24Q78 49 57 48L53 67L69 74H31Z','M26 36Q40 36 45 48ZM55 43Q60 28 73 29Z','M40 70L50 64L60 70M50 61V51']
+    ],[
+      ['Aqueduct','M18 34H82V43H18ZM22 46H78V65H72V57A8 8 0 0 0 56 57V65H44V57A8 8 0 0 0 28 57V65H22Z','M21 30L38 23L48 30L64 19L78 30Z M26 69Q38 65 50 69T74 69L63 75H37Z','M27 38H73M50 47V60'],
+      ['True Balance','M47 23H53V66L67 73H33L47 66Z M20 34L50 28L80 34V37H20Z M17 54H41Q29 72 17 54M59 54H83Q71 72 59 54','M50 16L57 24L50 32L43 24Z','M20 54L29 36L38 54M62 54L71 36L80 54'],
+      ['Swiftwing','M75 22Q42 22 42 43L20 46L33 54L21 67L47 59L63 77L58 56L82 43L56 44Z','M67 27L47 43Q47 30 67 27M52 51L72 46L55 55Z','M41 50L28 61M48 47L63 35M50 55L57 66'],
+      ['Library Keys','M24 28L34 20L47 33L39 43L45 49L63 31L60 28L71 21L79 30L70 40L67 37L51 54L68 71L62 77L45 60L29 76L21 68L39 54L33 48L28 50L19 39Z','M50 39L61 51L50 62L39 51Z','M30 31L36 36L31 41L26 36ZM68 30L71 27L74 30L71 33ZM27 65L34 72M58 68L64 62'],
+      ['The Papyrus','M27 25Q39 30 65 24L72 31L67 74Q50 69 32 76L25 68Z','M36 33H60V46H36Z M58 63L74 36L78 40L64 67L56 70Z','M33 52H56M33 58H50M33 64H46M41 40H55'],
+      ['Harbour Light','M35 70L43 36H57L65 70Z M38 32V24L50 16L62 24V32Z M29 76L35 70H65L71 76Z','M40 47L59 41L61 49L38 56ZM37 61L62 55L64 63L35 69Z M35 26L18 32L35 34ZM65 26L82 32L65 34Z','M46 26H54M40 38H60M47 68V61H53V68'],
+      ['The Citadel','M23 70V41L34 31L43 41V25L50 17L57 25V41L66 31L77 41V70Z','M23 41L34 30L44 41ZM56 41L66 30L77 41ZM43 26L50 17L57 26ZM43 70V61Q50 49 57 61V70Z','M32 48V57M68 48V57M50 33V43M23 65H35M65 65H77'],
+      ['Daybreak','M24 55A26 26 0 0 1 76 55Z M21 59H79L71 64H29ZM31 68H69L55 75H45Z','M32 55A18 18 0 0 1 68 55ZM47 25L50 14L53 25ZM22 44L15 33L27 37ZM73 37L85 33L78 44Z','M34 61H49M54 70H62M50 50V41M41 52L38 47M59 52L62 47']
+    ],
+    [
+      ['Hippodrome','M23 63L35 47L30 32L45 36L54 21Q84 34 74 74H34L52 55L41 53L31 69Z','M56 24Q79 33 73 70L65 63L70 62L63 52L69 53L61 42L66 43Z','M40 43L45 44M29 56L36 60M51 37L57 49L51 56M42 69H68'],
+      ['Aureate Rose','M50 78Q18 68 17 43L32 49L29 27L44 36L50 17L56 36L71 27L68 49L83 43Q82 68 50 78Z','M50 70Q31 47 50 29Q69 47 50 70ZM24 51L36 55L44 69ZM76 51L64 55L56 69Z','M50 43V62M34 36L40 49M66 36L60 49'],
+      ['Thunderhead','M27 48Q12 32 35 32Q44 10 61 29Q83 25 77 48Z M45 46H65L53 57H65L35 82L45 62H33Z','M31 42Q24 36 40 36Q46 22 56 34L64 42Z M49 49H56L42 59Z','M29 54L22 63M72 54L66 66M32 65L28 70'],
+      ['The Hourglass','M26 21H74V28H26ZM31 31H69Q68 43 55 50Q68 57 69 69H31Q32 57 45 50Q32 43 31 31ZM26 72H74V79H26Z','M38 36H62L50 49ZM36 66L50 56L64 66Z','M25 30V70M75 30V70M50 49V56'],
+      ['The Orator','M27 73L31 61L44 55L42 48L34 44L31 33L39 22L57 20L65 29L64 38L71 46L63 47L61 55L53 55L55 61L72 73Z','M32 37L29 29L39 19L56 18L67 27L48 31L42 44Z M37 62L44 59L57 71H47Z','M56 36H61M35 31L45 24M48 54L54 56M75 37L81 32M75 50L81 54'],
+      ['Deep Waters','M17 53Q46 59 56 35Q67 14 80 33L70 35Q66 51 58 59Q33 74 17 53Z M26 67Q38 65 48 70T74 65Q58 83 26 67Z','M28 55L37 39L40 50L51 32L53 45L63 34Q57 56 28 55Z','M34 60L54 54M69 29H71M23 44L35 34M24 35L33 28'],
+      ['The Astrolabe','M46 16H54L57 24A28 28 0 1 1 43 24Z','M50 29A22 22 0 1 0 50 73A22 22 0 1 0 50 29Z','M50 28V74M27 51H73M34 35L66 67M28 56L72 46M50 29Q20 51 50 73Q80 51 50 29'],
+      ['The Return','M50 21L61 34L54 39V59Q67 57 71 49L64 46L81 40Q82 65 50 78Q18 65 19 40L36 46L29 49Q33 57 46 59V39L39 34Z','M50 27L55 33L50 38L45 33ZM34 41H66V46H34Z','M29 57Q50 80 71 57M50 53V68']
+    ],[
+      ['Imperial Eagle','M17 28L41 39L49 33L44 28L55 23L64 30L56 32L57 40L83 28L78 45L70 44L74 52L62 49L66 60L56 55L63 73L50 68L37 73L44 55L34 60L38 49L26 52L30 44L22 45Z','M40 43L50 47L60 43L57 56L50 63L43 56Z','M23 35L37 43M77 35L63 43M50 52V58M50 67V78'],
+      ['Celestial Seal','M50 15L60 30L79 31L74 50L79 69L60 70L50 85L40 70L21 69L26 50L21 31L40 30Z','M50 24L70 38V62L50 76L30 62V38Z','M50 30L55 45L68 50L55 55L50 70L45 55L32 50L45 45Z'],
+      ['Shield Wall','M20 32L50 19L80 32L74 58L50 81L26 58Z','M27 36L50 26L73 36L68 55L50 72L32 55Z M35 54L50 32L65 54L50 44Z','M24 24L33 32M76 24L67 32M32 62L23 71M68 62L77 71M42 53L50 60L58 53'],
+      ['Winged Sandal','M21 58L45 49L46 27L62 36L59 61L76 66L71 74H27L18 67Z','M44 50Q22 48 17 26L41 32L34 18L52 30Z M26 63L46 55L56 64L44 69H29Z','M24 34L42 41M50 35L59 43L49 49L58 56M25 69H69'],
+      ['The Manuscript','M18 30Q35 23 50 34Q65 23 82 30L76 72Q62 67 50 77Q38 67 24 72Z','M24 35Q35 31 47 39V68L29 63ZM76 35Q65 31 53 39V68L71 63Z','M50 35V73M30 42L42 45M31 49L42 52M32 56L42 59M59 45L71 42M59 52L70 49M59 59L69 56'],
+      ['The Trireme','M17 46L32 54H69L82 40L79 60L64 71H32Z M32 49L50 18L68 49Z','M25 54L39 59H72L64 65H32ZM50 21V48H61Z','M35 59L23 71M46 59L32 76M57 59L42 79M68 59L53 80M43 33L57 43'],
+      ['The Acropolis','M21 42L50 20L79 42Z M24 45H76V51H24ZM28 52H37V66H28ZM63 52H72V66H63ZM41 52H59V66H41ZM18 70H82L64 78H36Z','M34 38L50 26L66 38Z M46 66V58Q50 52 54 58V66Z','M33 54V64M67 54V64M31 48H69M34 73H66'],
+      ['From the Ashes','M50 82Q15 67 23 32L36 52Q26 27 45 18L42 38L55 29L62 14Q79 35 63 52L79 34Q83 65 50 82Z','M50 74Q29 64 33 48L46 56L52 36L58 55L69 49Q69 65 50 74Z','M50 69L41 58L50 62L59 58ZM50 57V50']
+    ]
+  ];
+  function insignia(index,tier){
+    const [,light,mid,shadow]=tiers[tier];
+    const [,body,inlay,engraving]=reliefs[tier][index];
+    const jewel=['#ff7954','#5edaff','#24e3bc','#cd86ff','#ff5987','#56afff','#ffd349','#74df78'][index];
+    const frame=[
+      'M50 1A49 49 0 1 1 49.99 1Z',
+      'M50 0L85 15L100 50L85 85L50 100L15 85L0 50L15 15Z',
+      'M50 0Q75 14 98 13Q101 84 50 104Q-1 84 2 13Q25 14 50 0Z',
+      'M50 -4L64 8L88 6L91 29L104 50L91 71L88 94L64 92L50 104L36 92L12 94L9 71L-4 50L9 29L12 6L36 8Z'
+    ][tier];
+    const repeat=(n,step,d)=>Array.from({length:n},(_,i)=>`<path transform="rotate(${i*step} 50 50)" d="${d}"/>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="560" viewBox="-12 -16 124 139">
+      <defs>
+        <linearGradient id="alloy" x2=".35" y2="1"><stop stop-color="${shadow}"/><stop offset=".22" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset=".66" stop-color="${light}"/><stop offset=".93" stop-color="${shadow}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
+        <radialGradient id="sky" cy=".26" r=".8"><stop stop-color="${jewel}"/><stop offset=".67" stop-color="#172544"/><stop offset="1" stop-color="#070e24"/></radialGradient>
+      </defs>
+      <g stroke-linejoin="round" fill="url(#alloy)" stroke="#301e29">
+        ${mirror('<path d="M23 69L5 112L23 106L32 120L50 80Z"/><path fill="url(#sky)" d="M26 77L11 107L25 102L31 114L44 81Z"/>')}
+        <path d="${frame}" stroke-width="2"/><path d="${frame}" transform="translate(5 5) scale(.9)" fill="url(#sky)" stroke="${light}"/>
+        <g stroke="none" fill="${light}" opacity=".19">${repeat(24,15,'M48 9L50 50L52 9Z')}</g>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="${light}" stroke-dasharray="1 4" stroke-width="2"/>
+        <g transform="translate(4 5) scale(.92)">
+          <path d="${body}" transform="translate(0 2)" stroke-width="4" fill="#080f23"/>
+          <path d="${body}" stroke="${light}"/><path d="${inlay}" fill="${jewel}"/>
+          ${line(engraving,2,'#172039')}
+        </g>
+        ${mirror('<path d="M5 75L-9 39L2 47L-3 27L10 39L7 54L14 71L30 89Z"/><path fill="'+jewel+'" d="M4 46L10 56L7 66L1 55Z"/>')}
+        <path d="M26 8L21 -10L39 -2L50 -15L61 -2L79 -10L74 8L50 3Z"/>
+        <path d="M50 -11L58 -2L50 8L42 -2Z" fill="${jewel}" stroke="${light}"/>
+        <path d="M50 -10V-2H43Z" fill="white" stroke="none"/>
+        <path d="M24 88Q50 98 76 88L70 101L50 109L30 101Z" fill="#111730" stroke="${mid}"/>
+        ${Array.from({length:tier+1},(_,i)=>`<path transform="translate(${50+(i-tier/2)*10} 99)" fill="${jewel}" stroke="${light}" d="M0 -5L4 0L0 5L-4 0Z"/>`).join('')}
+      </g></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  function medal(index,tier){
     const [,light,mid,shadow,night]=tiers[tier];
     const leaves=Array.from({length:4+tier},(_,j)=>`<path transform="rotate(${j*16-52} 50 50)" d="M11 54Q3 48 8 39Q15 44 11 54Z"/>`).join('');
     const stars=Array.from({length:tier+1},(_,j)=>`<path transform="translate(${50+10*(j-tier/2)} 100)" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z"/>`).join('');
-    const gem=['#ffad70','#3888ff','#d51b52','#63faff'][tier];
-    const wing=`<path d="M25 40L-17 19Q-14 38 6 43L-12 40Q-8 52 10 54L-5 55Q4 68 24 62Z"/>`;
-    const crest=`<path d="M28 6L22 -16L39 -6L50 -23L61 -6L78 -16L72 6Z"/><path fill="${gem}" d="M50 -15L56 -6L50 2L44 -6Z"/>`;
-    const trim=Array.from({length:24},(_,i)=>`<path transform="rotate(${15*i} 50 50)" d="M45 3V-2H53V1H49" fill="none" stroke="${light}" stroke-width="1.6"/>`).join('');
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${elite?'-20 -26 140 157':'0 0 100 112'}" width="500" height="560" style="--night:${night}">
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" width="500" height="560" style="--night:${night}">
     <defs><linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="${mid}"/><stop offset=".28" stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset=".82" stop-color="${shadow}"/><stop offset="1" stop-color="${light}"/></linearGradient></defs>
-    ${elite?`<g fill="url(#metal)" stroke="${shadow}">
-      <path d="M20 72L4 118L24 112L36 125L45 82M80 72L96 118L76 112L64 125L55 82"/>
-      ${tier?wing+'<g transform="translate(100 0) scale(-1 1)">'+wing+'</g>':''}
-      <circle cx="50" cy="50" r="53" fill="${night}" stroke="${mid}" stroke-width="3"/>${trim}</g>`:''}
     <path fill="${night}" d="M24 69H76L83 111L50 103L17 111Z"/>
     <g fill="url(#metal)">${stars}<circle cx="50" cy="50" r="46" stroke="${shadow}"/>
     <circle cx="50" cy="50" r="40" fill="${night}" stroke="${light}" stroke-width="1.5"/>
@@ -2029,8 +2098,7 @@ const trophies = (() => {
     <g color="${light}" stroke="${light}" stroke-width=".65" stroke-linejoin="round">${art[tier][index]}</g>
     <g stroke="${shadow}" stroke-width=".6">${leaves}<g transform="translate(100 0) scale(-1 1)">${leaves}</g></g>
     ${tier===3?'<path fill="#81e7ec" stroke="#fffac1" d="M50 0L57 9L50 18L43 9Z M50 82L56 90L50 98L44 90Z"/>':''}</g>
-    ${elite?`<g fill="url(#metal)" stroke="${shadow}">${tier>=2?crest:''}
-    <g fill="${gem}" stroke="${light}"><path d="M0 40L7 50L0 60L-7 50Z M100 40L107 50L100 60L93 50Z"/></g></g>`:''}</svg>`;
+    </svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   }
   const classic = tiers.flatMap(([tier],t)=>series.map(([key,goals,names,describe],j)=>({
@@ -2056,8 +2124,8 @@ const trophies = (() => {
     const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
       key==='peakMastery' ? `Master ${goal} cards at once with 10+ attempts each. Ten straight correct across directions also qualifies.` :
       series[j][3](goal);
-    return {...base,id:'elite-'+base.id,requires:base.id,title:'Elite '+base.title,key,goal,description,
-      originalGoal,originalDescription:goal===originalGoal?description:series[j][3](originalGoal),icon:medal(j,t,true)};
+    return {...base,id:'elite-'+base.id,requires:base.id,title:reliefs[t][j][0],key,goal,description,
+      originalGoal,originalDescription:goal===originalGoal?description:series[j][3](originalGoal),icon:insignia(j,t)};
   });
   const olympus={id:'olympus',key:'collection',goal:classic.length+elite.length,title:'Crown of Olympus',
     tier:'Mythic',description:'Earn every Classic and Elite trophy.',icon:'crown-v26.webp'};
@@ -2386,6 +2454,7 @@ const trophies = (() => {
     $('caseBest').textContent=clock?.bestStreak ?? clock?.streak ?? 0;
   }
   function renderCase(){
+    $('caseBuild').textContent='v27 · Build '+practiceBuild27;
     renderStreaks();
     const data=load(), counts=values(data);
     // Compare progress across both collections. The Crown already has its own panel.
@@ -2570,7 +2639,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild27 = 4;
+const practiceBuild27 = 5;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
