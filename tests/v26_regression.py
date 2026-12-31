@@ -209,7 +209,11 @@ def tier_progression(page):
     assert page.evaluate('!fixture.earned["rounds-1"] && !fixture.earned["elite-rounds-0"]')
     page.click('#replay [aria-controls]')
     assert page.locator('.sealedTier').count() == 2
-    assert page.locator('.prize.locked img').first.evaluate("e=>getComputedStyle(e).filter") == 'brightness(0)'
+    assert page.locator('.prize.locked img').first.evaluate("e=>getComputedStyle(e).filter") == 'grayscale(1)'
+    assert page.locator('#closestAward img').evaluate("e=>getComputedStyle(e).filter") == 'grayscale(1)'
+    assert page.locator('.sealedTier img').evaluate_all(
+        "imgs=>imgs.length>0 && imgs.every(e=>getComputedStyle(e).filter==='brightness(0)')")
+    assert page.locator('.sealedTier h3 .tierLock').count() == 2
     page.click('[data-set="Elite"]')
     assert page.locator('.sealedTier').count() == 4
     assert page.locator('[data-award="elite-perfect-3"]').count() == 1

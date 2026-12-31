@@ -208,7 +208,7 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 @media(max-width:500px){#cabinet{padding:16px}}
 #olympus{position:relative;display:flex;align-items:center;gap:clamp(12px,3vw,36px);padding:18px clamp(14px,4vw,48px);margin-bottom:14px;border-radius:20px;color:white;background:radial-gradient(circle at 14% 45%,#76459c,transparent 30%),linear-gradient(115deg,#361954,#1c133d);box-shadow:inset 0 0 0 1px #bb9048}
 #olympus img{width:clamp(76px,15vw,158px)}
-#olympus:not([data-award]) img{filter:brightness(.17) drop-shadow(0 0 8px #e1beff66)}
+#olympus:not([data-award]) img{filter:brightness(0) drop-shadow(0 0 8px #e1beff66)}
 #olympus div{flex:1;min-width:0}
 #olympus small{font:bold 11px system-ui;letter-spacing:.15em;color:#ffda91}
 #olympus h3{font:600 clamp(23px,4vw,41px) Georgia,serif;margin:5px 0;color:#fff1cc}
@@ -263,11 +263,14 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 .prize:not(.locked){background:radial-gradient(circle at 50% 22%,#ffffff66,transparent 30%),linear-gradient(180deg,var(--shade),#132748 136px,white 137px);border-color:var(--metal)}
 .prize:not(.locked) img{margin-bottom:24px;filter:drop-shadow(0 6px 8px #0005)}
 .prize:not(.locked) small{color:var(--shade)}
-.prize.locked img,#closestAward img{filter:brightness(0)}
-.sealedTier{position:relative;grid-column:1/-1;border:1px solid #ccd3dc;border-radius:16px;background:#e6eaf0;overflow:hidden}
-.sealedTier>div{display:grid;grid-template-columns:repeat(8,1fr);align-content:center;min-height:168px;padding:15px;gap:8px;opacity:.29;filter:grayscale(1)}
-.sealedTier img{width:100%;max-height:120px;object-fit:contain}
-.sealedTier strong{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;color:#26354b;text-shadow:0 1px 5px white;background:radial-gradient(ellipse closest-side,#f7f9fc,transparent)}
+.prize.locked img,#closestAward img{filter:grayscale(1);opacity:.68}
+.sealedTier{grid-column:1/-1;border:1px solid #ccd6e3;border-radius:16px;background:#e9edf3;overflow:hidden}
+.sealedTier>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;padding:22px 15px;gap:8px}
+.sealedTier img{width:100%;max-width:88px;filter:brightness(0)}
+.sealedTier h3{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;padding:16px 22px;color:#152844;font-size:21px}
+.sealedTier span{display:flex;align-items:center;gap:12px;color:#536077;font-size:16px}
+.sealedTier .tierLock{width:28px;flex:none;margin:0;filter:grayscale(1)}
+@media(max-width:650px){.sealedTier h3{align-items:flex-start;flex-direction:column;padding:14px}.sealedTier span{font-size:14px}.sealedTier .tierLock{width:21px}}
 .tierLock{overflow:visible;width:70px;filter:grayscale(1) drop-shadow(0 4px 5px #192a4744);margin-bottom:10px}
 @media(max-width:650px){.sealedTier>div{grid-template-columns:repeat(4,1fr)}}
 .tierStage{position:relative;perspective:560px}
@@ -276,13 +279,13 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 .eliteTitle{display:block;color:#ffe69c;font:700 clamp(25px,5vw,40px) Georgia,serif;margin:10px}
 @media(prefers-reduced-motion:no-preference){
   .tierStage .tierLock{animation:unlockZoom 2s .45s both}
-  .tierStage .shackle{animation:openLock .55s 1.42s both;transform-origin:25px 50px}
+  .tierStage .shackle{animation:openLock .48s 1.57s both;transform-origin:25px 50px}
   .tierStage:has(.tierLock) .tierMedals{animation:tierColour 2s both}
   .tierMessage,.eliteTitle{animation:tierArrival .48s 1.85s backwards}
   @keyframes unlockZoom{
     0%{transform:translateZ(-180px);opacity:0}
-    25%,55%{opacity:1;filter:grayscale(1)}
-    68%{transform:translateZ(145px);opacity:1;filter:drop-shadow(0 0 12px #ffd050)}
+    25%,42%{opacity:1;filter:grayscale(1) drop-shadow(0 0 0 transparent)}
+    58%,76%{transform:translateZ(145px);opacity:1;filter:grayscale(0) drop-shadow(0 0 12px #ffd050)}
     100%{transform:translateZ(320px);opacity:0;filter:drop-shadow(0 0 26px #fff3b3)}
   }
   @keyframes openLock{to{transform:translateY(-14px) rotate(-26deg)}}
@@ -2767,10 +2770,11 @@ const trophies = (() => {
       const heading=`<h3>${tier}</h3>`;
       if (!gated || !pending.length) return heading+group.map(awardCard).join('');
       const requirement=active.name!==collection?'Complete Classic':'Finish '+active.tier;
-      return heading+group.filter(a=>data.earned[a.id]).map(awardCard).join('')+
+      const earned=group.filter(a=>data.earned[a.id]);
+      return (earned.length ? heading+earned.map(awardCard).join('') : '')+
         `<div class="sealedTier">
+          <h3>${collection} · ${tier}<span>${padlock()}${requirement} to unlock ${tier}</span></h3>
           <div aria-hidden="true">${pending.map(a=>`<img alt="" src="${a.icon}">`).join('')}</div>
-          <strong>${padlock()}${requirement} to unlock ${tier}</strong>
         </div>`;
     }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
@@ -2901,7 +2905,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 12;
+const practiceBuild26 = 13;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
