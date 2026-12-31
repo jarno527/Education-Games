@@ -183,15 +183,38 @@ def tier_progression(page):
       for(const w of words)data.mastered[w]=true;
       for(const w of words.slice(0,200))data.struggling['normal|'+w]=true;
     }""")
-    page.evaluate('creditFixture()')
+    assert page.evaluate('creditFixture()') == ['rounds-0']
     assert page.evaluate('fixture.earned["attempts-2"]===123 && !fixture.earned["attempts-1"]')
     page.evaluate("""() => {
       for(const w of words.slice(0,200))fixture.recovered[w]=true;
-      trophies.notify(creditFixture());
+      fixture.earned['elite-perfect-3']=456;
+      fixture.perfect=100;
+      window.seedTier=(t,elite=false)=>{
+        for(const k of ['perfect','streak','attempts','parse','choice','mastery','recover']){
+          fixture.earned[(elite?'elite-':'')+k+'-'+t]??=123;
+        }
+      };
+      seedTier(0);
+      delete fixture.earned['attempts-0'];
+      Object.assign(fixture,{last:8,count:9,finished:false});
+      localStorage.setItem(trophies.storageKey,JSON.stringify(fixture));
+      i=9;round[i]=words[0];roundCorrect[i]=false;
+      const ids=trophies.answer();
+      if(trophies.complete().length)throw Error('Double credit');
+      Object.assign(fixture,trophies.backup());
+      trophies.notify(ids);
     }""")
-    assert page.evaluate('fixture.earned["elite-perfect-3"] && !fixture.earned["perfect-1"] && !fixture.earned["attempts-3"] && !fixture.earned.olympus')
-    # An Elite trophy can now precede its Classic counterpart. Exercise the
-    # actual import path on v27 using only this isolated synthetic save.
+    assert page.inner_text('#replay h2') == 'Bronze complete'
+    assert page.locator('#replay .tierLock').count() == 1
+    assert page.evaluate('!fixture.earned["rounds-1"] && !fixture.earned["elite-rounds-0"]')
+    page.click('#replay [aria-controls]')
+    assert page.locator('.sealedTier').count() == 2
+    assert page.locator('.prize.locked img').first.evaluate("e=>getComputedStyle(e).filter") == 'brightness(0)'
+    page.click('[data-set="Elite"]')
+    assert page.locator('.sealedTier').count() == 4
+    assert page.locator('[data-award="elite-perfect-3"]').count() == 1
+    page.click('#closeCase')
+    # Older saves may already contain Elite medals. Verify cross-version import.
     backup = page.evaluate('trophies.backup()')
     other = page.context.new_page()
     url = URL.replace('v26', 'v27')
@@ -207,16 +230,24 @@ def tier_progression(page):
     assert other.evaluate('trophies.backup()') == backup
     assert page.evaluate('trophies.backup()') == backup
     other.close()
-    for name in ['Classic','Elite','Elite','Elite','Elite']:
-        assert name in page.text_content('#replay small')
+    for t in [1, 2, 3]:
+        page.evaluate('t=>{seedTier(t); trophies.notify(creditFixture())}', t)
         assert page.locator('#replay .tierMedals img').count() == 8
+        if t == 3:
+            assert page.inner_text('#replay .eliteTitle') == 'Elite unlocked'
         page.click('#replay button:first-child')
-    page.click('#replay button:first-child')
-    page.evaluate('fixture.perfect=100; trophies.notify(creditFixture())')
+        page.click('#replay button:first-child')
+    assert page.evaluate('!fixture.earned["elite-rounds-0"] && fixture.earned["elite-perfect-3"]===456')
+    assert page.evaluate('creditFixture()') == ['elite-rounds-0']
+    page.evaluate("""() => {
+      for(let t=0;t<4;t++){
+        seedTier(t,true);
+        if(t<3) fixture.earned['elite-rounds-'+t]=123;
+      }
+      trophies.notify(creditFixture());
+    }""")
     assert page.evaluate('fixture.earned["attempts-2"]===123 && fixture.earned.olympus && Object.keys(fixture.earned).length===65')
-    for tier in ['Silver','Gold','Legendary']:
-        assert page.inner_text('#replay h2') == tier+' complete'
-        page.click('#replay button:first-child')
+    page.click('#replay button:first-child')
     assert page.inner_text('#replay h2') == 'Crown of Olympus'
     page.click('#replay button:first-child')
     assert page.evaluate('creditFixture()') == []

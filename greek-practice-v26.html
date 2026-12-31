@@ -263,7 +263,31 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 .prize:not(.locked){background:radial-gradient(circle at 50% 22%,#ffffff66,transparent 30%),linear-gradient(180deg,var(--shade),#132748 136px,white 137px);border-color:var(--metal)}
 .prize:not(.locked) img{margin-bottom:24px;filter:drop-shadow(0 6px 8px #0005)}
 .prize:not(.locked) small{color:var(--shade)}
-.prize.locked img{filter:grayscale(1);opacity:.65}
+.prize.locked img,#closestAward img{filter:brightness(0)}
+.sealedTier{position:relative;grid-column:1/-1;border:1px solid #ccd3dc;border-radius:16px;background:#e6eaf0;overflow:hidden}
+.sealedTier>div{display:grid;grid-template-columns:repeat(8,1fr);align-content:center;min-height:168px;padding:15px;gap:8px;opacity:.29;filter:grayscale(1)}
+.sealedTier img{width:100%;max-height:120px;object-fit:contain}
+.sealedTier strong{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;color:#26354b;text-shadow:0 1px 5px white;background:radial-gradient(ellipse closest-side,#f7f9fc,transparent)}
+.tierLock{overflow:visible;width:70px;filter:grayscale(1) drop-shadow(0 4px 5px #192a4744);margin-bottom:10px}
+@media(max-width:650px){.sealedTier>div{grid-template-columns:repeat(4,1fr)}}
+.tierStage{position:relative;perspective:560px}
+.tierStage .tierLock{position:absolute;left:40%;top:25%;width:20%;opacity:0;pointer-events:none}
+.reveal.unveiling{background:radial-gradient(ellipse at 50% 45%,#7649ac,#321960 60%,#161436);border:2px solid #f4cc78}
+.eliteTitle{display:block;color:#ffe69c;font:700 clamp(25px,5vw,40px) Georgia,serif;margin:10px}
+@media(prefers-reduced-motion:no-preference){
+  .tierStage .tierLock{animation:unlockZoom 2s .45s both}
+  .tierStage .shackle{animation:openLock .55s 1.42s both;transform-origin:25px 50px}
+  .tierStage:has(.tierLock) .tierMedals{animation:tierColour 2s both}
+  .tierMessage,.eliteTitle{animation:tierArrival .48s 1.85s backwards}
+  @keyframes unlockZoom{
+    0%{transform:translateZ(-180px);opacity:0}
+    25%,55%{opacity:1;filter:grayscale(1)}
+    68%{transform:translateZ(145px);opacity:1;filter:drop-shadow(0 0 12px #ffd050)}
+    100%{transform:translateZ(320px);opacity:0;filter:drop-shadow(0 0 26px #fff3b3)}
+  }
+  @keyframes openLock{to{transform:translateY(-14px) rotate(-26deg)}}
+  @keyframes tierColour{0%,72%{filter:grayscale(1);opacity:.48}100%{filter:none;opacity:1}}
+}
 .prize progress{accent-color:var(--shade)}
 .reveal{position:relative;isolation:isolate;text-align:center;color:white;border-radius:20px;padding:22px 16px;background:radial-gradient(ellipse at 50% 25%,#305d87,#142d50 78%);box-shadow:0 8px 24px #12294920}
 .reveal.legendary{background:radial-gradient(ellipse at 50% 30%,#744f99,#36245a 56%,#1b1737);padding-block:30px}
@@ -478,7 +502,7 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
     <div id="caseFilters" role="group" aria-label="Filter trophies">
       <button data-view="all">All</button><button data-view="earned">Earned</button><button data-view="locked">Locked</button>
     </div>
-    <p id="caseInfo">Complete all eight trophies to open the next tier. Progress counts while locked. Classic and Elite advance separately. Select an earned trophy to replay it. <small id="caseBuild"></small></p>
+    <p id="caseInfo">Finish all eight medals in each tier. Complete Classic to open Elite. Saved progress counts, but each medal needs a new qualifying result in its open tier. <small id="caseBuild"></small></p>
     <p id="caseStatus" role="status"></p>
     <div id="caseList"></div>
     </section>
@@ -2359,10 +2383,16 @@ const trophies = (() => {
     medals:group.filter(a=>a.tier===tier)
   })));
   const completeRow=(row,data)=>row.medals.every(a=>data.earned[a.id]);
-  function firstOpen(group,data){
-    return rows.find(row=>row.name===group && !completeRow(row,data));
-  }
-  function grant(data,counts){
+  const firstOpen=data=>rows.find(row=>!completeRow(row,data));
+  const nextAction={
+    attempts:'Answer another question.', rounds:'Finish another regular round of 10+.',
+    perfect:'Repeat the required perfect round.', perfectRounds:'Finish another perfect regular round of 10+.',
+    streak:'Reach the required streak in regular study.', parse:'Parse another word correctly.',
+    choice:'Answer another multiple-choice question correctly.', mastery:'Answer correctly at Mastered.',
+    coreMastery:'Answer a mastered original card correctly.', peakMastery:'Meet the target again with a correct answer.',
+    recover:'Recover a card or answer a recovered card correctly.'
+  };
+  function grant(data,counts,row,qualifies){
     const unlocked=[];
     function earn(a){
       if (data.earned[a.id] || counts[a.key]<a.goal) return;
@@ -2370,15 +2400,21 @@ const trophies = (() => {
       unlocked.push(a.id);
       if (a!==olympus) counts.collection++;
     }
-    for (const group of ['Classic','Elite']){
-      for (const row of rows){
-        if (row.name!==group) continue;
-        row.medals.forEach(earn);
-        if (!completeRow(row,data)) break;
-      }
-    }
-    earn(olympus);
+    for (const a of row?.medals || []) if (qualifies(a)) earn(a);
+    if (unlocked.length) earn(olympus);
     return unlocked;
+  }
+  function padlock(){
+    return `<svg class="tierLock" viewBox="0 0 100 116" aria-hidden="true">
+      <g class="shackle" fill="none" stroke-linecap="round">
+        <path d="M25 56V34a25 25 0 0 1 50 0V56" stroke="#89501a" stroke-width="15"/>
+        <path d="M25 54V34a25 25 0 0 1 50 0V54" stroke="#ffe5a0" stroke-width="9"/>
+      </g>
+      <rect x="5" y="45" width="90" height="67" rx="13" fill="#b66813"/>
+      <rect x="6" y="44" width="88" height="63" rx="12" fill="#ffbf3d" stroke="#ffe598" stroke-width="3"/>
+      <path d="M9 87V57Q9 47 20 47H84Z" fill="#fff5b7" opacity=".45"/>
+      <path d="M46 78a10 10 0 1 1 8 0L58 94H42Z" fill="#352248"/>
+    </svg>`;
   }
   function notify(ids){
     if (!ids.length) return;
@@ -2393,28 +2429,32 @@ const trophies = (() => {
         panel.querySelector('button').focus();
         return;
       }
-      const next=firstOpen(row.name,data);
-      const following=completed.slice(index+1).find(r=>r.name===row.name);
-      const message=following ? following.tier+' also complete' : next ?
-        next.tier+' is open' : row.name+' collection complete';
+      const next=firstOpen(data);
+      const unveiling=row.name==='Classic' && (!next || next.name==='Elite');
+      const message=next ? next.name+' '+next.tier+' is open' : 'All tiers complete';
       panel.classList.remove('mythic');
-      panel.classList.toggle('legendary',row.index===3);
+      panel.classList.toggle('legendary',row.index===3 || unveiling);
+      panel.classList.toggle('unveiling',unveiling);
       panel.hidden=false;
       panel.innerHTML=`<small>${row.name} · 8 of 8</small>
-        <h2>${row.tier} complete</h2>
-        <div class="tierMedals">${row.medals.map((a,i)=>`<img alt="${a.title}" title="${a.title}" style="animation-delay:${i*85}ms" src="${a.icon}">`).join('')}</div>
-        <p>${message}</p>
+        <h2>${unveiling?'Classic complete':row.tier+' complete'}</h2>
+        <div class="tierStage">
+          <div class="tierMedals">${row.medals.map((a,i)=>`<img alt="${a.title}" title="${a.title}" style="animation-delay:${i*65}ms" src="${a.icon}">`).join('')}</div>
+          ${next?padlock():''}
+        </div>
+        ${unveiling?'<strong class="eliteTitle">Elite unlocked</strong>':''}
+        <p class="tierMessage">${message}</p>
         <div class="unlockActions"><button autofocus>${completed[index+1]?'Next tier':'View trophy'}</button>
         <button aria-controls="cabinet">Trophy cabinet</button></div>`;
       const button=panel.querySelector('button');
       button.onclick=()=>show(index+1);
       panel.querySelector('[aria-controls]').onclick=()=>{
         replay.close();
-        openCabinet(row.medals.find(a=>ids.includes(a.id)));
+        openCabinet(next?.medals[0] || featured);
       };
       if (!replay.open) replay.showModal();
       button.focus();
-      confetti(true,replay,false);
+      confetti(true,replay,unveiling);
     }
     show(0);
   }
@@ -2441,9 +2481,15 @@ const trophies = (() => {
   function progress(finished=false){
     try {
       const data=load();
+      const row=firstOpen(data);
+      let qualifies;
       if (finished) {
         // Only full regular rounds qualify for round and perfect-score trophies.
         if (retryRound || data.round!==roundId || data.count!==total || data.finished || total<10) return;
+        // The final answer and round credit are one event, even after resuming.
+        const sameTier=data.answerTier===undefined || data.answerTier===rows.indexOf(row);
+        qualifies=a=>sameTier && (a.key==='rounds' || (data.right===total &&
+          (a.key==='perfectRounds' || (a.key==='perfect' && total>=a.goal))));
         data.finished=true;
         data.rounds++;
         if (data.right===total) {data.perfectRounds++; data.perfect=Math.max(data.perfect,total)}
@@ -2457,6 +2503,7 @@ const trophies = (() => {
         }
         if (i<=data.last) return;
         data.last=i;
+        data.answerTier=rows.indexOf(row);
         const correct=roundCorrect[i];
         const word=round[i];
         const dir=answerMode==='reverse'?'reverse':'normal';
@@ -2478,10 +2525,24 @@ const trophies = (() => {
             if (data.struggling[side]) data.recovered[word]=true;
           }
         }
+        const current=qualifiedCards();
+        data.peakMastery=Math.max(data.peakMastery,current);
+        qualifies=a=>{
+          if (a.key==='attempts') return true;
+          if (!correct) return false;
+          switch(a.key){
+            case 'streak': return !retryRound && data.run>=a.goal;
+            case 'parse': return dir==='normal';
+            case 'choice': return dir==='reverse';
+            case 'mastery': return band===4;
+            case 'coreMastery': return band===4 && coreWords.has(word);
+            case 'peakMastery': return current>=a.goal;
+            case 'recover': return !!data.recovered[word];
+            default: return false;
+          }
+        };
       }
-      const counts=values(data);
-      if (!finished) data.peakMastery=counts.peakMastery=Math.max(data.peakMastery,qualifiedCards());
-      const unlocked=grant(data,counts);
+      const unlocked=grant(data,values(data),row,qualifies);
       data.newAwards.push(...unlocked);
       localStorage.setItem(storageKey,JSON.stringify(data));
       return unlocked;
@@ -2599,6 +2660,7 @@ const trophies = (() => {
   }
   const replay=$('replay');
   function celebrate(panel,featured,others=[],studying=false){
+    panel.classList.remove('unveiling');
     featured=displayedAward(featured);
     const legendary=featured.tier==='Legendary' || featured===olympus;
     const playing=panel.parentElement===replay;
@@ -2646,8 +2708,9 @@ const trophies = (() => {
     $('caseBuild').textContent='v26 · Build '+practiceBuild26;
     renderStreaks();
     const data=load(), counts=values(data);
-    // Compare progress across both collections. The Crown already has its own panel.
-    const closest=['Classic','Elite'].flatMap(name=>firstOpen(name,data)?.medals || [])
+    // Only recommend medals in the currently open tier.
+    const active=firstOpen(data);
+    const closest=(active?.medals || [])
       .filter(a=>!data.earned[a.id]).sort((a,b)=>
         counts[b.key]/b.goal-counts[a.key]/a.goal ||
         (a.goal-counts[a.key])-(b.goal-counts[b.key]))[0];
@@ -2655,9 +2718,9 @@ const trophies = (() => {
     spot.hidden=!closest || filter==='earned';
     spot.innerHTML=closest ? `<img src="${closest.icon}" alt=""><div>
       <small>Closest to unlocking · ${closest.isElite?'Elite':'Classic'} · ${closest.tier}</small>
-      <h3>${closest.title}</h3><p>${closest.description}</p>
+      <h3>${closest.title}</h3><p>${closest.description} ${counts[closest.key]>=closest.goal?nextAction[closest.key]:''}</p>
       <progress aria-label="${closest.title}" max="${closest.goal}" value="${counts[closest.key]}"></progress>
-      <b>${counts[closest.key]} / ${closest.goal}</b></div>` : '';
+      <b>${Math.min(counts[closest.key],closest.goal)} / ${closest.goal}</b></div>` : '';
     const selected=collection==='Elite'?elite:classic;
     const won=data.earned.olympus;
     const top=$('olympus');
@@ -2689,19 +2752,26 @@ const trophies = (() => {
       const [,,accent,shade]=tiers.find(t=>t[0]===a.tier);
       const metal=a.tier==='Legendary'?'#af89ec':accent;
       return `<article ${date?`data-award="${a.id}"`:''} style="--metal:${metal};--shade:${a.tier==='Legendary'?'#55298b':shade}" class="prize${a.isElite?" elite":""}${date?'':' locked'}">
-        <img src="${a.icon}" alt=""><small>${a.tier} · ${date?'Earned':'Locked'}</small>
-        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}</p>
+        <img src="${a.icon}" alt=""><small>${a.tier} · ${date?'Earned':'In progress'}</small>
+        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}${!date && value===a.goal?' '+nextAction[a.key]:''}</p>
         ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
           <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
           `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
       </article>`;
     }
-    const active=firstOpen(collection,data);
-    $('caseList').innerHTML=tiers.map(([tier],index)=>{
+    $('caseList').innerHTML=tiers.map(([tier])=>{
       const group=list.filter(a=>a.tier===tier);
-      const gate=active && index>active.index && group.some(a=>!data.earned[a.id])
-        ? ' · Finish '+active.tier+' first' : '';
-      return group.length ? `<h3>${tier}${gate}</h3>`+group.map(awardCard).join('') : '';
+      if (!group.length) return '';
+      const gated=active && (active.name!==collection || active.tier!==tier);
+      const pending=group.filter(a=>!data.earned[a.id]);
+      const heading=`<h3>${tier}</h3>`;
+      if (!gated || !pending.length) return heading+group.map(awardCard).join('');
+      const requirement=active.name!==collection?'Complete Classic':'Finish '+active.tier;
+      return heading+group.filter(a=>data.earned[a.id]).map(awardCard).join('')+
+        `<div class="sealedTier">
+          <div aria-hidden="true">${pending.map(a=>`<img alt="" src="${a.icon}">`).join('')}</div>
+          <strong>${padlock()}${requirement} to unlock ${tier}</strong>
+        </div>`;
     }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
   $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
@@ -2831,7 +2901,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 11;
+const practiceBuild26 = 12;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
