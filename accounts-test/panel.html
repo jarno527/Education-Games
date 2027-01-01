@@ -1,0 +1,44 @@
+<style>
+#social{width:min(94vw,490px);max-height:90dvh;padding:0;border:0;border-radius:20px;color:#172942;background:white;box-shadow:0 20px 60px #071d3b45}
+#social::backdrop{background:#0b203c99;backdrop-filter:blur(5px)}
+#social .top{background:linear-gradient(115deg,#102849,#28568a);padding:22px;color:white}
+#social h2{font-size:28px;margin:6px 0;color:white}
+#social .body{padding:20px;line-height:1.45}
+#social nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+#social nav button{padding:9px;background:#eff4fa;color:#274972;font-size:14px}
+#social nav [aria-pressed=true]{background:#204b81;color:white}
+#social p{font-size:15px;color:#425676}
+#social .line{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #dee7f3}
+#social .me{background:#edf5ff;border-radius:8px;font-weight:bold}
+#social progress{width:100%;accent-color:#22795f}
+#social button{margin:2px 0}
+#social #status{color:#25497a;font-size:14px}
+#community{font-size:14px;padding:9px 12px}
+@media(max-width:550px){body>header:has(#community){flex-wrap:wrap}}
+</style>
+<dialog id="social" aria-labelledby="socialTitle">
+<div class="top"><button style="float:right" id="exitSocial">Close</button><small>GREEK PRACTICE / TEST</small><h2 id="socialTitle">Study together</h2></div>
+<div class="body">
+<nav><button data-view="account">Account</button><button data-view="board">Global</button><button data-view="team">Challenges</button></nav>
+<section id="account">
+<strong id="identity">Guest</strong>
+<p id="record"></p>
+<p>This test uses separate local progress. Anyone using this browser profile can see it. Sign-in alone never uploads a save.</p>
+<button id="login" disabled>Sign in with Google</button>
+<div id="cloudActions" hidden>
+<p>Save a private copy of test statistics, history and trophies. Settings and unfinished rounds stay on this device. Restoring replaces the local test records.</p>
+<button id="uploadTest">Save a new copy</button>
+<button id="restoreTest">Restore latest</button>
+<button id="logout">Sign out</button>
+</div>
+<p id="status" role="status">Google sign-in awaits project setup. You can try both social previews now.</p>
+</section>
+<section id="board" hidden><strong>Global · Correct answers</strong>
+<p>Local preview with sample players and your test total. No results are published.</p>
+<div id="rankings"></div></section>
+<section id="team" hidden><strong>Iron Sharpens Iron</strong>
+<p>Reach a 25-answer streak each. Everyone contributes. Try this local challenge with two sample friends.</p>
+<div id="members"></div><p id="goal"></p>
+<button id="joinTest">Join practice team</button></section>
+</div></dialog>
+<script type="module" src="accounts-test/community.js"></script>

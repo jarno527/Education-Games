@@ -1,0 +1,3187 @@
+<!doctype html><html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name="robots" content="noindex"><title>TEST · Greek Parsing Practice</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%23234b80%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2247%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2249%22%20fill%3D%22white%22%3E%CE%BB%3C%2Ftext%3E%3C%2Fsvg%3E"><style>body{font:16px system-ui;background:#f4f5f8;color:#202838;max-width:760px;margin:30px auto;padding:0 16px}section{background:white;border:1px solid #ddd;border-radius:14px;padding:22px;margin:16px 0}h1,h2{margin-top:0}button,select{font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px}button{background:#244d91;color:white;cursor:pointer}button:disabled{opacity:.5}label{display:block;margin:9px 0}table{width:100%;text-align:center;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #eee}.greek{font:44px Georgia;text-align:center;margin:25px}#fields label{display:grid;grid-template-columns:110px 1fr;align-items:center}.bar{background:#244d91;height:12px;border-radius:4px}small{color:#666}
+:root{color-scheme:light;--ink:#18263b;--accent:#234b80}*{box-sizing:border-box}body{background:#f7f8fa;color:var(--ink);margin:0 auto;font-family:system-ui,sans-serif}.muted{color:#62747c}section{border:1px solid #dce5e3;border-radius:20px;padding:clamp(14px,3vw,28px);box-shadow:0 8px 28px #183b3510}h2{font-size:22px;letter-spacing:-.025em}button{background:var(--accent);border:0;font-weight:650;padding:12px 18px}button:hover{filter:brightness(.94)}button.secondary{background:#e6f1ee;color:#155b55;padding:8px 12px;font-size:14px}select{background:#f8faf9;color:var(--ink);border:1px solid #cbdad6;max-width:100%}table{font-size:14px;margin:15px 0 22px}th{font-weight:650}tbody th{text-align:left}td,th{padding:10px 4px}td select{padding:8px 5px} .presets{display:flex;gap:6px;flex-wrap:wrap}.greek{font-size:clamp(40px,8vw,64px);background:#edf5f2;border-radius:16px;padding:28px 10px;color:#164b47}#progress{font-size:14px;font-weight:650;color:#55716d}#fields label{grid-template-columns:100px 1fr;gap:8px}#feedback{line-height:1.65}.bar{background:var(--accent);height:9px;min-width:12px}#history p{margin-bottom:6px}#history{margin-bottom:20px}button[onclick*="confirm"]{background:#e8eeec;color:#435953} @media(max-width:500px){body{padding:12px 8px}section{padding:12px}table{font-size:11px}td,th{padding:7px 2px}td select{font-size:12px;padding:6px 2px}button{padding:10px 12px}}
+#home{text-align:center}.homeTools{justify-content:center}#err{display:block;margin-top:12px}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:13px;padding:24px 0 20px;border-bottom:1px solid #e0e5ec}header h1{font-size:clamp(19px,4vw,25px);letter-spacing:-.035em;margin:0;font-weight:650}.brandMark{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#234b80;color:white;font:32px Georgia,serif;flex:none}#home{border:0;background:transparent;box-shadow:none;margin:0;padding:clamp(70px,14vh,145px) 0 48px}#startRound{display:inline-flex;align-items:center;justify-content:space-between;gap:48px;min-width:0;width:min(340px,100%);padding:20px 25px;border-radius:13px;font-size:23px;letter-spacing:-.025em;box-shadow:0 5px 14px #234b8025}#startRound span{font-size:25px;font-weight:400}.homeTools button.secondary{display:inline-flex;align-items:center;gap:7px;background:white;color:#526176;border:1px solid #dce2ea;border-radius:9px;padding:10px 15px;font-weight:550;font-size:14px}.homeTools button[aria-expanded=true]{background:#e8eef7;color:#234b80;border-color:#aabbd1}button:focus-visible,select:focus-visible{outline:3px solid #8ba9d2;outline-offset:3px}section{border-color:#e0e5ec;box-shadow:0 4px 20px #18263b08;border-radius:14px}.greek{background:#edf1f7;color:#234b80}button.secondary{background:#e8eef7;color:#234b80}select{background:#fafbfc;border-color:#dce2ea}#progress,.muted{color:#64748b}@media(max-width:500px){body{padding:12px 16px}header{padding:14px 0 18px}#home{padding:80px 0 35px}}
+
+/* Full-window home dashboard. */
+body{max-width:none;width:100%;min-height:100vh;min-height:100dvh;padding:clamp(16px,3vw,44px);display:flex;flex-direction:column}
+header{padding:0 0 22px}header h1{font-size:clamp(22px,3vw,34px)}
+#home{flex:1;display:grid;gap:clamp(12px,2vw,24px);padding:24px 0 0;position:relative}
+#startRound{width:100%;height:100%;min-height:180px;padding:clamp(24px,5vw,76px);font-size:clamp(34px,6vw,88px);border-radius:20px;background:linear-gradient(125deg,#18365e,#234b80 65%,#315d96);text-align:left;box-shadow:none}
+#startRound span{font-size:clamp(38px,6vw,80px)}
+.homeTools{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
+.homeTools button.secondary{justify-content:center;min-height:clamp(64px,13vh,120px);font-size:clamp(16px,2vw,23px);border-radius:16px;gap:12px}.homeTools svg{width:24px;height:24px}
+#err:empty{display:none}#err:not(:empty){position:absolute;bottom:calc(clamp(64px,13vh,120px) + 30px);left:24px;color:white}
+#quiz{width:100%;max-width:1050px;align-self:center}
+@media(max-width:500px){body{padding:16px}#home{padding-top:16px}#startRound{border-radius:16px}.homeTools button.secondary{border-radius:12px}}
+
+.weightTable{overflow-x:auto}.weightTable tbody th,.weightTable tr:first-child th:first-child{position:sticky;left:0;background:white}
+.statsNav{display:flex;align-items:center;gap:20px;padding:24px 0 8px}.statsNav h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em}.statsNav button,#cabinet #closeCase{padding:12px 18px;background:white;border:1px solid #dce2ea;border-radius:10px}#statistics,#settings{width:100%;min-width:0}body:has(#statistics:not([hidden])) #home{display:none!important}
+#results{position:fixed;inset:0;z-index:20;background:#f3f6fb;overflow:auto;padding:clamp(8px,2dvh,24px);margin:0;border:0;border-radius:0;box-shadow:none}
+body:has(#results:not([hidden])){overflow:hidden}
+.resultInner{max-width:630px;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2dvh,18px)}
+.resultHero{background:white;border:1px solid #dce4ef;border-radius:18px;padding:clamp(12px,3dvh,28px);box-shadow:0 8px 28px #172e5209}
+.scoreLine{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scoreLine strong{font-size:clamp(38px,min(10vw,9dvh),76px);line-height:1;color:#234b80;letter-spacing:-.05em}
+.scoreLine small{display:block;letter-spacing:1.5px;font-size:11px;color:#527096;font-weight:750;margin-bottom:4px}
+#resultCount{font-size:clamp(17px,3vw,23px);font-weight:700}
+#resultStreak{font-size:14px;color:#526580;margin-top:4px}
+.resultActions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.resultActions button{padding:clamp(10px,1.8dvh,16px) 6px;font-size:clamp(14px,2vw,17px)}
+#retry[hidden]+button{grid-column:1/-1}
+
+.liveStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin:14px 0}.liveStat{background:#edf1f7;border-radius:9px;padding:9px 12px}.liveStat small{display:block}.liveStat strong{font-size:19px;color:#234b80}
+
+:is(#leaveDialog,#replaceDialog){width:min(440px,calc(100% - 32px));border:1px solid #dce2ea;border-radius:20px;padding:30px;color:var(--ink);background:white;box-shadow:0 24px 80px #18263b35}:is(#leaveDialog,#replaceDialog)::backdrop{background:#18263b70;backdrop-filter:blur(3px)}:is(#leaveDialog,#replaceDialog) h2{font-size:26px;margin:18px 0 10px}:is(#leaveDialog,#replaceDialog) p{color:#64748b;line-height:1.6;margin:0 0 25px}.leaveIcon{display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:#e8eef7;color:#234b80;font-size:26px}.leaveActions{display:grid;gap:10px;grid-template-columns:1fr 1fr}.leaveActions button{padding:13px 8px;font-size:14px}.leaveActions .secondary{background:white;border:1px solid #dce2ea;color:#526176}@media(max-width:360px){.leaveActions{grid-template-columns:1fr}}
+.masterbar{display:flex;height:14px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin:8px 0}.masterbar span{display:block}
+.masterbar.thermometer{position:relative;isolation:isolate;border-radius:999px}
+.thermometer span{position:absolute;inset:0;border-radius:0 999px 999px 0}
+@media (prefers-reduced-motion:no-preference){
+  .thermometer span{transition:transform 2s ease-in-out}
+}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}.reverseOption{display:block;width:100%;margin:8px 0;font-size:1.3rem}.reverseOption.chosen{outline:3px solid #3478bb}#homeMaster{width:100%;max-width:none;min-width:0;text-align:left}#homeMaster .masterbar{width:100%;height:20px}#home{grid-template-rows:auto auto minmax(180px,1fr) auto}#home:has(#resume[hidden]){grid-template-rows:auto minmax(180px,1fr) auto}#studyMaster,#resultMaster{margin:12px 0}#roundProgress{height:20px;border-radius:999px;gap:1px;background:#fff}
+#roundProgress span{position:relative;container-type:inline-size;flex:1;min-width:0;background:#e2e7ef}
+#roundProgress svg{display:none;position:absolute;inset:0;margin:auto;width:12px;height:12px;pointer-events:none}
+@container (min-width:12px){
+  #roundProgress svg{display:block}
+}
+#roundProgress span::before{content:"";display:block;height:100%;background:var(--band,transparent)}
+#roundKey{display:flex;flex-wrap:wrap;gap:4px 14px;color:#42546c;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+#roundKey span{display:inline-flex;align-items:center;gap:5px}
+#roundKey span::before{content:"";width:9px;height:9px;background:var(--band);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+  #roundProgress .filled svg{animation:showMark .12s ease-out .4s backwards}
+  @keyframes showMark{from{opacity:0}to{opacity:1}}
+  #roundProgress .filled::before{animation:fillAnswer .4s ease-out;transform-origin:left}
+  @keyframes fillAnswer{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+.cardList summary{cursor:pointer;padding:10px 0}
+.cardList summary::marker{color:#345781}
+.cardEntry{border-top:1px solid #e2e7ef}
+.cardEntry summary{font-weight:600}
+.cardEntry small{font-weight:400}
+.attempts{background:#f3f6fa;border-radius:10px;padding:12px;margin-bottom:12px;font-size:14px}
+.attempts .attemptSummary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:0 0 8px;font-size:13px}
+.attempts ol + .attemptSummary{margin-top:14px}
+.attempts ol{display:flex;gap:4px;list-style:none;padding:0;margin:0}
+.attempts li{flex:0 1 32px;text-align:center;border-radius:6px;font-weight:700;line-height:30px;background:#d9f2e4;color:#14623e}
+.attempts li.miss{background:#fee2e2;color:#a02727}
+/* Share spare height between the prompt and controls. Keep natural
+   minimum sizes so short windows can still scroll to every answer. */
+body:has(#quiz:not([hidden])){padding:clamp(5px,1dvh,14px) clamp(8px,2vw,24px)}
+body:has(#quiz:not([hidden]))>header{padding:0 0 8px}
+body:has(#quiz:not([hidden]))>header h1{font-size:24px}
+body:has(#quiz:not([hidden]))>p{display:none}
+#quiz{
+  --gap:clamp(4px,calc(1.8dvh - 8px),16px);
+  flex:1 0 auto;display:flex;flex-direction:column;gap:var(--gap);
+  margin:0;padding:clamp(8px,1.6dvh,24px) clamp(10px,2vw,28px)
+}
+#quiz>*{margin:0;flex-shrink:0}
+#quiz .statsNav{padding:0;gap:12px}
+#quiz .statsNav h2{font-size:24px}
+#quiz .statsNav button{padding:6px 12px}
+#quiz .masterbar{margin:0}
+#quiz #studyMaster .masterbar{margin:3px 0}
+#liveStats{gap:5px;grid-template-columns:1fr 1.5fr repeat(7,1fr)}
+#liveStats .liveStat{padding:clamp(3px,.7dvh,12px) 5px}
+#liveStats strong{font-size:clamp(15px,2.1dvh,22px)}
+#quiz #word{display:grid;place-items:center;flex-grow:1;padding:var(--gap);font-size:clamp(28px,5dvh,62px)}
+#quiz:has(.reverseOption) #word{font-size:clamp(19px,3.2dvh,34px)}
+#quiz #fields{display:flex;flex-direction:column;flex-grow:4;gap:var(--gap)}
+#fields .reverseOption{flex:1 0 auto;margin:0;padding:4px;font-size:clamp(17px,2.6dvh,28px)}
+#fields #dependent{display:contents}
+#fields label{flex:1 0 auto;margin:0;grid-template-columns:165px 1fr;line-height:1.1}
+#fields select{height:100%;padding:clamp(2px,.5dvh,8px)}
+#added:empty,#roundKey:empty{display:none}
+#added button:disabled{display:none}
+#added p{font-size:14px;margin:1px 0}
+#quiz #added button{padding:3px 8px}
+#quiz .quizActions{font-size:clamp(14px,1.9dvh,18px);min-height:calc(var(--lines,1) * 1.25em);display:flex;align-items:flex-end;flex-wrap:wrap;gap:var(--gap)}
+#quiz .quizActions button{order:-1;padding:clamp(6px,1dvh,14px) 16px}
+#quiz #feedback{flex:1 1 280px;margin:0;font-size:inherit;line-height:1.25}
+@media (min-height:800px){
+  body:has(#quiz:not([hidden]))>header{margin-bottom:8px}
+}
+@media (max-height:799px), (max-width:899px){
+  body:has(#quiz:not([hidden]))>header{display:none}
+}
+@media (max-width:640px){
+  #quiz #fields select{padding-block:1px}
+  #quiz #feedback{order:-2;flex-basis:100%}
+  #quiz .quizActions button{padding:6px;font-size:14px}
+}
+@media (max-height:640px){
+  #quiz #fields select{padding-block:0}
+  #quiz{--gap:2px!important}
+}
+@media (max-height:940px){
+  body:has(#quiz:not([hidden]) #fields select)>header{display:none}
+  #quiz:has(#fields select){--gap:4px}
+  #fields select{padding:2px}
+}
+@media (max-height:740px), (max-width:899px){
+  #quiz{--gap:4px;padding-block:7px}
+  #studyMaster{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:14px}
+  #quiz .statsNav button,#quiz .liveStat{padding:3px 5px}
+  #quiz .statsNav h2{font-size:20px}
+  #fields select{padding:2px}
+  #liveStats small{font-size:11px}
+}
+@media (max-width:899px){
+  #liveStats{grid-template-columns:repeat(3,1fr)}
+  #liveStats .liveStat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  #fields label{grid-template-columns:105px minmax(0,1fr);font-size:14px}
+  #fields select{min-width:0}
+  #quiz #progress,#quiz #accuracy{font-size:13px}
+}
+#quiz[data-mastery]{background-color:color-mix(in srgb,var(--mastery) 25%,white);--ink:#15263e}
+#quiz :is(.statsNav h2,#progress,#accuracy,#studyMaster b,#studyMaster small,#requirement,#added p,#fields label){color:var(--ink)}
+#quiz #roundKey{
+  align-self:flex-start;background:white;border-radius:15px;padding:3px 10px
+}
+#quiz .masterbar{box-shadow:0 0 0 2px white}
+#quiz #feedback:not(:empty){
+  color:#15263e;background:white;border-radius:10px;padding:4px 10px
+}
+#feedback .choiceComparison{margin:0;text-align:left;font-size:clamp(15px,2dvh,18px);line-height:1.25}
+.choiceComparison :is(td,th){padding:4px 0;vertical-align:middle;border:none}
+.choiceComparison tr+tr>*{border-top:1px solid #dae2ef}
+.choiceComparison :is(th,td:first-of-type){white-space:nowrap;width:1%;padding-right:14px}
+.choiceComparison td small{display:block;font-weight:400;color:#425979}
+@media(max-width:600px){
+  .choiceComparison td small{display:inline;margin-left:8px}
+}
+.choiceComparison th{color:#425979;font-size:.9em}
+.choiceComparison td:first-of-type{font-weight:700;font-size:1.1em;color:#224d83}
+@media(max-width:899px){
+  #quiz #feedback:has(.choiceComparison){order:-2;flex-basis:100%}
+  #feedback .choiceComparison{font-size:14px}
+}
+@media(max-width:600px){
+  .choiceComparison tr{display:grid;grid-template-columns:auto 1fr;align-items:center}
+  .choiceComparison td:last-child{grid-column:1/-1;padding-top:0;border:none}
+}
+.choiceComparison td span+span{display:none}
+@media(max-width:700px),(max-height:620px){
+  .choiceComparison td span:first-child{display:none}
+  .choiceComparison td span+span{display:inline}
+}
+@media(max-height:760px) and (max-width:600px),(max-height:560px){
+  #quiz:has(.choiceComparison) #fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  #quiz:has(.choiceComparison) .reverseOption{min-width:0;overflow-wrap:anywhere;font-size:15px}
+  #quiz:has(.choiceComparison) #requirement{display:none}
+  #quiz:has(.choiceComparison) #roundKey{font-size:11px;gap:3px 7px}
+  #quiz:has(.choiceComparison) #word{font-size:16px}
+  #quiz:has(.choiceComparison) .liveStat{padding:2px 3px}
+  #quiz:has(.choiceComparison) #liveStats strong{font-size:13px}
+  #quiz:has(.choiceComparison) #liveStats{gap:2px}
+  #feedback .choiceComparison{font-size:13px}
+  .choiceComparison :is(td,th){padding-block:2px}
+}
+@media(min-width:600px) and (max-height:560px){
+  #quiz #feedback:has(.choiceComparison){flex-basis:280px;order:0}
+  #quiz:has(.choiceComparison) .quizActions button{padding:5px 8px;font-size:14px}
+  #quiz:has(.choiceComparison) #liveStats{grid-template-columns:repeat(5,1fr)}
+}
+#quiz #word,#quiz .liveStat,#quiz .reverseOption{background:white}
+#quiz .reverseOption{box-shadow:inset 0 0 0 1px #ced8e5}
+#quiz .reverseOption:enabled:hover{box-shadow:inset 0 0 0 1px #3478bb}
+#quiz .reverseOption:disabled{opacity:1}
+#quiz #fields select:disabled{
+  opacity:1;background:#fafbfc;color:var(--ink);-webkit-text-fill-color:currentColor
+}
+#promptText{overflow-wrap:anywhere;max-width:100%;text-wrap:balance}
+@media (prefers-reduced-motion:no-preference){
+  #quiz.graded{transition:background-color 1.2s ease-in-out}
+}
+#home .homeTools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#home #trophyButton{color:#78501a;background:#fffaf0;border-color:#e7d3ab}
+#home #trophyButton img{width:32px;height:36px}
+@media(max-width:680px){
+  #home .homeTools{grid-template-columns:1fr 1fr;gap:8px}
+  #home .homeTools button{min-height:48px;padding:6px;gap:5px;font-size:15px}
+  #trophyButton{grid-column:1/-1}
+}
+body:has(#cabinet:not([hidden])){overflow:hidden}
+#cabinet{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;z-index:90;background:#f7f8fa;color:var(--ink);padding:clamp(16px,3vw,44px);margin:0;border:0;border-radius:0;max-width:none;width:100%}
+@media(max-width:500px){#cabinet{padding:16px}}
+#olympus{position:relative;display:flex;align-items:center;gap:clamp(12px,3vw,36px);padding:18px clamp(14px,4vw,48px);margin-bottom:14px;border-radius:20px;color:white;background:radial-gradient(circle at 14% 45%,#76459c,transparent 30%),linear-gradient(115deg,#361954,#1c133d);box-shadow:inset 0 0 0 1px #bb9048}
+#olympus img{width:clamp(76px,15vw,158px)}
+#olympus:not([data-award]) img{filter:brightness(0) drop-shadow(0 0 8px #e1beff66)}
+#olympus div{flex:1;min-width:0}
+#olympus small{font:bold 11px system-ui;letter-spacing:.15em;color:#ffda91}
+#olympus h3{font:600 clamp(23px,4vw,41px) Georgia,serif;margin:5px 0;color:#fff1cc}
+#olympus p{margin:5px 0 10px;font-size:15px;color:#ece4fb}
+#olympus progress{width:75%;height:12px;accent-color:#ffcf61;margin-right:10px}
+#olympus[data-award]{cursor:pointer}
+#collections{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#collections button{background:#ffffff15;border:1px solid #ffffff45;color:white}
+#collections button[aria-pressed=true]{background:white;color:#1b3559}
+@media(prefers-reduced-motion:no-preference){
+ #olympus[data-award] img,.prize.elite[data-award] img{animation:gleam 5s ease-in-out infinite}
+ @keyframes gleam{0%,65%,100%{filter:drop-shadow(0 3px 6px #11062d66)}80%{filter:brightness(1.18) drop-shadow(0 0 10px #ffda80)}}
+}
+#caseHead{background:radial-gradient(ellipse at top right,#315781,transparent 65%),linear-gradient(120deg,#0d203e,#19365c);border-radius:20px;padding:clamp(18px,3vw,32px);color:white;margin-bottom:22px;box-shadow:0 8px 22px #10294a17}
+#caseHead #caseCount{font-size:clamp(18px,2vw,24px)}
+#caseStreaks{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;color:#e5edfc;font-size:15px}
+#caseStreaks b{margin-left:5px;color:white;font-size:20px;font-variant-numeric:tabular-nums}
+#caseCount{color:#ffdf9c;font-weight:600}
+#tierCounts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+#tierCounts div{font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#tierCounts progress{width:100%;height:7px;margin-top:4px;border:none;border-radius:8px;overflow:hidden;background:#ffffff26}
+#tierCounts progress::-webkit-progress-bar{background:transparent}
+#tierCounts progress::-webkit-progress-value{background:var(--metal)}
+#tierCounts progress::-moz-progress-bar{background:var(--metal)}
+@media(max-width:580px){#tierCounts{grid-template-columns:repeat(2,1fr)}}
+#caseFilters{display:flex;gap:6px;flex-wrap:wrap}
+#cabinet main button{font-size:14px;padding:8px 12px}
+#caseFilters button[aria-pressed=false]{background:white;color:#28486e;border:1px solid #d6dfeb}
+#caseInfo,#caseStatus{font-size:14px;color:#48617e;margin:12px 0}
+#caseStatus:empty{display:none}
+#closestAward{display:flex;align-items:center;gap:16px;margin:14px 0;padding:14px 18px;background:#f2f6fc;border:1px solid #d9e4f3;border-radius:14px}
+#closestAward img{width:64px}
+#closestAward div{flex:1;min-width:0}
+#closestAward small{color:#47628a;font-weight:700}
+#closestAward h3{margin:4px 0;font-size:20px}
+#closestAward p{margin:0 0 6px;font-size:14px}
+#closestAward progress{width:min(65%,360px);accent-color:#285a94;margin-right:8px}
+#caseList>h3{grid-column:1/-1;margin:12px 0 0;font-size:21px}
+#caseList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1050px){#caseList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){#caseList{grid-template-columns:1fr}#closestAward{padding:12px;gap:10px}#closestAward img{width:44px}#closestAward progress{display:block;width:100%}}
+.prize{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #dce3ed;padding:16px 12px;border-radius:14px;background:white;gap:7px;min-width:0}
+.prize img{width:102px;height:116px;filter:drop-shadow(0 5px 5px #142d5029)}
+
+.prize h3{font-size:19px;margin:0;letter-spacing:-.4px}
+.prize small{letter-spacing:1.5px;font-size:11px;text-transform:uppercase;font-weight:750;color:#566882}
+.prize p{font-size:14px;margin:0 0 6px;color:#415873}
+.prize progress{width:90%;height:9px;accent-color:#326d9a;margin-top:auto}
+.prize span{font-size:13px;color:#536986}
+.prize .awardActions{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap;justify-content:center}
+.prize{box-shadow:0 4px 14px #10294a09;border-top:3px solid var(--metal);background:linear-gradient(#edf2fa,white 48%)}
+.prize:not(.locked){background:radial-gradient(circle at 50% 22%,#ffffff66,transparent 30%),linear-gradient(180deg,var(--shade),#132748 136px,white 137px);border-color:var(--metal)}
+.prize:not(.locked) img{margin-bottom:24px;filter:drop-shadow(0 6px 8px #0005)}
+.prize:not(.locked) small{color:var(--shade)}
+.prize.locked img,#closestAward img{filter:grayscale(1);opacity:.68}
+.sealedTier{grid-column:1/-1;border:1px solid #ccd6e3;border-radius:16px;background:#e9edf3;overflow:hidden}
+.sealedTier>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;padding:22px 15px;gap:8px}
+.sealedTier img,.prize.locked img,#closestAward img,#olympus:not([data-award]) img{
+  pointer-events:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none
+}
+.sealedTier img{width:100%;max-width:88px;filter:brightness(0)}
+.sealedTier h3{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;padding:16px 22px;color:#152844;font-size:21px}
+.sealedTier span{display:flex;align-items:center;gap:12px;color:#536077;font-size:16px}
+.sealedTier .tierLock{width:28px;flex:none;margin:0;filter:grayscale(1)}
+@media(max-width:650px){.sealedTier h3{align-items:flex-start;flex-direction:column;padding:14px}.sealedTier span{font-size:14px}.sealedTier .tierLock{width:21px}}
+.tierLock{overflow:visible;width:70px;filter:grayscale(1) drop-shadow(0 4px 5px #192a4744);margin-bottom:10px}
+@media(max-width:650px){.sealedTier>div{grid-template-columns:repeat(4,1fr)}}
+.tierStage{position:relative;perspective:560px}
+.tierStage .tierLock{position:absolute;left:40%;top:25%;width:20%;opacity:0;pointer-events:none}
+.reveal.unveiling{background:radial-gradient(ellipse at 50% 45%,#7649ac,#321960 60%,#161436);border:2px solid #f4cc78}
+.eliteTitle{display:block;color:#ffe69c;font:700 clamp(25px,5vw,40px) Georgia,serif;margin:10px}
+@media(prefers-reduced-motion:no-preference){
+  .tierStage .tierLock{animation:unlockZoom 2s .45s both}
+  .tierStage .shackle{animation:openLock .48s 1.57s both;transform-origin:25px 50px}
+  .tierStage:has(.tierLock) .tierMedals{animation:tierColour 2s both}
+  .tierMessage,.eliteTitle{animation:tierArrival .48s 1.85s backwards}
+  @keyframes unlockZoom{
+    0%{transform:translateZ(-180px);opacity:0}
+    25%,42%{opacity:1;filter:grayscale(1) drop-shadow(0 0 0 transparent)}
+    58%,76%{transform:translateZ(145px);opacity:1;filter:grayscale(0) drop-shadow(0 0 12px #ffd050)}
+    100%{transform:translateZ(320px);opacity:0;filter:drop-shadow(0 0 26px #fff3b3)}
+  }
+  @keyframes openLock{to{transform:translateY(-14px) rotate(-26deg)}}
+  @keyframes tierColour{0%,72%{filter:grayscale(1);opacity:.48}100%{filter:none;opacity:1}}
+}
+.prize progress{accent-color:var(--shade)}
+.reveal{position:relative;isolation:isolate;text-align:center;color:white;border-radius:20px;padding:22px 16px;background:radial-gradient(ellipse at 50% 25%,#305d87,#142d50 78%);box-shadow:0 8px 24px #12294920}
+.reveal.legendary{background:radial-gradient(ellipse at 50% 30%,#744f99,#36245a 56%,#1b1737);padding-block:30px}
+.reveal:before{content:"";position:absolute;inset:7px;border:1px solid #ffdf9677;border-radius:15px;pointer-events:none}
+.reveal.legendary:before{border-color:#ffdb7b;box-shadow:inset 0 0 30px #ffcb5020}
+.reveal h2{margin:2px 0 6px;font:700 clamp(27px,4vw,40px) Georgia,serif;color:#fff9e9}
+.reveal p{margin:0 auto 5px;font-size:15px;max-width:480px;color:#e4edff}
+.reveal small{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:2px;color:#ffdf96}
+.featuredMedal{display:grid;place-items:center;position:relative;margin:4px auto 10px;width:114px;aspect-ratio:100/112}
+.legendary .featuredMedal{width:clamp(140px,21vh,190px)}
+.featuredMedal:before{content:"";position:absolute;z-index:-1;inset:-24%;background:repeating-conic-gradient(#ffe59b35 0 6deg,transparent 6deg 18deg);mask-image:radial-gradient(black 20%,transparent 68%)}
+.featuredMedal img{width:100%;filter:drop-shadow(0 5px 8px #090e2566)}
+#results .resultActions button{border-radius:12px}
+#results #retry{background:#e3ebf6;color:#1e477c}
+#results .resultActions .secondary{background:white;border:1px solid #d6e0ee}
+#results #roundAwards{background:#fff6e4;color:#70460c;border:1px solid #ecd6a9}
+#results .resultActions button:hover{filter:brightness(.96)}
+@media(min-width:680px) and (min-height:540px){
+  .resultInner{max-width:940px}
+  .resultActions{gap:14px}
+  .resultActions button{font-size:20px;padding:18px 12px}
+  .resultHero{padding:32px 40px}
+  .scoreLine strong{font-size:clamp(72px,9vw,112px)}
+  .scoreLine small{font-size:15px;letter-spacing:.09em}
+  #resultCount{font-size:clamp(29px,3.2vw,42px);letter-spacing:-.035em}
+  #resultStreak{font-size:20px;margin-top:8px}
+  #results #resultMaster{border-top:1px solid #dce4ef;padding-top:22px;margin-top:24px;font-size:21px}
+  #resultMaster .masterbar{height:20px}
+  #resultMaster small{font-size:17px}
+  .resultInner:has(.reveal:not([hidden])){max-width:820px}
+  #results:has(.reveal:not([hidden])) .resultHero{padding:16px 24px}
+  #results:has(.reveal:not([hidden])) .scoreLine strong{font-size:68px}
+  #results:has(.reveal:not([hidden])) #resultCount{font-size:28px}
+  #results:has(.reveal:not([hidden])) #resultMaster{padding-top:10px;margin-top:10px;font-size:17px}
+  #results:has(.reveal:not([hidden])) .resultActions button{padding:12px}
+}
+@media(min-width:680px) and (max-height:760px){
+  #results .resultInner:has(.reveal:not([hidden])){display:grid;grid-template-columns:2fr 3fr;align-content:center;max-width:1100px}
+  #results #awardReveal:not([hidden]){display:flex;grid-row:span 2;flex-direction:column;align-items:center;justify-content:center}
+  #results:has(.reveal:not([hidden])) .scoreLine strong{font-size:clamp(40px,6vw,68px)}
+  #results:has(.reveal:not([hidden])) .resultActions button{font-size:16px}
+}
+#results #resultMaster{margin:clamp(8px,2dvh,18px) 0 0}
+#results .reveal{padding:16px}
+#results .featuredMedal{width:clamp(60px,14dvh,110px)}
+#results .legendary .featuredMedal{width:clamp(74px,18dvh,158px)}
+#results .reveal h2{font-size:clamp(22px,4dvh,34px)}
+#results .reveal p{font-size:14px}
+#results .reveal small{font-size:11px;letter-spacing:1px}
+#replay{background:transparent;border:0;padding:0;width:min(540px,94vw);border-radius:20px}
+#replay::backdrop{background:#0e203ed9;backdrop-filter:blur(4px)}
+#replay button{background:#ffe6aa;color:#412d15;margin-top:12px;padding:12px 16px;font-size:15px}
+#replay .unlockActions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+#replay .unlockActions button{margin:0}
+#replay .unlockActions button+button{color:white;background:#ffffff14;border:1px solid #ffffff80}
+#replay small{display:block}
+.tierMedals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px auto;max-width:min(430px,66dvh)}
+.tierMedals img{width:100%;filter:drop-shadow(0 4px 6px #0006)}
+@media(prefers-reduced-motion:no-preference){
+  .tierMedals img{animation:tierArrival .48s cubic-bezier(.2,.8,.3,1.3) backwards}
+  @keyframes tierArrival{from{opacity:0;transform:translateY(12px) scale(.5) rotate(-10deg)}}
+}
+@media(max-height:500px){#replay .featuredMedal{width:20dvh}#replay .reveal{padding:16px}}
+.prize[data-award]{cursor:pointer;position:relative}
+.prize[data-award]:hover{box-shadow:0 5px 20px #162b5133}
+#olympus .awardActions,.prize .awardActions{position:relative;z-index:1}
+#cabinet .playAward{background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0}
+.playAward:after{content:"";position:absolute;inset:0;border-radius:14px}
+.playAward:focus-visible:after{outline:3px solid #2876bc}
+@media(max-height:620px){
+ #results .reveal{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:14px}
+ #results .featuredMedal{grid-row:1/4;margin:0;width:clamp(48px,14dvh,80px)}
+ #results .reveal h2,#results .reveal p{margin:0}
+ #results .reveal small{grid-column:2}
+}
+@media(max-height:460px) and (min-width:600px){
+ .resultInner:has(.reveal:not([hidden])){display:grid;grid-template-columns:1fr 1fr;align-content:center;max-width:850px}
+ #results .reveal{display:block;grid-row:span 2}
+ #results .featuredMedal{margin:6px auto}
+}
+#awardConfetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+@media(prefers-reduced-motion:no-preference){
+  .featuredMedal img{animation:medalArrival .65s cubic-bezier(.2,.86,.35,1.28)}
+  .legendary .featuredMedal img{animation-duration:1s}
+  .legendary .featuredMedal:before{animation:awardSun 4s ease-out}
+  @keyframes medalArrival{from{opacity:0;transform:scale(.35) rotate(-18deg)}}
+  @keyframes awardSun{from{transform:rotate(-85deg)}}
+}
+
+
+.reveal.mythic{overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#a45636,#500c53 38%,#280333 80%);border:2px solid #efbc55}
+.reveal.mythic:before{inset:2px;border-color:#fff2b7aa}
+.mythic .featuredMedal{aspect-ratio:1}
+.mythic .featuredMedal:before{inset:-28%;background:repeating-conic-gradient(#ffed96aa 0deg,transparent 3deg 13deg);mask-image:radial-gradient(black 24%,transparent 56%)}
+#replay:has(.mythic){width:min(92vw,88dvh,840px);min-width:min(90vw,440px)}
+#replay:has(.mythic)::backdrop{background:#17102e77}
+#replay .mythic{padding:clamp(14px,3dvh,34px) 12px}
+#replay .mythic .featuredMedal{width:min(78%,50dvh,510px);margin:8px auto}
+#replay .mythic small{font-size:clamp(11px,min(2.7vw,2.7dvh),24px);letter-spacing:.15em;color:#ffdf80}
+#replay .mythic h2{font:800 clamp(24px,min(7vw,5.6dvh),58px)/1.1 system-ui;letter-spacing:-.04em;color:white}
+#replay .mythic p{font-size:clamp(14px,min(4vw,2.6dvh),23px);color:white;max-width:none}
+#replay .mythic button:first-of-type{background:linear-gradient(#ffe696,#edb536);box-shadow:inset 0 0 0 1px #fff3ae;color:#311609;font-size:clamp(15px,2.3dvh,22px);padding:12px 24px}
+#replay .mythic button:focus:not(:focus-visible){outline:none}
+@media(max-height:540px){#replay .mythic .featuredMedal{width:max(54px,calc(90dvh - 202px))}}
+@media(prefers-reduced-motion:no-preference){
+ .mythic .featuredMedal:before{animation:olympRays 54s linear infinite}
+ .mythic .featuredMedal i{position:absolute;width:11%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);opacity:0;animation:gemFlash 3.8s ease-in-out infinite;left:45%;top:5%}
+ .mythic i:nth-of-type(2){left:47%;top:42%;animation-delay:1s}
+ .mythic i:nth-of-type(3){left:28%;top:45%;animation-delay:2.1s}
+ .mythic i:nth-of-type(4){left:70%;top:47%;animation-delay:2.7s}
+ @keyframes olympRays{to{transform:rotate(360deg)}}
+ @keyframes gemFlash{0%,28%,100%{opacity:0;transform:scale(.1)}14%{opacity:1;transform:scale(1.2) rotate(40deg)}}
+}
+body:has(#settings:not([hidden])) > p:last-child{display:none}
+#settings .roundSetup{max-width:940px;margin:12px auto;font-size:15px}
+#settings .roundBasics{display:grid;grid-template-columns:1fr .65fr 1.25fr;gap:14px}
+#settings .roundBasics label{font-weight:650;margin:0;min-width:0}
+.roundBasics select{display:block;width:100%;margin-top:6px;font-weight:400}
+#settings .showStatsLine{margin:18px 0}
+#settings details{border-top:1px solid #dce4ee}
+#settings summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:17px 0;font-weight:650}
+#settings summary::-webkit-details-marker{display:none}
+#settings summary span{margin-left:auto;font-weight:450;color:#49617f;font-size:14px;text-align:right}
+#settings summary:after{content:"";width:7px;height:7px;border:solid #41638e;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px 0;flex:none}
+#settings details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+#settings summary:hover,#settings details[open] summary{color:#215693}
+#settings details p,#setupNote{font-size:14px;line-height:1.45;color:#516688;margin:0 0 12px}
+#setupNote{border-top:1px solid #dce4ee;padding-top:14px;margin:0}
+#setupNote.invalid{color:#aa2929}
+#settings #answerWeights{display:flex;gap:12px;flex-wrap:wrap}
+#settings #answerWeights label{margin:0}
+#settings #miList{margin-top:10px}
+#settings td,#settings th{padding:5px 3px}
+#settings .weightTable{margin:8px 0}
+@media(max-width:650px){
+#settings .roundBasics{grid-template-columns:1.6fr 1fr;gap:10px}
+.roundBasics label:last-child{grid-column:1/-1}
+#settings summary span{font-size:13px}
+#settings .roundBasics select{padding:9px 4px}
+}
+#settings .filterLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filterLine strong{width:114px}
+#settings .filterLine label{display:flex;gap:6px;align-items:center;background:#edf2f9;padding:8px 10px;border-radius:8px;margin:0;cursor:pointer}
+.filterLine input{margin:0;accent-color:#224e84}
+@media(max-width:650px){.filterLine strong{width:100%}#settings .filterLine label{font-size:14px}}
+#families,#miList{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#settings #families label{flex:1 1 auto;justify-content:space-between}
+#settings #families label,#settings #miList label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;background:#edf2f9;border-radius:8px}
+#families select,#miList input{width:auto;margin:0}
+#miList input{accent-color:#224e84}
+#miList label:has(:disabled){opacity:.65}
+#miList small{color:#49617f}
+</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1><button id="community" style="margin-left:auto">Accounts · Test</button></header><section id="home"><small>TEST · Separate progress on this device</small><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div><button id="rawCopy" hidden onclick="rawCopy()">Download recovery copy</button></div><button id="resume" class="secondary" onclick="serialStudy(()=>resumeRound())" hidden>Resume round</button><button id="startRound" onclick="serialStudy(()=>start())">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><div id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><section class="roundSetup">
+<div class="roundBasics">
+<label>Question type<select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Multiple choice</option><option value="mixed">Mixed</option></select></label>
+<label>Questions<select id="count"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label>
+<label>Card selection<select id="mode"><option value="combined">Weights + weak cards</option><option value="adaptive">Focus on weak cards</option><option value="manual">Weights only</option></select></label>
+</div>
+<label class="showStatsLine"><input type="checkbox" id="showLiveStats" checked> Show statistics during study</label>
+<div id="families"></div>
+<div id="miList"></div>
+<div id="declensions" class="filterLine" role="group" aria-label="Noun declensions"></div>
+<details name="setup">
+<summary>Verb tenses and forms <span id="formSummary"></span></summary>
+<p id="weightHint"></p>
+<div class="presets"><button class="secondary" onclick="preset(0)">Clear verb forms</button> <button class="secondary" onclick="preset(1)">All verb forms</button></div><div class="weightTable"><table><tr><th>Tense</th><th>Indicative</th><th>Participle</th><th>Infinitive</th><th>Subjunctive</th><th>Imperative</th><th>Optative</th></tr><tbody id=choices></tbody></table></div>
+</details>
+<details name="setup" id="voiceSetup">
+<summary>Voices by tense <span id="voiceSummary"></span></summary>
+<p>Choose voices for each tense. Middle/Passive covers forms shared by both voices.</p>
+<div id="voiceList"></div>
+</details>
+<details name="setup" id="parseSetup">
+<summary>Parsing options <span id="parseSummary"></span></summary>
+<p>Choose how often to give one valid parsing or all of them.</p>
+<div id="answerWeights"></div>
+<label id="limitLine"><input type="checkbox" id="enabledOnly"> For “All”, require only selected forms, voices and declensions</label>
+<label>Hide impossible combinations <select id="eliminate"><option value="on">On</option><option value="off">Off</option></select></label>
+</details>
+<div id="setupNote" role="status"></div>
+</section></div><section id=quiz hidden><div class="statsNav"><button class="secondary" onclick="if(roundCredited) returnHome(); else document.getElementById('leaveDialog').showModal()">← Back</button><h2>Study</h2></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id=progress></div><div id=accuracy style="font-size:14px;font-weight:650"></div></div><div class="masterbar" id="roundProgress" role="img"></div><div id="roundKey" aria-live="polite"></div><div id="studyMaster"></div><div id="liveStats" class="liveStats" hidden></div><div class=greek id=word><span id="promptText"></span></div><p id="requirement" class="muted"></p><div id="added"></div><div id=fields></div><div class="quizActions"><button class="secondary" id="addParse" onclick="addParse()" hidden>Add another parsing</button><div id="feedback" aria-live="polite"></div><button id=check onclick=grade()>Check answer</button> <button id=next onclick=advance() hidden>Next question</button></div></section><section id="results" hidden><div class="resultInner">
+<div class="reveal" id="awardReveal" role="status" hidden></div>
+<div class="resultHero">
+  <div class="scoreLine"><div><small>ROUND COMPLETE</small><div id="resultCount"></div><div id="resultStreak"></div></div><strong id="resultScore"></strong></div>
+  <div id="resultMaster"></div>
+</div>
+<div class="resultActions">
+  <button id="retry" onclick="serialStudy(()=>retryMistakes())">Practise mistakes</button>
+  <button id="anotherRound" onclick="returnHome();serialStudy(()=>start())">Next round →</button>
+  <button class="secondary" onclick="returnHome()">Home</button>
+  <button id="roundAwards" aria-controls="cabinet">Trophy cabinet</button>
+</div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">Backups include statistics, history and trophy progress. Settings and unfinished rounds stay on this device. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Parse Greek</option><option value="reverse">Multiple choice</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;testStore.removeItem("test26GreekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
+  <main>
+    <div class="statsNav">
+      <button class="secondary" id="closeCase">← Back</button>
+      <h2 id="caseTitle">Trophy cabinet</h2>
+    </div>
+    <section>
+    <div id="olympus"></div>
+    <div id="closestAward" hidden></div>
+    <div id="caseHead">
+      <div id="collections" role="group" aria-label="Trophy collection">
+        <button data-set="Classic"></button><button data-set="Elite"></button>
+      </div>
+      <span id="caseCount"></span>
+      <div id="caseStreaks">
+        <span>Current streak <b id="caseCurrent"></b></span>
+        <span>Best streak <b id="caseBest"></b></span>
+      </div>
+      <div id="tierCounts"></div>
+    </div>
+    <div id="caseFilters" role="group" aria-label="Filter trophies">
+      <button data-view="all">All</button><button data-view="earned">Earned</button><button data-view="locked">Locked</button>
+    </div>
+    <p id="caseInfo">Finish all eight medals in each tier. Complete Classic to open Elite. Saved progress counts, but each medal needs a new qualifying result in its open tier. <small id="caseBuild"></small></p>
+    <p id="caseStatus" role="status"></p>
+    <div id="caseList"></div>
+    </section>
+  </main>
+</section>
+<dialog id="replay" aria-label="Trophy celebration"><div class="reveal"></div></dialog>
+<dialog id="replaceDialog" aria-labelledby="replaceTitle" aria-describedby="replaceDescription retryDescription">
+  <div class="leaveIcon" aria-hidden="true">→</div>
+  <h2 id="replaceTitle">Start a new round?</h2>
+  <p id="retryDescription" hidden>Starting a new round ends mistake practice. Your streak and graded answers are kept.</p>
+  <p id="replaceDescription">Starting over will replace your unfinished round and <strong>reset your current streak to zero</strong>. Your best streak and graded answers will stay in your statistics.</p>
+  <div class="leaveActions">
+    <button class="secondary" autofocus onclick="$('replaceDialog').close()">Keep current round</button>
+    <button onclick="$('replaceDialog').close();serialStudy(()=>start(true))">Start new round</button>
+  </div>
+</dialog>
+<dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
+const testStore = {
+  key(k){
+    if(!k.startsWith('test26Greek')) throw Error('Unexpected test storage key');
+    return k;
+  },
+  getItem(k){return localStorage.getItem(this.key(k))},
+  setItem(k,v){localStorage.setItem(this.key(k),v)},
+  removeItem(k){localStorage.removeItem(this.key(k))}
+};
+
+function togglePanel(id){let open=$(id).hidden;closePanels();$(id).hidden=!open;$(id+"Toggle").setAttribute("aria-expanded",String(open));if(open){
+  if (id === 'settings') refreshSetup();
+  if (id === 'statistics') {
+    showStats();
+    showHistory();
+  }
+  $("home").hidden=true;window.scrollTo(0,0);$(id==="statistics"?"statsBack":"settingsBack").focus()}}
+function closePanels(){for(let id of ["settings","statistics"]){$(id).hidden=true;$(id+"Toggle").setAttribute("aria-expanded","false")}}
+function returnHome(){
+  if (saveFailed) $('roundNotice').textContent='A save failed. Export your statistics before leaving or starting another round.';
+  if (nextRoundSettings) {
+    applyRoundSettings(nextRoundSettings);
+    nextRoundSettings = null;
+  }
+  if ($('err').textContent) $('err').textContent = roundError();
+  $("results").hidden=true;$("quiz").hidden=true;$("home").hidden=false;closePanels();
+  // Establish the previous positions after revealing the hidden home screen.
+  void $('homeMaster').offsetWidth;
+  mastery();
+}
+
+const $=id=>document.getElementById(id), tenses=['Present','Imperfect','Future','Aorist','Perfect','Pluperfect','Nominal'], forms=['Indicative','Participle','Infinitive','Subjunctive','Imperative','Optative','Noun'], bank=[];const genders=['Masculine','Feminine','Neuter'], cases=['Nominative','Genitive','Dative','Accusative'];
+function part(t,v,rows){rows.forEach((row,g)=>row.split(' ').forEach((w,i)=>bank.push({w,t,v,f:'Participle',g:genders[g],n:i<4?'Singular':'Plural',c:cases[i%4]})))}
+function ind(t,v,s){s.split(' ').forEach((w,i)=>bank.push({w,t,v,f:'Indicative',g:['1st','2nd','3rd'][i%3],n:i<3?'Singular':'Plural',c:''}))}
+part('Aorist','Active',['λύσας λύσαντος λύσαντι λύσαντα λύσαντες λυσάντων λύσασι(ν) λύσαντας','λύσασα λυσάσης λυσάσῃ λύσασαν λύσασαι λυσασῶν λυσάσαις λυσάσας','λῦσαν λύσαντος λύσαντι λῦσαν λύσαντα λυσάντων λύσασι(ν) λύσαντα']);
+part('Aorist','Passive',['λυθείς λυθέντος λυθέντι λυθέντα λυθέντες λυθέντων λυθεῖσι(ν) λυθέντας','λυθεῖσα λυθείσης λυθείσῃ λυθεῖσαν λυθεῖσαι λυθεισῶν λυθείσαις λυθείσας','λυθέν λυθέντος λυθέντι λυθέν λυθέντα λυθέντων λυθεῖσι(ν) λυθέντα']);
+part('Present','Active',['λύων λύοντος λύοντι λύοντα λύοντες λυόντων λύουσι(ν) λύοντας','λύουσα λυούσης λυούσῃ λύουσαν λύουσαι λυουσῶν λυούσαις λυούσας','λῦον λύοντος λύοντι λῦον λύοντα λυόντων λύουσι(ν) λύοντα']);
+function middle(t,v,stem){let endings=['ος ου ῳ ον οι ων οις ους','η ης ῃ ην αι ων αις ας','ον ου ῳ ον α ων οις α'];part(t,v,endings.map(r=>r.split(' ').map(e=>stem+e).join(' ')))}
+// Unaccented generated forms are intentional; accents are removed consistently below.
+middle('Aorist','Middle','λυσαμεν');middle('Present','Middle/Passive','λυομεν');middle('Future','Middle','λυσομεν');middle('Future','Passive','λυθησομεν');middle('Perfect','Middle/Passive','λελυμεν');
+part('Future','Active',['λύσων λύσοντος λύσοντι λύσοντα λύσοντες λυσόντων λύσουσι(ν) λύσοντας','λύσουσα λυσούσης λυσούσῃ λύσουσαν λύσουσαι λυσουσῶν λυσούσαις λυσούσας','λῦσον λύσοντος λύσοντι λῦσον λύσοντα λυσόντων λύσουσι(ν) λύσοντα']);
+part('Perfect','Active',['λελυκώς λελυκότος λελυκότι λελυκότα λελυκότες λελυκότων λελυκόσι(ν) λελυκότας','λελυκυῖα λελυκυίας λελυκυίᾳ λελυκυῖαν λελυκυῖαι λελυκυιῶν λελυκυίαις λελυκυίας','λελυκός λελυκότος λελυκότι λελυκός λελυκότα λελυκότων λελυκόσι(ν) λελυκότα']);
+ind('Present','Active','λύω λύεις λύει λύομεν λύετε λύουσι(ν)');ind('Present','Middle/Passive','λύομαι λύῃ λύεται λυόμεθα λύεσθε λύονται');ind('Imperfect','Active','ἔλυον ἔλυες ἔλυε(ν) ἐλύομεν ἐλύετε ἔλυον');ind('Imperfect','Middle/Passive','ἐλυόμην ἐλύου ἐλύετο ἐλυόμεθα ἐλύεσθε ἐλύοντο');ind('Aorist','Active','ἔλυσα ἔλυσας ἔλυσε(ν) ἐλύσαμεν ἐλύσατε ἔλυσαν');ind('Aorist','Middle','ἐλυσάμην ἐλύσω ἐλύσατο ἐλυσάμεθα ἐλύσασθε ἐλύσαντο');ind('Aorist','Passive','ἐλύθην ἐλύθης ἐλύθη ἐλύθημεν ἐλύθητε ἐλύθησαν');ind('Future','Active','λύσω λύσεις λύσει λύσομεν λύσετε λύσουσι(ν)');ind('Future','Middle','λύσομαι λύσῃ λύσεται λυσόμεθα λύσεσθε λύσονται');ind('Future','Passive','λυθήσομαι λυθήσῃ λυθήσεται λυθησόμεθα λυθήσεσθε λυθήσονται');ind('Perfect','Active','λέλυκα λέλυκας λέλυκε(ν) λελύκαμεν λελύκατε λελύκασι(ν)');ind('Perfect','Middle/Passive','λέλυμαι λέλυσαι λέλυται λελύμεθα λέλυσθε λέλυνται');ind('Pluperfect','Active','ἐλελύκειν ἐλελύκεις ἐλελύκει ἐλελύκειμεν ἐλελύκειτε ἐλελύκεισαν');ind('Pluperfect','Middle/Passive','ἐλελύμην ἐλέλυσο ἐλέλυτο ἐλελύμεθα ἐλέλυσθε ἐλέλυντο');
+function inf(t,v,w){bank.push({w,t,v,f:'Infinitive',g:'',n:'',c:''})}
+function sub(t,v,s){s.split(' ').forEach((w,i)=>bank.push({w,t,v,f:'Subjunctive',g:['1st','2nd','3rd'][i%3],n:i<3?'Singular':'Plural',c:''}))}
+[['Present','Active','λύειν'],['Present','Middle/Passive','λύεσθαι'],['Aorist','Active','λῦσαι'],['Aorist','Middle','λύσασθαι'],['Aorist','Passive','λυθῆναι'],['Future','Active','λύσειν'],['Future','Middle','λύσεσθαι'],['Future','Passive','λυθήσεσθαι'],['Perfect','Active','λελυκέναι'],['Perfect','Middle/Passive','λελύσθαι']].forEach(x=>inf(...x));
+sub('Present','Active','λύω λύῃς λύῃ λύωμεν λύητε λύωσι(ν)');sub('Present','Middle/Passive','λύωμαι λύῃ λύηται λυώμεθα λύησθε λύωνται');sub('Aorist','Active','λύσω λύσῃς λύσῃ λύσωμεν λύσητε λύσωσι(ν)');sub('Aorist','Middle','λύσωμαι λύσῃ λύσηται λυσώμεθα λύσησθε λύσωνται');sub('Aorist','Passive','λυθῶ λυθῇς λυθῇ λυθῶμεν λυθῆτε λυθῶσι(ν)');sub('Perfect','Active','λελύκω λελύκῃς λελύκῃ λελύκωμεν λελύκητε λελύκωσι(ν)');
+function imp(t,v,ws){ws.split(' ').forEach((w,i)=>bank.push({w,t,v,f:'Imperative',g:['2nd','3rd'][i%2],n:i<2?'Singular':'Plural',c:''}))}
+imp('Present','Active','λῦε λυέτω λύετε λυέτωσαν');imp('Present','Middle/Passive','λύου λυέσθω λύεσθε λυέσθωσαν');imp('Aorist','Active','λῦσον λυσάτω λύσατε λυσάτωσαν');imp('Aorist','Middle','λῦσαι λυσάσθω λύσασθε λυσάσθωσαν');imp('Aorist','Passive','λύθητι λυθήτω λύθητε λυθήτωσαν');imp('Perfect','Middle/Passive','λέλυσο λελύσθω λέλυσθε λελύσθωσαν');
+function opt(t,v,ws){ws.split(' ').forEach((w,i)=>bank.push({w,t,v,f:'Optative',g:['1st','2nd','3rd'][i%3],n:i<3?'Singular':'Plural',c:''}))}
+opt('Present','Active','λύοιμι λύοις λύοι λύοιμεν λύοιτε λύοιεν');opt('Present','Middle/Passive','λυοίμην λύοιο λύοιτο λυοίμεθα λύοισθε λύοιντο');opt('Aorist','Active','λύσαιμι λύσαις λύσαι λύσαιμεν λύσαιτε λύσαιεν');opt('Aorist','Middle','λυσαίμην λύσαιο λύσαιτο λυσαίμεθα λύσαισθε λύσαιντο');opt('Aorist','Passive','λυθείην λυθείης λυθείη λυθεῖμεν λυθεῖτε λυθεῖεν');
+function noun(d,g,ws){ws.split(' ').forEach((w,i)=>bank.push({w,lemma:ws.split(' ')[0],t:'Nominal',v:d,f:'Noun',g,n:i<4?'Singular':'Plural',c:cases[i%4]}))}
+noun('First declension','Feminine','γραφή γραφῆς γραφῇ γραφήν γραφαί γραφῶν γραφαῖς γραφάς');noun('First declension','Feminine','ἡμέρα ἡμέρας ἡμέρᾳ ἡμέραν ἡμέραι ἡμερῶν ἡμέραις ἡμέρας');noun('First declension','Masculine','μαθητής μαθητοῦ μαθητῇ μαθητήν μαθηταί μαθητῶν μαθηταῖς μαθητάς');noun('Second declension','Masculine','λόγος λόγου λόγῳ λόγον λόγοι λόγων λόγοις λόγους');noun('Second declension','Neuter','δῶρον δώρου δώρῳ δῶρον δῶρα δώρων δώροις δῶρα');noun('Third declension','Masculine','ἄρχων ἄρχοντος ἄρχοντι ἄρχοντα ἄρχοντες ἀρχόντων ἄρχουσι(ν) ἄρχοντας');noun('Third declension','Feminine','σάρξ σαρκός σαρκί σάρκα σάρκες σαρκῶν σαρξί(ν) σάρκας');noun('Third declension','Neuter','σῶμα σώματος σώματι σῶμα σώματα σωμάτων σώμασι(ν) σώματα');noun('Third declension','Feminine','πόλις πόλεως πόλει πόλιν πόλεις πόλεων πόλεσι(ν) πόλεις');noun('Third declension','Masculine','πατήρ πατρός πατρί πατέρα πατέρες πατέρων πατράσι(ν) πατέρας');
+function nounLemma(x){return x.lemma||''}
+// Reuse the regular endings only where the principal part takes them.
+const regular = bank.filter(x => x.f !== "Noun").map(x=>({...x,w:norm(x.w)}));
+const miVerbs = [
+  // lemma, gloss, present base, imperfect, future, aorist passive, augmented passive, perfect, pluperfect
+  ['δίδωμι','give','διδ','εδιδουν εδιδους εδιδου εδιδομεν εδιδοτε εδιδοσαν','δωσ','δοθ','εδοθ','δεδωκ','εδεδωκ'],
+  ['τίθημι','put, place','τιθ','ετιθην ετιθεις ετιθει ετιθεμεν ετιθετε ετιθεσαν','θησ','τεθ','ετεθ','τεθεικ','ετεθεικ'],
+  ['ἵστημι','stand, cause to stand','ιστ','ιστην ιστης ιστη ισταμεν ιστατε ιστασαν','στησ','σταθ','εσταθ','εστηκ','ειστηκ'],
+  ['δείκνυμι','show','δεικν','εδεικνυν εδεικνυς εδεικνυ εδεικνυμεν εδεικνυτε εδεικνυσαν','δειξ','δειχθ','εδειχθ','δεδειχ','εδεδειχ'],
+  ['ἀφίημι','release, forgive','αφι','αφιην αφιεις αφιει αφιεμεν αφιετε αφιεσαν','αφησ','αφεθ','αφεθ','αφεικ','αφεικ']
+];
+const A='Active', MP='Middle/Passive', P='Present', R='Aorist';
+function series(base, endings){
+  return endings.split(' ').map(e=>base+e).join(' ');
+}
+function activePart(t, base, vowel){
+  const [nom,dat,fem] = {ο:['ους','ου','ου'],ε:['εις','ει','ει'],α:['ας','α','α'],υ:['υς','υ','υ']}[vowel];
+  const stem=base+vowel;
+  const oblique=series(stem,'ντος ντι');
+  const plural=series(stem,'ντες ντων')+' '+base+dat+'σι(ν) '+stem+'ντας';
+  part(t,A,[
+    base+nom+' '+oblique+' '+stem+'ντα '+plural,
+    series(base+fem+'σ','α ης ῃ αν αι ων αις ας'),
+    stem+'ν '+oblique+' '+stem+'ν '+series(stem,'ντα ντων')+' '+base+dat+'σι(ν) '+stem+'ντα'
+  ]);
+}
+function rootForms(t,b,v){
+  const give=v==='ο', stand=v==='α';
+  const dip=give?'οι':stand?'αι':'ει';
+  sub(t,A,series(b,give?'ω ῳς ῳ ωμεν ωτε ωσι(ν)':'ω ῃς ῃ ωμεν ητε ωσι(ν)'));
+  opt(t,A,series(b+dip,'ην ης η μεν τε εν'));
+  activePart(t,b,v);
+  if(t===R && stand) return;
+  const voice=t===P?MP:'Middle';
+  const stem=b+v;
+  inf(t,voice,stem+'σθαι');
+  middle(t,voice,stem+'μεν');
+  imp(t,voice,(t===R?b+'ου':stem+'σο')+' '+series(stem,'σθω σθε σθωσαν'));
+  sub(t,voice,series(b,give?'ωμαι ῳ ωται ωμεθα ωσθε ωνται':'ωμαι ῃ ηται ωμεθα ησθε ωνται'));
+  opt(t,voice,series(b+dip,'μην ο το μεθα σθε ντο'));
+}
+for(const [lemma,gloss,b,imperfect,future,pass,augPass,perfect,plup] of miVerbs){
+  const start=bank.length;
+  const give=b==='διδ', stand=b==='ιστ', show=b==='δεικν', release=b==='αφι';
+  const v=give?'ο':stand?'α':show?'υ':'ε';
+  const long=give?'ω':show?'υ':'η';
+  const stem=b+v;
+  const aug=stand||release?'':'ε';
+  ind(P,A,series(b+long,'μι ς σι(ν)')+' '+series(stem,'μεν τε')+' '+stem+(stand?'σι(ν)':'ασι(ν)'));
+  ind(P,MP,series(stem,'μαι σαι ται μεθα σθε νται'));
+  ind('Imperfect',A,imperfect);
+  ind('Imperfect',MP,series(aug+stem,'μην σο το μεθα σθε ντο'));
+  inf(P,A,stem+'ναι');
+  imp(P,A,(give?'διδου':stand?'ιστη':show?'δεικνυ':b+'ει')+' '+series(stem,'τω τε τωσαν'));
+  if(show){
+    activePart(P,b,v);
+    middle(P,MP,stem+'μεν');
+    inf(P,MP,stem+'σθαι');
+    imp(P,MP,series(stem,'σο σθω σθε σθωσαν'));
+  } else rootForms(P,b,v);
+  function copy(x,prefix,replacement){
+    if(!x.w.startsWith(prefix)) throw Error(x.w);
+    bank.push({...x,w:replacement+x.w.slice(prefix.length)});
+  }
+  for(const x of regular){
+    const indicative=x.f==='Indicative';
+    if(show && x.t===P && ['Subjunctive','Optative'].includes(x.f)) copy(x,'λυ',stem);
+    if(x.t==='Future') x.v==='Passive'?copy(x,'λυθ',pass):copy(x,'λυσ',future);
+    if(x.t===R){
+      if(x.v==='Passive') copy(x,indicative?'ελυθ':'λυθ',indicative?augPass:pass);
+      else if(show||stand) copy(x,indicative?'ελυσ':'λυσ',indicative?'ε'+future:future);
+    }
+    if(x.t==='Perfect' && x.v===A) copy(x,'λελυκ',perfect);
+    if(x.t==='Pluperfect' && x.v===A) copy(x,'ελελυκ',plup);
+    if((give||b==='τιθ') && x.v===MP && ['Perfect','Pluperfect'].includes(x.t)){
+      const augment=x.t==='Perfect'?'':'ε';
+      copy(x,augment+'λελυ',augment+(give?'δεδο':'τεθει'));
+    }
+  }
+  if(stand){
+    // Third plural εστησαν is already in the first aorist above.
+    ind(R,A,'εστην εστης εστη εστημεν εστητε');
+    imp(R,A,'στηθι στητω στητε στητωσαν');
+    inf(R,A,'στηναι');
+    rootForms(R,'στ','α');
+    inf('Perfect',A,'εσταναι');
+  } else if(!show){
+    const root=give?'δ':release?'αφ':'θ';
+    const past=release?'αφ':'ε'+root;
+    ind(R,A,series(past+long+'κ','α ας ε(ν) αμεν ατε αν'));
+    if(!release) ind(R,'Middle',past+v+'μην '+past+'ου '+series(past+v,'το μεθα σθε ντο'));
+    imp(R,A,series(root+v,'ς τω τε τωσαν'));
+    inf(R,A,root+(give?'ουναι':'ειναι'));
+    rootForms(R,root,v);
+  }
+  // Additional Koine forms, including contracted and thematic variants.
+  function variant(w,t,g,n='Singular',v=A,f='Indicative'){
+    bank.push({w,t,v,f,g,n,c:''});
+  }
+  // Koine variants checked against J. K. Tauber, ed., MorphGNT: SBLGNT Edition
+  // https://github.com/morphgnt/sblgnt (morphology CC BY-SA 3.0).
+  if(give){
+    variant('δοι',R,'3rd','Singular',A,'Subjunctive');
+    variant('δωσῃ',R,'3rd','Singular',A,'Subjunctive');
+    variant('εδιδουν','Imperfect','3rd','Plural');
+    variant('δεδωκει','Pluperfect','3rd');
+    variant('δεδωκεισαν','Pluperfect','3rd','Plural');
+    variant('δῳη',R,'3rd','Singular',A,'Optative');
+    variant('δοι',R,'3rd','Singular',A,'Optative');
+    variant('δωῃ',R,'3rd','Singular',A,'Subjunctive');
+  }
+  if(b==='τιθ') variant('θησω',R,'1st','Singular',A,'Subjunctive');
+  if(b==='τιθ') variant('ετιθουν','Imperfect','3rd','Plural');
+  if(stand){
+    variant('ιστανομεν',P,'1st','Plural');
+    part('Perfect',A,[
+      'εστως εστωτος εστωτι εστωτα εστωτες εστωτων εστωσι(ν) εστωτας',
+      'εστωσα εστωσης εστωσῃ εστωσαν εστωσαι εστωσων εστωσαις εστωσας',
+      'εστος εστωτος εστωτι εστος εστωτα εστωτων εστωσι(ν) εστωτα'
+    ]);
+  }
+  if(show) variant('δεικνυεις',P,'2nd');
+  if(release){
+    variant('αφιομεν',P,'1st','Plural');
+    variant('αφιουσι(ν)',P,'3rd','Plural');
+    variant('αφεις',P,'2nd');
+    variant('αφηκες',R,'2nd');
+    variant('ηφιε(ν)','Imperfect','3rd');
+  }
+  if(show){
+    inf(P,A,'δεικνυειν');
+    for(const x of regular.filter(x=>x.t===P && x.v===A && x.f==='Participle')) copy(x,'λυ',stem);
+  }
+  if(release) variant('αφεωνται','Perfect','3rd','Plural',MP);
+  for(const x of bank.slice(start)) x.lemma=lemma;
+}
+// Keep unreadable originals in place. Never silently overwrite them with defaults.
+const damaged=new Set();
+function stored(key,fallback){
+  try {
+    const raw=testStore.getItem(key);
+    if(raw===null) return fallback;
+    const value=JSON.parse(raw);
+    if (!value || typeof value!=='object' || Array.isArray(value)!==Array.isArray(fallback)) throw Error();
+    if (key==='test26GreekHistory' && value.some(r=>!r || !Number.isFinite(r.score) || !(r.total>0) || !Number.isFinite(r.total) || /[<>]/.test(r.date))) throw Error();
+    if (key==='test26GreekPrefs' && value.selected && !Array.isArray(value.selected)) throw Error();
+    if (key==='test26GreekResume22' && (!Array.isArray(value.round) || !value.round[value.i] || !Array.isArray(value.pool) || !value.target ||
+        /[<>]/.test(JSON.stringify({...value,feedback:null})))) throw Error();
+    if (key==='test26GreekTrophies26' && (!value.earned || !value.mastered || !value.struggling || !value.recovered)) throw Error();
+    if (key==='test26GreekAdaptiveV2' || key==='test26GreekPending26'){
+      for(const [name,row] of Object.entries(value)){
+        if (/[<>]/.test(name) || !row || typeof row!=='object' || (row.recent && !Array.isArray(row.recent)) ||
+            Object.keys(row.misses||{}).some(k=>/[<>]/.test(k))) throw Error();
+      }
+    }
+    return value;
+  } catch {
+    damaged.add(key);
+    $('roundNotice').textContent='Unreadable browser record. Your original data is preserved. Download a recovery copy before restoring a backup.';
+    $('rawCopy').hidden=false;
+    return fallback;
+  }
+}
+function rawCopy(){
+  const keys=[...writableKeys,journalKey,'test26GreekPrefs','test26GreekDirection'];
+  const raw=Object.fromEntries(keys.map(key=>[key,testStore.getItem(key)]));
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:'application/json'}));
+  link.download='greek-v26-recovery.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function savePrefs(saved){
+  if (damaged.has('test26GreekPrefs')) return;
+  try {testStore.setItem('test26GreekPrefs',JSON.stringify(saved))}
+  catch {$('roundNotice').textContent='Settings changed for this tab only. Browser storage is unavailable.'}
+}
+function norm(w){return w.normalize('NFD').replace(/[\u0300\u0301\u0342\u0313\u0314]/g,'').normalize('NFC')}bank.forEach(x=>x.w=norm(x.w));let prefs=stored('test26GreekPrefs',null);const categories=tenses.flatMap(t=>forms.map(f=>({t,f,k:t+f}))).filter(o=>bank.some(x=>x.t===o.t&&x.f===o.f));
+const familyPrefs=prefs?.families || {};
+$('families').innerHTML=[['omega','Regular ω-verbs · λύω',1],['mi','μι-verbs',0]].map(([id,label,initial])=>
+  `<label>${label}<select id="${id}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(familyPrefs[id]??initial)?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
+$('miList').innerHTML=miVerbs.map(([lemma,gloss],i)=>
+  `<label><input type="checkbox" id="verb${i}" ${familyPrefs['verb'+i]===false?'':'checked'}>${lemma} <small>${gloss}</small></label>`).join('');
+function syncFamilies(){
+  for(const box of $('miList').querySelectorAll('input')) box.disabled=!+$('mi').value;
+}
+syncFamilies();
+function family(x){return x.f==='Noun'?'noun':x.lemma?'mi':'omega'}
+const declensions=['First declension','Second declension','Third declension'];
+const voiceNames=['Active','Middle','Passive','Middle/Passive'];
+const filterId=x=>x.f==='Noun'?'decl'+declensions.indexOf(x.v):'voice'+x.t+voiceNames.indexOf(x.v);
+function filterBox(id,label,group){
+  return `<label><input type="checkbox" id="${id}" aria-label="${group} ${label}" ${familyPrefs[id]===false?'':'checked'}>${label}</label>`;
+}
+$('declensions').innerHTML='<strong>Nouns</strong>'+declensions.map((v,i)=>filterBox('decl'+i,v,'Nouns')).join('');
+$('voiceList').innerHTML=tenses.filter(t=>t!=='Nominal').map(t=>
+  `<div class="filterLine" role="group" aria-label="${t}"><strong>${t}</strong>${voiceNames.map((v,i)=>
+    bank.some(x=>x.t===t && x.v===v)?filterBox('voice'+t+i,v,t):'').join('')}</div>`).join('');
+const studyFilters=[...document.querySelectorAll('#declensions input,#voiceList input')];
+function enabledFamilies(){
+  const selected=new Set(miVerbs.filter((v,i)=>$('verb'+i).checked).map(v=>v[0]));
+  const allowed=new Set(studyFilters.filter(box=>box.checked).map(box=>box.id));
+  const mi=+$('mi').value, omega=+$('omega').value;
+  return x=>allowed.has(filterId(x)) && (x.f==='Noun'||(x.lemma?mi && selected.has(x.lemma):omega));
+}
+function activeBank(){
+  const enabled=enabledFamilies();
+  const keys=new Set(categories.filter(o=>+$(o.k).value).map(o=>o.k));
+  return bank.filter(x=>keys.has(x.t+x.f)&&enabled(x));
+}
+const verbCategories=categories.filter(o=>o.f!=='Noun');
+function weightSelect(t,f){
+  const k=t+f;
+  const initial=['Present','Aorist'].includes(t)&&['Indicative','Participle'].includes(f)?1:0;
+  const w=prefs?.weights?.[k]??(prefs?.selected?Number(prefs.selected.includes(k)):initial);
+  const label=f==='Noun'?'Nouns':t+' '+f;
+  return `<select aria-label="${label} weight" id="${k}">${[0,1,2,3,4,5,10].map(n=>
+    `<option value="${n}" ${n===w?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select>`;
+}
+// Keep the original category key for saved preferences and paused rounds.
+$('families').insertAdjacentHTML('beforeend',`<label>Nouns ${weightSelect('Nominal','Noun')}</label>`);
+$('choices').innerHTML=tenses.filter(t=>t!=='Nominal').map(t=>
+  `<tr><th scope="row">${t}</th>${forms.filter(f=>f!=='Noun').map(f=>
+    verbCategories.some(o=>o.k===t+f)?`<td>${weightSelect(t,f)}</td>`:'<td class="muted">—</td>'
+  ).join('')}</tr>`).join('');
+if(prefs){$('count').value=prefs.count||'25';$('mode').value=prefs.mode||'combined';}
+$('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=stored('test26GreekPrefs',{});saved.eliminate=$('eliminate').value;testStore.setItem('test26GreekPrefs',JSON.stringify(saved))});
+let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const readingsByWord=new Map();
+for(const entry of bank){
+  if(!readingsByWord.has(entry.w)) readingsByWord.set(entry.w,new Map());
+  readingsByWord.get(entry.w).set(parseId(entry),entry);
+}
+const validFor=w=>[...(readingsByWord.get(w)?.values()||[])];
+$('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid parsings']].map(([k,label])=>`<label>${label} <select id="weight_${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(prefs?.answerWeights?.[k]??(k==='any'?1:0))?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
+function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound();$('at').focus({preventScroll:true})}
+function preset(weight){verbCategories.forEach(o=>$(o.k).value=weight);savePreferences()}
+function refreshSetup(){
+  $('declensions').hidden=!+$('NominalNoun').value;
+  $('voiceSetup').hidden=!+$('omega').value && !+$('mi').value;
+  const excluded=$('voiceList').querySelectorAll('input:not(:checked)').length;
+  $('voiceSummary').textContent=excluded?excluded+' off':'All voices';
+  $('miList').hidden=!+$('mi').value;
+  const n=verbCategories.filter(o=>+$(o.k).value).length;
+  $('formSummary').textContent=n+' of '+verbCategories.length+' enabled';
+  $('weightHint').textContent=$('mode').value==='adaptive'
+    ? 'Off excludes a form. All other weights enable it equally.'
+    : 'Off excludes a form. Higher weights give it more turns.';
+  $('parseSetup').hidden=$('direction').value==='reverse';
+  const any=+$('weight_any').value, all=+$('weight_all').value;
+  $('limitLine').hidden=!all;
+  $('parseSummary').textContent=any ? (all?'One or all':'Any one') : (all?'All valid':'Off');
+  const error=roundError();
+  $('setupNote').classList.toggle('invalid',!!error);
+  $('setupNote').textContent=error || activeWords().length.toLocaleString()+' cards · Changes save automatically for new rounds.';
+}
+function savePreferences(event){
+  if ($('err').textContent) $('err').textContent = roundError();
+  const saved = stored('test26GreekPrefs',{});
+  const input = event?.target;
+  const id = input?.id;
+  if (id === 'enabledOnly') saved.enabledOnly = input.checked;
+  else if (input?.closest('#families,#miList,#declensions,#voiceList') && id!=='NominalNoun') {
+    syncFamilies();
+    saved.families ||= {};
+    if (id) saved.families[id]=input.type==='checkbox'?input.checked:+input.value;
+  } else if (!input || categories.some(o => o.k === id)) {
+    // Presets change every weight. A single edit should preserve other tabs' settings.
+    if (!input || !saved.weights) saved.weights = Object.fromEntries(categories.map(o => [o.k, +$(o.k).value]));
+    else saved.weights[id] = +input.value;
+  } else if (id.startsWith('weight_')) {
+    saved.answerWeights ||= {};
+    saved.answerWeights[id.slice(7)] = +input.value;
+  } else if (id === 'count' || id === 'mode') {
+    saved[id] = input.value;
+  } else return;
+  savePrefs(saved);
+  if (!event) refreshSetup();
+}
+$('enabledOnly').checked = !!prefs?.enabledOnly;
+$('settings').addEventListener('change', savePreferences);
+$('settings').addEventListener('change', refreshSetup);
+function limitedParsings(){
+  return answerMode === 'all' && $('enabledOnly').checked;
+}
+function requiredParsings(){
+  const all = validFor(round[i]);
+  if (!limitedParsings()) return all;
+  const enabled=enabledFamilies();
+  return all.filter(x => +$(x.t+x.f).value > 0 && enabled(x));
+}
+let round=[],i=0,score=0,pool=[],locked=false;
+// Store absolute records, so replay after a reload or interrupted write is idempotent.
+const pendingKey = 'test26GreekPending26';
+function pendingStats(){return stored(pendingKey,{})}
+function readStats(){
+  return {...stored('test26GreekAdaptiveV2',{}),...pendingStats()};
+}
+// A grade has one commit point. The journal contains absolute after-images,
+// so replay never increments an attempt, streak or trophy twice.
+const journalKey='test26GreekCommit26', generationKey='test26GreekGeneration26';
+const writableKeys=new Set([pendingKey,'test26GreekAdaptiveV2','test26GreekResume22','test26GreekHistory',
+  'test26GreekTrophies26','test26GreekRoundOwner26',generationKey]);
+const changedKeys=new Set();
+let outstanding=null, saveFailed=false, flushTimer, writer, progressOperations=0;
+function warnSave(){
+  saveFailed=true;
+  const message='Save interrupted. Keep this tab open. Free browser storage and retry, or export a backup from Statistics.';
+  $('roundNotice').textContent=message;
+  if (!$('quiz').hidden && !$('feedback').querySelector('.saveWarning')){
+    const note=document.createElement('div');
+    note.className='saveWarning';
+    note.textContent=message;
+    $('feedback').append(note);
+  }
+}
+function applyWrites(writes){
+  for (const [key,value] of Object.entries(writes)){
+    if (!writableKeys.has(key) || !(value===null || typeof value==='string')) throw Error('Invalid progress record');
+    if (value===null) testStore.removeItem(key);
+    else testStore.setItem(key,value);
+  }
+}
+function recover(){
+  try {
+    let raw=testStore.getItem(journalKey);
+    if (outstanding && outstanding.owner!==testStore.getItem('test26GreekRoundOwner26') &&
+        raw!==outstanding.raw) throw Error('Progress changed in another tab');
+    if (outstanding && !raw){
+      raw=outstanding.raw;
+      testStore.setItem(journalKey,raw);
+    }
+    if (!raw) return true;
+    if (outstanding && raw!==outstanding.raw) throw Error('Another save is pending');
+    const {writes}=JSON.parse(raw);
+    if (!writes || typeof writes!=='object' || Array.isArray(writes) ||
+        Object.entries(writes).some(([k,v])=>!writableKeys.has(k) || (v!==null && typeof v!=='string'))) throw Error('Invalid journal');
+    applyWrites(writes);
+    testStore.removeItem(journalKey);
+    outstanding=null;
+    changedKeys.clear();
+    if (saveFailed) {
+      $('roundNotice').textContent='';
+      $('feedback').querySelector('.saveWarning')?.remove();
+    }
+    saveFailed=false;
+    if (writes[pendingKey]) scheduleFlush();
+    return true;
+  } catch { warnSave(); return false; }
+}
+window.addEventListener('beforeunload',event=>{
+  if (!outstanding) return;
+  event.preventDefault();
+  event.returnValue=true;
+});
+function commitGrade(writes){
+  outstanding={owner,raw:JSON.stringify({writes})};
+  return recover();
+}
+// Replacement operations never merge the previous database into new records.
+// Preflight the journal before changing any key. Roll back a failed live import.
+function replaceProgress(writes){
+  const previous=Object.fromEntries(Object.keys(writes).map(k=>[k,testStore.getItem(k)]));
+  testStore.setItem(journalKey,JSON.stringify({writes}));
+  try {
+    applyWrites(writes);
+    testStore.removeItem(journalKey);
+  } catch (error) {
+    try {
+      for (const [k,v] of Object.entries(previous).reverse()){
+        if (testStore.getItem(k)!==v) applyWrites({[k]:v});
+      }
+      testStore.removeItem(journalKey);
+    } catch { warnSave(); }
+    throw error;
+  }
+  changedKeys.clear();
+  for(const key of Object.keys(writes)) damaged.delete(key);
+  $('rawCopy').hidden=!damaged.size;
+  if(!damaged.size) $('roundNotice').textContent='';
+  stats=readStats();
+  clearPause();
+  restoreStreak();
+  showStats();
+  showHistory();
+}
+function pendingChanges(){
+  const pending=pendingStats();
+  if (stats._clock) pending._clock=stats._clock;
+  for (const key of changedKeys) pending[key]=stats[key];
+  return JSON.stringify(pending);
+}
+function scheduleFlush(){
+  clearTimeout(flushTimer);
+  flushTimer=setTimeout(()=>flushStats().catch(()=>{
+    $('roundNotice').textContent='Statistics checkpoint delayed. Your pending answers are retained.';
+  }),350);
+}
+// localStorage already supplies startup, export and resume. Never read a stale
+// IndexedDB mirror back over it. Leave older databases untouched.
+function statsWriter(){
+  self.onmessage=({data:{base,changes}})=>{
+    self.postMessage(JSON.stringify({...JSON.parse(base),...JSON.parse(changes)}));
+  };
+}
+async function withProgressLock(action){
+  progressOperations++;
+  try {
+    return await (navigator.locks ? navigator.locks.request('test26GreekCheckpoint26',action) : action());
+  } finally { progressOperations--; }
+}
+function flushStats(){
+  return withProgressLock(async()=>{
+    const changes=testStore.getItem(pendingKey);
+    if (blocked() || !changes || testStore.getItem(journalKey) || outstanding) return;
+    const base=testStore.getItem('test26GreekAdaptiveV2') || '{}';
+    const generation=testStore.getItem(generationKey);
+    let json;
+    try {
+      json=await new Promise((resolve,reject)=>{
+        if (!writer){
+          const url=URL.createObjectURL(new Blob(['('+statsWriter.toString()+')()'],{type:'text/javascript'}));
+          try {writer=new Worker(url)} finally {URL.revokeObjectURL(url)}
+        }
+        const timer=setTimeout(()=>reject(Error('Checkpoint timeout')),10000);
+        writer.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
+        writer.onerror=e=>{clearTimeout(timer);reject(e)};
+        writer.postMessage({base,changes});
+      });
+    } catch {
+      writer?.terminate();
+      writer=null;
+      json=JSON.stringify({...JSON.parse(base),...JSON.parse(changes)});
+    }
+    return serialStudy(()=>{
+      if (generation!==testStore.getItem(generationKey) || testStore.getItem(journalKey) ||
+          base!==(testStore.getItem('test26GreekAdaptiveV2') || '{}') || changes!==testStore.getItem(pendingKey)) return;
+      testStore.setItem('test26GreekAdaptiveV2',json);
+      testStore.removeItem(pendingKey);
+    });
+  });
+}
+recover();
+if (testStore.getItem(pendingKey)) scheduleFlush();
+let stats=readStats();
+stored('test26GreekTrophies26',null);
+stored('test26GreekResume22',null);
+function blocked(){
+  return [...damaged].some(k=>k!=='test26GreekPrefs');
+}
+let replacementSnapshot;
+function replacementWrites(){
+  return {test26GreekResume22:null,test26GreekRoundOwner26:null,[pendingKey]:null,[generationKey]:crypto.randomUUID()};
+}
+function resetTrophyRun(){
+  const saved=testStore.getItem('test26GreekTrophies26');
+  if (!saved) return {};
+  const data=JSON.parse(saved);
+  data.run=0;
+  return {test26GreekTrophies26:JSON.stringify(data)};
+}
+// UI grade and takeover actions share a short lock, independent of the worker.
+function serialStudy(action){
+  const run=()=>{
+    if (!recover()) return;
+    return action();
+  };
+  return navigator.locks ? navigator.locks.request('test26GreekStudy26',run) : run();
+}
+window.addEventListener('storage', event => {
+  if (event.key===generationKey || event.key===null) {
+    if (owner && owner===testStore.getItem('test26GreekRoundOwner26')) return;
+    if (!$('results').hidden) returnHome();
+    mistakes=[]; retryQueue=[];
+  }
+  if (event.key === 'test26GreekResume22' || event.key === 'test26GreekRoundOwner26' || event.key === null) {
+    checkRoundOwner();
+    if ($('quiz').hidden) $('resume').hidden = !testStore.getItem('test26GreekResume22');
+  }
+  if (event.key === pendingKey && event.newValue === null) return;
+  if (event.key === 'test26GreekAdaptiveV2' || event.key === pendingKey || event.key===generationKey || (event.key===journalKey && !event.newValue) || event.key === null) {
+    if (outstanding || testStore.getItem(journalKey)) return;
+    if (event.key === pendingKey) Object.assign(stats,pendingStats());
+    else stats = readStats();
+    restoreStreak();
+    showStats();
+    if ($('statistics').hidden) mastery();
+    if (!$('quiz').hidden) updateLiveStats();
+  }
+  if (event.key === 'test26GreekHistory' || event.key === null) showHistory();
+});
+const group=x=>[...(family(x)==='mi'?['μι-verbs']:[]),x.t,x.v,x.f].join(' · ');
+const exact=x=>[...(family(x)==='mi'?[x.lemma]:[]),x.t,x.v,x.f,x.g,x.n,x.c].filter(Boolean).join(' · ');
+function resetLearningStats(){
+  if (blocked()) return;
+  if (!confirm('Reset learning statistics and streaks? This also ends any saved round in this version, including in other tabs. Completed round history, earned trophies and your best trophy streak are kept.')) return;
+  return withProgressLock(()=>serialStudy(()=>{
+    replaceProgress({...replacementWrites(),...resetTrophyRun(),test26GreekAdaptiveV2:'{}'});
+  })).catch(()=>alert('Reset could not finish. Check storage and retry before continuing.'));
+}
+// Update the shared streak once per graded question, before either mode saves stats.
+function recordAnswer(ok){
+  const clock = stats._clock;
+  if (!retryRound) streak = ok ? (clock?.streak ?? (clock ? streak : 0)) + 1 : 0;
+  bestStreak = Math.max(clock?.bestStreak ?? bestStreak, streak);
+  stats._clock = {n:(clock?.n || 0)+1, streak, bestStreak, lastAnswer:roundId+'/'+i};
+}
+function restoreStreak(saved){
+  streak = stats._clock?.streak ?? saved?.streak ?? 0;
+  bestStreak = stats._clock?.bestStreak ?? saved?.bestStreak ?? streak;
+}
+function record(key, ok){
+  const direction = answerMode === 'reverse' ? 'reverse' : 'normal';
+  for (const name of [key, direction + ' | ' + key]) {
+    changedKeys.add(name);
+    const entry = stats[name] ||= {n:0, c:0};
+    entry.n++;
+    entry.c += Number(ok);
+    entry.recent = [...(entry.recent || []), Number(ok)].slice(-10);
+    entry.streak = ok ? (entry.streak || 0) + 1 : 0;
+    entry.turn = stats._clock.n;
+  }
+}
+function missed(label){
+  for (const prefix of ['', 'normal | ']) {
+    const counts = stats[prefix + 'Word: ' + round[i]].misses ||= {};
+    counts[label] = (counts[label] || 0) + 1;
+  }
+}
+function pick(items,weight){let r=Math.random()*items.reduce((s,x)=>s+weight(x),0);return items.find(x=>(r-=weight(x))<0)||items[items.length-1]}
+function roundError(){
+  if (!categories.some(o => +$(o.k).value > 0)) return 'Select at least one category.';
+  if (categories.some(o=>o.f!=='Noun' && +$(o.k).value) && +$('mi').value && !$('miList').querySelector(':checked')) return 'Select a μι-verb or turn μι-verbs off.';
+  if (+$('NominalNoun').value && !$('declensions').querySelector(':checked')) return 'Select a declension or turn nouns off.';
+  if (!activeBank().length) return 'Choose a matching verb family, tense, form and voice, or enable nouns.';
+  if ($('direction').value !== 'reverse' && !+$('weight_any').value && !+$('weight_all').value)
+    return 'Enable at least one answer requirement.';
+  return '';
+}
+function unfinishedRegularRound(){
+  const saved=testStore.getItem('test26GreekResume22');
+  return !!saved && !stored('test26GreekResume22',null)?.retryRound;
+}
+function start(replaceConfirmed=false){
+  $('err').textContent = roundError();
+  if ($('err').textContent) return;
+  if (!recover()) return;
+  const current=testStore.getItem('test26GreekResume22');
+  const replacing=!!current;
+  if (replaceConfirmed && replacementSnapshot!==undefined && replacementSnapshot!==current) replaceConfirmed=false;
+  replacementSnapshot=undefined;
+  const resetStreak=replacing && unfinishedRegularRound();
+  if (replacing && !replaceConfirmed) {
+    replacementSnapshot=current;
+    $('replaceDescription').hidden=!resetStreak;
+    $('retryDescription').hidden=resetStreak;
+    $('replaceDialog').showModal();
+    return;
+  }
+  if (!claimRound()) return;
+  if (resetStreak) {
+    if (stats._clock?.streak) {
+      stats._clock.streak = 0;
+
+    }
+    if (!commitGrade({...resetTrophyRun(),[pendingKey]:pendingChanges()})) return;
+  }
+  total = +$('count').value;
+  mistakes = [];
+  retryQueue = [];
+  restoreStreak();
+  resetRoundProgress();
+  clearPause();
+  const active=activeBank();
+  $('results').hidden=true;
+  $('accuracy').hidden=!$('showLiveStats').checked;
+  pool=categories.flatMap(o=>['omega','mi','noun'].map(kind=>({
+    ...o,kind,words:[...new Set(active.filter(x=>family(x)===kind && x.t===o.t && x.f===o.f).map(x=>x.w))]
+  }))).filter(o=>o.words.length);
+  round=[];i=score=0;closePanels();$('home').hidden=true;$('err').textContent='';$('quiz').hidden=false;addQuestion();render()}
+let target;
+// Indexed by mastery level, from struggling through mastered to unassessed.
+const bandWeights = [30, 18, 10, 5, 2, 35];
+const cooldownQuestions = [2, 3, 5, 7, 10, 1];
+const practiceWeights = [8, 5, 3, 1.5, 0.5, 10];
+// Minimum revision weight after 0 through 10 attempts in this direction.
+const revisionFloor = [10, 8, 7, 6, 5, 4, 3, 2, 1.5, 1, 0.5];
+function cardPriority(word, direction, band){
+  const key = 'Word: ' + word;
+  const attempts = stats[direction + ' | ' + key]?.recent?.length || 0;
+  const floor = revisionFloor[Math.min(attempts, revisionFloor.length - 1)];
+  return Math.max(floor, practiceWeights[band]);
+}
+// For scheduling, an untried direction takes priority even over a 0% score.
+function directionScore(key, dir){
+  const recent = stats[dir+' | '+key]?.recent?.slice(-10);
+  return recent?.length ? recent.reduce((sum, result) => sum + result, 0) / recent.length : -1;
+}
+function mixedReverse(key){
+  const normal = directionScore(key, 'normal');
+  const reverse = directionScore(key, 'reverse');
+  return Math.random() < (reverse === normal ? .5 : reverse < normal ? .8 : .2);
+}
+function pickPracticeCard(cards, direction, mode){
+  const bands = bandWeights.map((weight, index) => ({weight, index, cards:[]}));
+  // Word records share a persistent answer counter across rounds and directions.
+  const turn = stats._clock?.n ?? 0;
+  let oldest, longestGap = -1;
+  for (const card of cards.values()) {
+    const key = 'Word: ' + card.word;
+    // Schedule by the weaker side, then choose the question direction after picking the card.
+    card.practiceDir = direction;
+    if (direction === 'mixed') {
+      const normal = directionScore(key, 'normal');
+      const reverse = directionScore(key, 'reverse');
+      const fewerReverse = (stats['reverse | '+key]?.recent?.length || 0) < (stats['normal | '+key]?.recent?.length || 0);
+      card.practiceDir = reverse < normal || (reverse === normal && fewerReverse) ? 'reverse' : 'normal';
+    }
+    const band = level(key, card.practiceDir);
+    const last = stats[key]?.turn;
+    const gap = Number.isFinite(last) ? Math.max(0, turn - last) : Infinity;
+    if (gap >= cooldownQuestions[band]) bands[band].cards.push(card);
+    if (gap > longestGap) {
+      longestGap = gap;
+      oldest = card;
+    }
+  }
+  // If every card is cooling down, use the least recently answered spelling.
+  const available = bands.filter(b => b.cards.length);
+  if (!available.length) return oldest;
+  const band = pick(available, b => b.weight);
+  // Apply family weights inside the selected mastery band. Keep nouns
+  // independent of the relative weights of the two verb families.
+  const byKind = new Map();
+  for (const card of band.cards) {
+    const kind = card.categories[0].category.kind;
+    if (!byKind.has(kind)) byKind.set(kind, []);
+    byKind.get(kind).push(card);
+  }
+  let choices = band.cards;
+  if (byKind.has('omega') && byKind.has('mi')) {
+    const mass = kind => byKind.get(kind).reduce((sum,card) =>
+      sum + (mode === 'adaptive' ? 1 : card.weight), 0);
+    const verbMass = (mass('omega') + mass('mi')) / 2;
+    const nounMass = byKind.has('noun') ? mass('noun') : 0;
+    const kind = Math.random() * (verbMass + nounMass) < verbMass
+      ? pick(['omega','mi'], k => +$(k).value) : 'noun';
+    choices = byKind.get(kind);
+  }
+  return pick(choices, card => cardPriority(card.word, card.practiceDir, band.index)
+    * (mode === 'adaptive' ? 1 : card.weight));
+}
+function selectCard(){
+  const mode = $('mode').value;
+  const direction = $('direction').value;
+  const previous = round[round.length - 1];
+  // Preserve v26 scheduling with one family. With both enabled, count each category once.
+  const available=[...new Set(pool.map(o=>o.kind))];
+  const verbs=available.filter(k=>k!=='noun');
+  let candidates=pool;
+  if(mode==='manual' && verbs.length>1){
+    let kind='noun';
+    const verbPool=pool.filter(o=>o.kind!=='noun');
+    const noun=pool.find(o=>o.kind==='noun');
+    const verbWeight=[...new Set(verbPool.map(o=>o.k))].reduce((n,k)=>n+ +$(k).value,0);
+    const nounWeight=noun?+$(noun.k).value:0;
+    if(Math.random()*(verbWeight+nounWeight)<verbWeight) kind=pick(verbs,k=>+$(k).value);
+    candidates=pool.filter(o=>o.kind===kind);
+  }
+  let o, w;
+  if (mode === 'manual') {
+    o = pick(candidates, category => +$(category.k).value);
+    const choices = o.words.filter(word => word !== previous);
+    w = pick(choices.length ? choices : o.words, () => 1);
+  } else {
+    // Count a shared spelling once in Adaptive. In Combined, distribute
+    // each category's custom weight across its cards before applying priority.
+    const cards = new Map();
+    for (const category of candidates) {
+      const weight = mode === 'adaptive' ? 1 : +$(category.k).value / category.words.length;
+      for (const word of category.words) {
+        if (!cards.has(word)) cards.set(word, {word, weight:0, categories:[]});
+        const card = cards.get(word);
+        card.weight += weight;
+        card.categories.push({category, weight});
+      }
+    }
+    const chosen = pickPracticeCard(cards, direction, mode);
+    w = chosen.word;
+    o = pick(chosen.categories, entry => entry.weight).category;
+  }
+  const reverse = direction === 'reverse' || (direction === 'mixed' && mixedReverse('Word: ' + w));
+  // A spelling can represent several parsings within one category.
+  const enabled=enabledFamilies();
+  const matches = bank.filter(x => x.w === w && x.t === o.t && x.f === o.f && enabled(x));
+  target = matches[Math.floor(Math.random() * matches.length)];
+  round.push(w);answerMode=reverse ? 'reverse' : pick(['any','all'],k=>+$('weight_'+k).value)}
+function elementRows(data){
+  const order = ['Tense','Voice','Form','Person','Gender','Number','Case'];
+  return order.map(label => {
+    const options = elementGroups.find(([name]) => name === label)[2];
+    const items=options.map(value=>{const z=data['Element: '+label+' · '+value];if(!z||!z.n)return `<p style="margin-bottom:5px">${value} — <small>No attempts</small></p><div class="bar" style="width:100%;background:#d1d5db"></div>`;const pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${value} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');return `<h4 style="margin-top:20px;margin-bottom:8px">${label}</h4>${items}`}).join('')}
+function cardRows(data){return Object.entries(data).filter(([k,z])=>k.startsWith('Word: ')&&z.n>=3&&z.n-z.c>=2&&(z.streak||0)<2&&z.c/z.n<.85).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).map(([k,z])=>{let w=k.slice(6),pct=Math.round(100*z.c/z.n),parses=[...new Set(bank.filter(x=>x.w===w).map(exact))],misses=Object.entries(z.misses||{}).sort((a,b)=>b[1]-a[1]).map(([label,n])=>label+' ('+n+')').join(', ');return `<p><b style="font-size:1.3em">${w}</b> — ${pct}% <small>(${z.c}/${z.n} correct)</small><br><small>${parses.join('<br>')}${misses?'<br>Frequently missed: '+misses:''}</small></p>`}).join('')||'<p>No repeatedly missed cards yet. Cards are flagged after at least three attempts and two mistakes, and leave this list after two consecutive correct answers.</p>'}
+function renderPerformance(data){let entries=Object.entries(data).filter(([k])=>k!=='_clock');let rows=(prefix,limit,weak=false)=>entries.filter(([k,z])=>k.startsWith(prefix)&&(!weak||(z.c<z.n&&z.c/z.n<.85))).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n||b[1].n-a[1].n).slice(0,limit).map(([k,z])=>{let pct=Math.round(100*z.c/z.n);return `<p style="margin-bottom:5px">${k.slice(prefix.length)} — ${pct}% <small>(${z.c}/${z.n} correct)</small></p><div class="bar" style="width:${pct}%;background:${pct>=85?'#25865e':pct>=65?'#c48b29':'#c45151'}"></div>`}).join('');$('stats').innerHTML=entries.length?'<h3>Category performance</h3>'+rows('Group: ',100)+'<h3>Cards needing practice</h3>'+cardRows(data)+'<h3>Forms needing practice</h3>'+(rows('Form: ',10,true)||'<p>No weak forms recorded yet.</p>')+'<h3>Answer requirements</h3>'+rows('Answer mode: ',Infinity)+'<h3>Parsing elements</h3>'+elementRows(data):'<p>No practice data yet.</p>'}
+function dropdown(k,label,options){return `<label>${label}<select id='a${k}' ${['t','v','f'].includes(k)?'onchange=dependent()':''}><option value=''>Choose…</option>${options.map(o=>`<option>${o}</option>`).join('')}</select></label>`}
+function dependent(){let t=$('at').value,v=$('av').value,f=$('af').value;let filter=$('eliminate').value==='on';let allowed=bank.filter(x=>!t||x.t===t);for(const o of $('av').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.v===o.value);o.hidden=o.disabled}if($('av').selectedOptions[0]?.disabled)$('av').value='';v=$('av').value;allowed=allowed.filter(x=>!v||x.v===v);for(const o of $('af').options){o.disabled=filter&&!!o.value&&!allowed.some(x=>x.f===o.value);o.hidden=o.disabled}if($('af').selectedOptions[0]?.disabled)$('af').value='';f=$('af').value;let previousForm=$('dependent').dataset.form; if(previousForm===f)return filterDetails();$('dependent').dataset.form=f;$('dependent').innerHTML=f&&f!=='Infinitive'?dropdown('g',!['Participle','Noun'].includes(f)?'Person':'Gender',!['Participle','Noun'].includes(f)?['1st','2nd','3rd']:genders)+dropdown('n','Number',['Singular','Plural'])+(['Participle','Noun'].includes(f)?dropdown('c','Case',cases):''):'';
+  filterDetails();
+}
+function filterDetails(){
+  if (!$('ag') || $('eliminate').value !== 'on') return;
+  let possible = bank;
+  for (const key of parseKeys) {
+    const field = $('a'+key);
+    if (!field) continue;
+    if (['g','n','c'].includes(key)) {
+      const values = new Set(possible.map(x=>x[key]));
+      for (const option of field.options) {
+        option.hidden = option.disabled = !!option.value && !values.has(option.value);
+      }
+      if (field.selectedOptions[0]?.disabled) field.value = '';
+    }
+    if (field.value) possible = possible.filter(x=>x[key]===field.value);
+  }
+}
+$('fields').addEventListener('change',event=>{
+  if (event.target.matches('#ag,#an')) filterDetails();
+  updateCheckLabel();
+  if(!locked) $('feedback').textContent='';
+});
+function closestParsing(answer, candidates){
+  const distance = x => parseKeys.filter(k => (answer[k] || '') !== (x[k] || '')).length;
+  return candidates.reduce((best, x) => distance(x) < distance(best) ? x : best);
+}
+function showCorrection(yours, correct){
+  $('feedback').replaceChildren('Your answer — ' + yours, document.createElement('br'), 'Correct answer — ' + correct);
+}
+function elementLabels(x){
+  return {t:'Tense',v:'Voice',f:'Form',g:['Participle','Noun'].includes(x.f)?'Gender':'Person',n:'Number',c:'Case'};
+}
+function gradeParsing(answers){
+  const keys=parseKeys;
+  const valid = requiredParsings();
+  answers = [...new Map(answers.map(x => [parseId(x), x])).values()];
+  const accepted=limitedParsings()?validFor(round[i]):valid;
+  const correct = a => accepted.some(x => parseId(x) === parseId(a));
+  const missing = answerMode === 'all'
+    ? valid.filter(x => !answers.some(a => parseId(x) === parseId(a))) : [];
+  const ok = answers.every(correct) && !missing.length;
+  if (ok) score++;
+  recordAnswer(ok);
+  record('Word: ' + round[i], ok);
+  record('Answer mode: ' + answerMode, ok);
+  if (missing.length) missed('Missing parsing');
+
+  // Pair wrong submissions with unmatched readings before counting omissions.
+  const unpaired = missing.slice();
+  const marks = new Map();
+  function assess(ref, answer){
+    const good = !!answer && parseId(ref) === parseId(answer);
+    // All-parsings mode can explicitly require readings from disabled categories.
+    if (answerMode === 'all' || (+$(ref.t + ref.f).value > 0 && enabledFamilies()(ref))) {
+      record('Group: ' + group(ref), good);
+      record('Form: ' + exact(ref), good);
+    }
+    const labels = elementLabels(ref);
+    for (const k of keys) {
+      if (!ref[k]) continue;
+      // Omitted readings only cost elements the learner did not supply.
+      if (!answer && answers.some(a => a[k] === ref[k])) continue;
+      const match = answer?.[k] === ref[k];
+      record('Element: ' + labels[k] + ' · ' + ref[k], match);
+      if (!match) missed(labels[k]);
+      const key = elementKey(ref,k);
+      marks.set(key, (marks.get(key) ?? true) && match);
+    }
+  }
+  for (const a of answers) {
+    const match = valid.find(x => parseId(x) === parseId(a));
+    if (!match && correct(a)) continue; // Valid optional readings carry no extra credit.
+    const ref = match || closestParsing(a, unpaired.length ? unpaired : valid);
+    if (!match && unpaired.length) unpaired.splice(unpaired.indexOf(ref), 1);
+    assess(ref, a);
+  }
+  for (const ref of unpaired) assess(ref, null);
+  for (const [key, match] of marks) record(key, match);
+  locked = true;
+  const feedback = $('feedback');
+  const describe = x => keys.map(k => x[k]).filter(Boolean).join(' · ');
+  if (ok) {
+    feedback.innerHTML = '<b style="color:green">Correct!</b><br>Valid parsings:';
+    for (const x of accepted) feedback.append(document.createElement('br'), describe(x));
+  } else {
+    const wrong = answers.filter(a => !correct(a));
+    const forms = wrong.map(a => {
+      const id = parseId(a);
+      const words = new Set(bank.filter(x => x.lemma === target.lemma && parseId(x) === id).map(x => x.w));
+      if (words.has(round[i])) return 'Outside enabled categories';
+      return [...words].join(' / ') || 'No matching form in the deck';
+    });
+    const expected = answerMode === 'all' ? valid : [closestParsing(wrong[0], valid)];
+    showCorrection(forms.join(' / ') || 'Incomplete parsing list', expected.map(describe).join(' / '));
+  }
+}
+function showHistory(){
+  const rows=stored('test26GreekHistory',[]);
+  const regular=rows.filter(r=>!r.retry);
+  const total=regular.reduce((sum,r)=>sum+r.total,0);
+  const hits=regular.reduce((sum,r)=>sum+r.score,0);
+  const summary=total ? `<p>Regular round accuracy — ${(100*hits/total).toFixed(1)}%</p>` : '';
+  $('history').innerHTML=rows.length ? summary+rows.map((r,j)=>
+    `<p>${r.retry?'Mistake practice':'Round'} ${j+1} · ${r.date||'—'} · ${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</p><div class=bar style="width:${r.score/r.total*100}%"></div>`
+  ).join('') : '<p>No completed rounds yet.</p>';
+}
+showHistory();
+
+$('showLiveStats').checked=prefs?.showLiveStats!==false;
+$('showLiveStats').addEventListener('change',()=>{let saved=stored('test26GreekPrefs',{});saved.showLiveStats=$('showLiveStats').checked;savePrefs(saved);updateLiveStats()});
+function updateLiveStats(){let show=$('showLiveStats').checked;$('accuracy').hidden=!show;$('liveStats').hidden=!show;if(!show)return;let n=i+(locked?1:0);let values=[['This round',n?Math.round(100*score/n)+'%':'—'],...Object.entries(snapshot()).map(([k,z])=>[k,z.p===null?'—':z.p.toFixed(1)+'%'])];$('liveStats').innerHTML=values.map(([k,v])=>`<div class="liveStat"><small>${k}</small><strong>${v}</strong></div>`).join('')}
+// Only aggregate the combined word and element records. Directional records
+// and per-card details account for most of a large practice history.
+function snapshot(){
+  const out = {};
+  for (const label of ['Overall accuracy','Tense','Voice','Form','Person','Gender','Number','Case'])
+    out[label] = {n:0, c:0, p:null};
+  for (const key in stats) {
+    let label;
+    if (key.startsWith('Word: ')) label = 'Overall accuracy';
+    else if (key.startsWith('Element: ')) label = key.slice(9, key.indexOf(' · ', 9));
+    else continue;
+    if (!Object.hasOwn(out, label)) continue;
+    out[label].n += stats[key].n;
+    out[label].c += stats[key].c;
+  }
+  for (const item of Object.values(out)) if (item.n) item.p = 100*item.c/item.n;
+  return out;
+}
+function streakLabel(){
+  return (retryRound?'Streak paused at ':'Streak ')+streak;
+}
+function showResults(){
+  $('resultScore').textContent=Math.round(100*score/round.length)+'%';
+  $('resultCount').textContent=score+' of '+round.length+' correct';
+  $('resultStreak').textContent=streakLabel()+' · Best '+bestStreak;
+  $('results').hidden=false;
+  $('results').scrollTop=0;
+  $('anotherRound').focus({preventScroll:true});
+}
+
+// Round progress
+function resetRoundProgress(){
+  roundChanges=[];
+  roundCorrect=[];
+}
+let total=25, mistakes=[], retryQueue=[], reverseOptions=[], reverseChoice='', bestStreak=0, streak=0;
+const colors=['#cf5555','#e89a45','#e4c44f','#83bc68','#247b48','#d1d5db'];
+const labels=['Struggling','Weak','Developing','Strong','Mastered','Unassessed'];
+const words=[...new Set(bank.map(x=>x.w))];
+function level(k, dir='combined'){
+  // Unassessed is index 5, so the minimum uses whichever directions have data.
+  if (dir === 'combined') return Math.min(level(k,'normal'), level(k,'reverse'));
+  const p = directionScore(k, dir);
+  if (p < 0) return 5;
+  return p===1 ? 4 : p>=.8 ? 3 : p>=.6 ? 2 : p>=.4 ? 1 : 0;
+}
+// Keep each layer mounted so an update can continue from its current position.
+function paintMastery(host, keys, dir){
+  let track = host.querySelector('.thermometer');
+  if (!track) {
+    track = document.createElement('div');
+    track.className = 'masterbar thermometer';
+    track.setAttribute('role', 'img');
+    host.append(track, document.createElement('small'));
+    colors.forEach((color, j) => {
+      const layer = document.createElement('span');
+      layer.style.background = color;
+      layer.style.zIndex = colors.length - j;
+      track.append(layer);
+    });
+  }
+  const counts = colors.map(() => 0);
+  for (const key of keys) counts[level(key, dir)]++;
+  // Each rounded right edge marks a cumulative percentage. Earlier colours
+  // cover the left side of later ones, even when a band is only a pixel wide.
+  let end = 0;
+  counts.forEach((count, j) => {
+    end += count;
+    const layer = track.children[j];
+    layer.title = labels[j] + ': ' + count;
+    layer.style.transform = 'translateX(' + (100 * end / (keys.length || 1) - 100) + '%)';
+  });
+  track.setAttribute('aria-label', Array.from(track.children, layer => layer.title).join(', '));
+  track.nextElementSibling.textContent = counts[4] + '/' + keys.length + ' mastered';
+}
+function activeWords(){return [...new Set(activeBank().map(x=>x.w))]}
+function wordKeys(ws){return [...new Set(ws)].map(w=>'Word: '+w)}
+function mastery(){
+  const keys = wordKeys(activeWords());
+  const dir = $('direction').value;
+  $('studyMaster').hidden = !$('showLiveStats').checked;
+  for (const id of ['homeMaster','studyMaster','resultMaster']) {
+    const host = $(id);
+    if (!host.querySelector('b')) host.innerHTML = '<b>Deck mastery</b>';
+    paintMastery(host, keys, dir === 'mixed' ? 'combined' : dir);
+  }
+}
+function elementKey(x,k){return 'Card element: '+x.w+' | '+k+' | '+x[k]}
+const voices = ['Active','Middle','Passive','Middle/Passive','First declension','Second declension','Third declension'];
+const elementGroups=[['Tense','t',tenses],['Form','f',forms],['Voice','v',voices],['Person','g',['1st','2nd','3rd']],['Gender','g',genders],['Number','n',['Singular','Plural']],['Case','c',cases]];
+function showStats(){
+  if ($('statistics').hidden) return;
+  const dir = $('statsDirection').value;
+  const prefix = dir + ' | ';
+  const data = dir === 'combined' ? stats : Object.fromEntries(
+    Object.entries(stats).filter(([key]) => key.startsWith(prefix))
+      .map(([key,value]) => [key.slice(prefix.length),value]));
+  renderPerformance(data);
+  renderMasteryStats(dir);
+  mastery();
+}
+// Statistics rows follow bank order within the selected verb families.
+function showAttempts(card, key, dir){
+  const panel = card.querySelector('.attempts');
+  panel.innerHTML = dir === 'combined'
+    ? attemptHistory(key, 'normal', 'Normal · Parsing — ') +
+      attemptHistory(key, 'reverse', 'Reverse · Multiple choice — ')
+    : attemptHistory(key, dir);
+}
+function attemptHistory(key, dir, prefix = ''){
+  const record = stats[dir + ' | ' + key];
+  const recent = record?.recent?.slice(-10) || [];
+  if (!recent.length) {
+    return `<div class="attemptSummary"><strong>${prefix}${record?.n ? 'No recent results saved.' : 'No attempts in this view yet.'}</strong></div>`;
+  }
+  const correct = recent.filter(Boolean).length;
+  return `<div class="attemptSummary"><strong>${prefix}${correct} of ${recent.length} correct</strong>
+    <small>Oldest → Newest</small></div>
+    <ol aria-label="${prefix}Last ${recent.length} attempts">${recent.map((ok, index) => {
+      const label = 'Attempt ' + (index + 1) + (ok ? ' correct' : ' incorrect');
+      return `<li class="${ok ? '' : 'miss'}" aria-label="${label}" title="${label}">${ok ? '✓' : '✕'}</li>`;
+    }).join('')}</ol>`;
+}
+const masteryRows = [];
+function renderMasteryStats(dir){
+  const panel = $('masteryStats');
+  // Disabled families must not dilute existing mastery percentages.
+  const families = [...categories.map(o=>+$(o.k).value>0),...studyFilters.map(box=>box.checked),+$('omega').value>0,+$('mi').value>0,...miVerbs.map((_,i)=>$('verb'+i).checked)].join(',');
+  if (panel.dataset.families!==families) {
+    panel.dataset.families=families;
+    masteryRows.length=0;
+    const visibleBank=activeBank();
+    function bar(keys){
+      masteryRows.push(keys);
+      return '<div class="masteryRow"></div>';
+    }
+    let html='<p class="muted">Mastery covers the selected deck. Performance below includes all practice in this view. Colours reflect up to your last ten attempts per direction, starting with the first. Combined mastery uses the direction you have tried, then the weaker of the two once you have tried both. Earlier mixed history remains in cumulative accuracy only.</p><h3>Deck mastery</h3>'+bar(() => wordKeys(activeWords()))+'<div class="legend">'+labels.map((l,j)=>`<span><i style="background:${colors[j]}"></i>${l}</span>`).join('')+'</div>';
+    for (const [label,k,values] of elementGroups) {
+      const rows=values.map(v=>{
+        const keys=[...new Set(visibleBank.filter(x=>x[k]===v).map(x=>elementKey(x,k)))];
+        return keys.length ? '<p>'+v+'</p>'+bar(keys) : '';
+      }).join('');
+      if (rows) html+='<h3>'+label+' mastery</h3>'+rows;
+    }
+    if (visibleBank.length) html+='<h3>Tense and form mastery</h3><p class="muted">These bars track spellings. A spelling can appear in several categories even if you have practised only one reading.</p>';
+    for (const o of categories) {
+      const keys=wordKeys(visibleBank.filter(x=>x.t===o.t && x.f===o.f).map(x=>x.w));
+      if (keys.length) html+='<p>'+o.t+' · '+o.f+'</p>'+bar(keys);
+    }
+    if (visibleBank.some(x=>x.f!=='Noun')) html += '<h3>Verb mastery</h3>';
+    for(const lemma of [undefined,...miVerbs.map(v=>v[0])]){
+      const forms=visibleBank.filter(x=>x.f!=='Noun' && x.lemma===lemma);
+      if (forms.length) html+='<p>'+(lemma||'λύω')+'</p>'+bar(wordKeys(forms.map(x=>x.w)));
+    }
+    html += '<details class="cardList"><summary>Individual cards</summary></details>';
+    panel.innerHTML = html;
+    const list = panel.querySelector('.cardList');
+    const cards=[...new Set(visibleBank.map(x=>x.w))];
+    let shown=0;
+    function appendCards(){
+        list.querySelector('button')?.remove();
+        const batch=cards.slice(shown,shown+100);
+        shown+=batch.length;
+        list.insertAdjacentHTML('beforeend', batch.map(word =>
+          `<details class="cardEntry"><summary>${word}
+           ${bar(['Word: '+word])}</summary><div class="attempts"></div></details>`).join(''));
+        if(shown<cards.length){
+          const more=document.createElement('button');
+          more.className='secondary';
+          more.textContent='Show more cards ('+shown+' of '+cards.length+')';
+          more.onclick=appendCards;
+          list.append(more);
+        }
+        renderMasteryStats($('statsDirection').value);
+    }
+    list.ontoggle=()=>{
+      if(!list.open)return;
+      if(!shown)appendCards();
+      else renderMasteryStats($('statsDirection').value);
+    };
+  }
+  panel.querySelectorAll('.masteryRow').forEach((host, index) => {
+    if (host.closest('.cardList:not([open])')) return;
+    const keys = masteryRows[index];
+    paintMastery(host, typeof keys === 'function' ? keys() : keys, dir);
+    const card = host.closest('.cardEntry');
+    if (card) {
+      card.ontoggle = () => { if (card.open) showAttempts(card, keys[0], dir); };
+      if (card.open) showAttempts(card, keys[0], dir);
+    }
+  });
+}
+// The quiz reads the hidden settings controls. Swap them only while resuming
+// a round, without firing change events or overwriting the user's preferences.
+let nextRoundSettings = null;
+function roundSettings(){
+  return Object.fromEntries([...$('settings').querySelectorAll('select[id],input[type=checkbox][id]')]
+    .map(control => [control.id, control.type === 'checkbox' ? control.checked : control.value]));
+}
+function applyRoundSettings(values){
+  for (const id of Object.keys(roundSettings())) {
+    if (!Object.hasOwn(values, id)) continue;
+    const control = $(id);
+    if (control.type === 'checkbox') control.checked = values[id];
+    else control.value = values[id];
+  }
+  syncFamilies();
+}
+function resumeSettings(saved){
+  nextRoundSettings = roundSettings();
+  // Older rounds included all declensions and voices.
+  for (const box of studyFilters) box.checked=true;
+  $('enabledOnly').checked = false; // legacy rounds required all categories
+  // Pre-family v26 rounds contain only regular verbs and nouns.
+  if (saved.settings?.mi === undefined) {
+    $('omega').value='1';
+    $('mi').value='0';
+    syncFamilies();
+  }
+  if (saved.settings) {
+    applyRoundSettings(saved.settings);
+    return;
+  }
+  // Older saves only recorded the enabled pool, length and current answer mode.
+  const enabled = new Set(saved.pool.map(o => o.k));
+  for (const {k} of categories) $(k).value = enabled.has(k) ? (+$(k).value || 1) : 0;
+  if ([10,25,50,100].includes(saved.total)) $('count').value = saved.total;
+  if (saved.answerMode === 'reverse' && $('direction').value === 'normal') $('direction').value = 'reverse';
+  if (saved.answerMode !== 'reverse') {
+    if ($('direction').value === 'reverse') $('direction').value = 'normal';
+    if (!+$('weight_any').value && !+$('weight_all').value) $('weight_'+saved.answerMode).value = 1;
+  }
+}
+// The single resume slot follows the tab that most recently started or resumed it.
+let owner, roundId, restoring = false;
+let retryRound=false, roundCredited=false;
+function claimRound(saved){
+  if (!recover() || blocked()) return false;
+  roundCredited=false;
+  // Earlier saves did not mark retries explicitly.
+  retryRound=saved?.retryRound ?? (!!saved?.retryQueue?.length ||
+    (!!saved?.settings?.count && saved.total!==Number(saved.settings.count)));
+  owner = crypto.randomUUID();
+  roundId = saved?.roundId || crypto.randomUUID();
+  try { testStore.setItem('test26GreekRoundOwner26',owner); } catch {warnSave(); return false}
+  $('roundNotice').textContent = '';
+  stats = readStats();
+  return true;
+}
+function checkRoundOwner(){
+  if (!owner || $('quiz').hidden) return false;
+  if (owner === testStore.getItem('test26GreekRoundOwner26')) return true;
+  if ($('leaveDialog').open) $('leaveDialog').close();
+  if ($('replay').open && $('cabinet').hidden) $('replay').close();
+  returnHome();
+  $('roundNotice').textContent = testStore.getItem('test26GreekRoundOwner26')
+    ? 'Practice continued in another tab. Resume here to take over.' : 'The saved round has ended.';
+  $('resume').hidden = !testStore.getItem('test26GreekResume22');
+  return false;
+}
+function roundSnapshot(){
+  return JSON.stringify({roundId,retryRound,settings:roundSettings(),roundChanges,roundCorrect,
+    round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,
+    reverseChoice,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak});
+}
+function saveRound(){
+  if(roundCredited || restoring || !round.length || i>=total || !checkRoundOwner() || !recover())return;
+  try {
+    testStore.setItem('test26GreekResume22',roundSnapshot());
+    if (!outstanding && !changedKeys.size && !blocked()) saveFailed=false;
+  }
+  catch {warnSave()}
+}
+function pauseRound(){if(roundCredited)return;saveRound();$('resume').hidden=false}
+function clearPause(){$('resume').hidden=true}
+function addQuestion(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{selectCard();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;const same=bank.filter(x=>x.lemma===target.lemma);
+const id=parseId(target);
+const valid=new Set(same.filter(x=>x.t===target.t && x.f===target.f && parseId(x)===id).map(x=>x.w));
+const distractors=[...new Set(same.map(x=>x.w))].filter(w=>!valid.has(w));
+const nearby=[...new Set(same.filter(x=>x.t===target.t && x.f===target.f && !valid.has(x.w)).map(x=>x.w))];
+let opts=[correct];while(opts.length<4){let candidates=nearby.filter(w=>!opts.includes(w));if(!candidates.length)candidates=distractors.filter(w=>!opts.includes(w));opts.push(pick(candidates,()=>1))}
+  // Fisher-Yates gives each answer an equal chance at every position.
+  for (let k = opts.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [opts[k], opts[j]] = [opts[j], opts[k]];
+  }
+  reverseOptions = opts;
+}};
+function render(){
+  locked = false;
+  submitted = [];
+  const reverse = answerMode === 'reverse';
+  $('feedback').textContent = '';
+  $('check').hidden = false;
+  $('next').hidden = true;
+  $('addParse').hidden = answerMode !== 'all';
+  $('accuracy').textContent = (i ? Math.round(score/i*100)+'% correct' : 'No answers yet') + ' · ' + streakLabel();
+  $('progress').textContent = `Question ${i+1}/${total}`;
+  if (reverse) {
+    $('promptText').textContent = exact(target) + (target.f === 'Noun' ? ' · ' + nounLemma(target) : target.lemma ? '' : ' · λύω');
+    $('requirement').textContent = 'Choose the matching Greek form.';
+    $('fields').innerHTML = reverseOptions.map((w,j)=>`<button class="secondary reverseOption" aria-pressed="false" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');
+  } else {
+    $('promptText').textContent = round[i];
+    $('requirement').textContent = limitedParsings() ? 'Identify all parsings matching your settings.'
+      : answerMode === 'all' ? 'Identify all valid parsings in this deck.' : 'Give any one valid parsing.';
+    $('fields').innerHTML = dropdown('t','Tense / nominal',tenses) +
+      dropdown('v','Voice / declension',voices) + dropdown('f','Form',forms) + '<div id=dependent></div>';
+    dependent();
+  }
+  showAdded();
+  paintPrompt(currentCardLevel(), false);
+  $('feedback').parentElement.style.setProperty('--lines', reverse ? 1 : 2 + requiredParsings().length);
+  drawRoundProgress(i);
+  updateLiveStats();
+  mastery();
+  saveRound();
+}
+function chooseReverse(j){if(locked)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('chosen',j===k);b.setAttribute('aria-pressed',String(j===k))});saveRound()}
+// Each entry describes one answer, even when the same word appears again.
+let roundChanges = [], roundCorrect = [];
+const changeBands = [
+  ['New', '#3478bb'], ['Improved', '#218155'], ['Declined', '#c44747'],
+  ['Same', '#000000'], ['Completed', '#475569']
+];
+function currentCardLevel(){
+  const dir = $('direction').value;
+  return level('Word: ' + round[i], dir === 'mixed' ? 'combined' : dir);
+}
+function paintPrompt(band, graded){
+  const prompt = $('word');
+  const panel = $('quiz');
+  panel.classList.toggle('graded', graded);
+  if (!$('showLiveStats').checked) {
+    panel.style.removeProperty('--mastery');
+    delete panel.dataset.mastery;
+    prompt.removeAttribute('title');
+    prompt.removeAttribute('aria-description');
+    return;
+  }
+  panel.style.setProperty('--mastery', colors[band]);
+  panel.dataset.mastery = labels[band];
+  prompt.title = 'Card mastery · ' + labels[band];
+  prompt.setAttribute('aria-description', prompt.title);
+}
+function drawRoundProgress(done){
+  const track = $('roundProgress');
+  const key = $('roundKey');
+  const show = $('showLiveStats').checked;
+  const counts = changeBands.map(() => 0);
+  const cells = [];
+  for (let j = 0; j < total; j++){
+    const cell = document.createElement('span');
+    if (j < done){
+      // Older saves have no per-answer record. Avoid guessing their changes.
+      const band = show ? (roundChanges[j] ?? 4) : 0;
+      const [label, color] = changeBands[band];
+      counts[band]++;
+      cell.style.setProperty('--band', color);
+      cell.title = 'Question ' + (j+1) + ' · ' + (show ? label : 'Completed');
+      const correct = roundCorrect[j];
+      if (show && typeof correct === 'boolean') {
+        cell.title += correct ? ' · Correct' : ' · Incorrect';
+        const path = correct ? 'M2 6.5 4.8 9.3 10 3' : 'M3 3 9 9 M9 3 3 9';
+        cell.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true" fill="none"
+          stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="${path}"/></svg>`;
+      }
+      if (j === i && locked) cell.className = 'filled';
+    }
+    cells.push(cell);
+  }
+  track.replaceChildren(...cells);
+  track.setAttribute('aria-label', done + ' of ' + total + ' questions completed');
+  key.replaceChildren();
+  if (!show) return;
+  changeBands.forEach(([label,color], index) => {
+    if (index === 4 && !counts[index]) return;
+    const item = document.createElement('span');
+    item.style.setProperty('--band', color);
+    item.textContent = label + ' ' + counts[index];
+    key.append(item);
+  });
+}
+function showGradedProgress(){
+  $('fields').querySelectorAll('select,button').forEach(b=>b.disabled=true);
+  $('added').querySelectorAll('button').forEach(b=>b.disabled=true);
+  $('check').hidden=true;
+  $('addParse').hidden=true;
+  $('next').hidden=false;
+  $('next').textContent=i===total-1?'View results':'Next question';
+  drawRoundProgress(i+1);
+  $('accuracy').textContent=Math.round(score/(i+1)*100)+'% correct · '+streakLabel();
+  updateLiveStats();
+}
+function grade(){
+  if (locked || !checkRoundOwner()) return;
+  // Grade immediately from the selected answers.
+  const answers = submitted.slice();
+  const choice = reverseChoice;
+  if (answerMode === 'reverse') {
+    if (!choice) { $('feedback').textContent='Choose a form first.'; return; }
+  } else {
+    const fields = readParse();
+    if (complete(fields)) answers.push(fields);
+    else if (!answers.length || parseKeys.some(k=>fields[k])) {
+      $('feedback').textContent='Complete every field.';
+      return;
+    }
+  }
+  const question=roundId+'/'+i;
+  return serialStudy(()=>{
+    if (!$('quiz').hidden && question===roundId+'/'+i) gradeAnswer(answers,choice);
+  });
+}
+// A single reading must account for all credited fields of an ambiguous choice.
+function recordChoiceElements(choice, ok){
+  const readings = ok ? [target] : bank.filter(x => x.w === choice && x.lemma === target.lemma);
+  const reading = readings.length ? closestParsing(target, readings) : null;
+  const labels = elementLabels(target);
+  for (const k of parseKeys) {
+    if (!target[k]) continue;
+    const matched = reading?.[k] === target[k];
+    record(elementKey(target,k), matched);
+    record('Element: '+labels[k]+' · '+target[k], matched);
+  }
+}
+// Combine only readings that agree on every preceding field. This keeps
+// e.g. masculine accusative distinct from neuter nominative/accusative.
+function compactReadings(readings, sharedLemma){
+  const short={Masculine:'Masc.',Feminine:'Fem.',Neuter:'Neut.',Nominative:'Nom.',
+    Genitive:'Gen.',Dative:'Dat.',Accusative:'Acc.',Singular:'Sing.',Plural:'Pl.'};
+  const groups=new Map();
+  for (const x of readings){
+    const heading=[!sharedLemma && family(x)==='mi' && x.lemma,x.t,x.v,x.f].filter(Boolean).join(' ');
+    if (!groups.has(heading)) groups.set(heading,[]);
+    groups.get(heading).push(x);
+  }
+  return [...groups].map(([heading,rows])=>{
+    if (rows.length===1) {
+      const {g,n,c}=rows[0];
+      return [heading,[g,n,c].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    }
+    const details=new Map();
+    const commonNumber=rows.every(x=>x.n===rows[0].n);
+    const label=value=>rows.length>1 ? short[value] || value : value;
+    for (const x of rows){
+      const key=[label(x.g),commonNumber?'':label(x.n)].filter(Boolean).join(' ');
+      if (!details.has(key)) details.set(key,[]);
+      if (x.c) details.get(key).push(label(x.c));
+    }
+    const variants=[...details].map(([key,cases])=>[key,cases.join(' & ')].filter(Boolean).join(' '));
+    return [heading,commonNumber && rows[0].n,variants.join(' / ')].filter(Boolean).join(' · ');
+  }).join('  |  ');
+}
+function choiceComparison(choice){
+  const table=document.createElement('table');
+  table.className='choiceComparison';
+  table.setAttribute('aria-label','Answer comparison');
+  for (const [label,word] of [['Yours',choice],['Correct',target.w]]){
+    const row=table.insertRow();
+    const title=document.createElement('th');
+    title.scope='row';
+    title.textContent=label;
+    row.append(title);
+    const greek=row.insertCell();
+    greek.textContent=word;
+    const readings=[...new Map(bank.filter(x=>x.w===word).map(x=>[exact(x),x])).values()];
+    // Put the requested parsing first even when the correct form is ambiguous.
+    if (word===target.w) readings.sort((a,b)=>Number(parseId(b)===parseId(target))-Number(parseId(a)===parseId(target)));
+    const cell=row.insertCell();
+    const sharedLemma=readings.length && family(readings[0])==='mi' &&
+      readings.every(x=>x.lemma===readings[0].lemma) && readings[0].lemma;
+    if (sharedLemma) {
+      const lemma=document.createElement('small');
+      lemma.textContent=sharedLemma;
+      greek.append(lemma);
+    }
+    const text=compactReadings(readings,sharedLemma);
+    cell.textContent=text;
+    if (text.length>80) {
+      const brief={Present:'Pres.',Future:'Fut.',Aorist:'Aor.',Active:'Act.',Middle:'Mid.',
+        Passive:'Pass.',Indicative:'Ind.',Subjunctive:'Subj.',Imperative:'Impv.',
+        Infinitive:'Inf.',Optative:'Opt.',Participle:'Part.',Singular:'Sg.',Plural:'Pl.'};
+      const full=document.createElement('span'), compact=document.createElement('span');
+      full.textContent=text;
+      compact.textContent=text.replace(/[A-Za-z]+/g,word=>brief[word] || word);
+      cell.replaceChildren(full,compact);
+    }
+    cell.setAttribute('aria-label',readings.map(exact).join(' / '));
+  }
+  return table;
+}
+function showChoiceFeedback(ok, choice){
+  const feedback = $('feedback');
+  if (ok) {
+    feedback.textContent = 'Correct!';
+    return;
+  }
+  feedback.replaceChildren(choiceComparison(choice));
+}
+function gradeAnswer(answers,choice){
+  if (locked || !checkRoundOwner() || !recover() || blocked()) return false;
+  const answerId = roundId + '/' + i;
+  if (stats._clock?.lastAnswer === answerId) {
+    $('feedback').textContent='This question has already been graded in another tab.';
+    return false;
+  }
+  const previousLevel = currentCardLevel();
+  const prior = score;
+  if (answerMode === 'reverse') {
+    const ok = choice === target.w;
+    if (ok) score++;
+    recordAnswer(ok);
+    record('Word: ' + target.w, ok);
+    record('Group: ' + group(target), ok);
+    record('Form: ' + exact(target), ok);
+    record('Answer mode: reverse', ok);
+    recordChoiceElements(choice, ok);
+    locked = true;
+    showChoiceFeedback(ok, choice);
+  } else {
+    gradeParsing(answers);
+  }
+  if (score === prior) mistakes.push({w:round[i],target,mode:answerMode});
+  const nextLevel = currentCardLevel();
+  paintPrompt(nextLevel, true);
+  roundCorrect[i] = score > prior;
+  roundChanges[i] = previousLevel === 5 ? 0 : nextLevel > previousLevel ? 1 : nextLevel < previousLevel ? 2 : 3;
+  showGradedProgress();mastery();
+  persistGrade();
+}
+function persistGrade(){
+  const stage={};
+  const writes={[pendingKey]:pendingChanges()};
+  const awards=trophies.answer(stage) || [];
+  if (i+1===total) {
+    awards.push(...(trophies.complete(stage) || []));
+    const history=stored('test26GreekHistory',[]);
+    history.push({score,total:round.length,retry:retryRound,date:new Date().toLocaleDateString()});
+    writes.test26GreekHistory=JSON.stringify(history.slice(-10));
+    writes.test26GreekResume22=null;
+    roundCredited=true;
+    clearPause();
+  } else writes.test26GreekResume22=roundSnapshot();
+  if (stage.data) writes[trophies.storageKey]=JSON.stringify(stage.data);
+  if (commitGrade(writes)) trophies.notify(awards);
+}
+function advance(){
+  if (!locked || i>=total || !checkRoundOwner() || !recover()) return;
+  if (i+1<total) {i++;addQuestion();render();return}
+  if (!roundCredited) persistGrade();
+  if (roundCredited && !saveFailed) finishRound();
+}
+function finishRound(){
+  i++;
+  $('quiz').hidden=true;
+  showHistory();
+  showResults();
+  trophies.finish();
+  $('retry').hidden=!mistakes.length;
+  mastery();
+}
+function retryMistakes(){
+  if (!recover()) return;
+  if (owner!==testStore.getItem('test26GreekRoundOwner26') || !mistakes.length) {
+    returnHome();
+    $('roundNotice').textContent='Progress changed. Start a new round.';
+    return;
+  }
+  if (testStore.getItem('test26GreekResume22')) {
+    returnHome();
+    $('resume').hidden=false;
+    $('err').textContent='Finish the round already in progress before practising mistakes.';
+    return;
+  }
+  if (!claimRound()) return;
+  retryRound=true;retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();resetRoundProgress();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
+function resumeRound(){
+  if (!recover()) return;
+  const r=stored('test26GreekResume22',null);
+  if (!r || !claimRound(r)) return;
+  restoring=true;
+  try {
+    resumeSettings(r);
+    $('accuracy').hidden=!$('showLiveStats').checked;
+    clearPause();
+    ({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice}=r);
+    restoreStreak(r);
+    roundChanges=r.roundChanges||[];
+    roundCorrect=r.roundCorrect||[];
+    const choice=reverseChoice;
+    closePanels();
+    $('home').hidden=true;
+    $('quiz').hidden=false;
+    render();
+    submitted=r.submitted||[];
+    showAdded();
+    if(answerMode==='reverse'){
+      if(choice)chooseReverse(reverseOptions.indexOf(choice));
+    } else {
+      for(const k of parseKeys){
+        if($('a'+k))$('a'+k).value=r.fields?.[k]||'';
+        if(['t','v','f'].includes(k))dependent();
+      }
+      if(!r.locked)filterDetails();
+      updateCheckLabel();
+    }
+    locked=r.locked;
+    // Older builds could checkpoint a grade without updating the resume slot.
+    if (!locked && stats._clock?.lastAnswer===roundId+'/'+i){
+      const ok=stats['Word: '+round[i]]?.recent?.at(-1);
+      if (ok==null) throw Error('Missing grade');
+      locked=true;
+      if (ok) score++;
+      else mistakes.push({w:round[i],target,mode:answerMode});
+      roundCorrect[i]=!!ok;
+      roundChanges[i]=3;
+      $('feedback').textContent=ok?'Correct. Saved answer restored.':'Incorrect. Saved answer restored.';
+    } else if (locked) {
+      const template=document.createElement('template');
+      template.innerHTML=r.feedback||'';
+      for (const el of template.content.querySelectorAll('*')){
+        if (!['B','BR','DIV','SPAN','STRONG','SMALL','P','TABLE','TBODY','TR','TH','TD'].includes(el.tagName)) el.replaceWith(el.textContent);
+        else for (const attr of [...el.attributes]) if (attr.name!=='class') el.removeAttribute(attr.name);
+      }
+      $('feedback').replaceChildren(template.content);
+    }
+    if(locked)showGradedProgress();
+  } finally {restoring=false}
+  if (locked && i+1===total) persistGrade();
+  else saveRound();
+}
+function exportStats(){
+  if (blocked()) return rawCopy();
+  const pending=outstanding && JSON.parse(outstanding.raw).writes;
+  let data;
+  try {
+    data = {version:24, unfinished:unfinishedRegularRound(), stats, history:stored('test26GreekHistory',[]), trophies:trophies.backup()};
+    if (pending?.test26GreekTrophies26) data.trophies=trophies.backup(JSON.parse(pending.test26GreekTrophies26));
+    if (pending?.test26GreekHistory) data.history=JSON.parse(pending.test26GreekHistory);
+  } catch {
+    alert('Could not read all progress. No backup was created.');
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='greek-test-stats.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function validBackup(data){
+  const count = x => Number.isSafeInteger(x) && x >= 0;
+  const object = x => x && typeof x === 'object' && !Array.isArray(x);
+  const safeText = x => typeof x === 'string' && !/[<>]/.test(x);
+  if (!object(data) || ![22,23,24].includes(data.version) || !object(data.stats) || !Array.isArray(data.history)) return false;
+  if ('unfinished' in data && typeof data.unfinished!=='boolean') return false;
+  if (data.version === 24 && !trophies.valid(data.trophies)) return false;
+  for (const [key, row] of Object.entries(data.stats)) {
+    if (!safeText(key) || !object(row) || !count(row.n)) return false;
+    for (const field of ['turn','streak','bestStreak']) {
+      if (field in row && !count(row[field])) return false;
+    }
+    if (key === '_clock') {
+      const current=row.streak ?? 0, best=row.bestStreak ?? current;
+      if (current>best || best>row.n) return false;
+      continue;
+    }
+    if (!count(row.c) || row.c > row.n) return false;
+    if ('recent' in row) {
+      if (!Array.isArray(row.recent) || row.recent.length > row.n ||
+          row.recent.some(x => ![0,1,true,false].includes(x))) return false;
+      const hits = row.recent.filter(Boolean).length;
+      if (hits > row.c || row.recent.length - hits > row.n - row.c) return false;
+    }
+    if ('misses' in row && (!object(row.misses) ||
+        Object.entries(row.misses).some(([label,n]) => !safeText(label) || !count(n)))) return false;
+  }
+  return data.history.every(r => object(r) && count(r.score) && count(r.total) &&
+    r.total > 0 && r.score <= r.total && (!('retry' in r) || typeof r.retry==='boolean') && (!('date' in r) || safeText(r.date)));
+}
+async function importStats(file){
+  if (!file) return;
+  progressOperations++;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!validBackup(data)) {
+      alert('Invalid statistics backup. No changes were made.');
+      return;
+    }
+    for (const row of Object.values(data.stats)) if (row.recent?.length>10) row.recent=row.recent.slice(-10);
+    const includesAwards = data.version === 24;
+    if (damaged.has('test26GreekTrophies26') && !includesAwards) {
+      alert('Restore a backup containing trophies to repair the unreadable trophy record.');
+      return;
+    }
+    if (blocked() && !confirm('Some browser records are unreadable. Download a recovery copy first. Replace the damaged records with this backup?')) return;
+    const message = includesAwards
+      ? 'Replace statistics, round history, trophies and trophy progress with this backup? Newer local progress will be lost.'
+      : 'Replace statistics and round history? This older backup keeps your earned trophies.';
+    const unfinished = data.unfinished === true || unfinishedRegularRound();
+    const resetRun = unfinished || !includesAwards;
+    const warning = (unfinished ? ' Unfinished rounds cannot be transferred.' : '') +
+      (!includesAwards ? ' This backup has no trophy records.' : '') +
+      (resetRun ? ' Current study and trophy streaks will reset to zero. Your best streak in the backup is kept.' : '');
+    if (!confirm(message + warning)) return;
+    await withProgressLock(()=>serialStudy(()=>{
+      if (!unfinished && unfinishedRegularRound()) {
+        alert('A round started in another tab. Please review the import again.');
+        return;
+      }
+      const rounds = data.history.slice(-10);
+      const clock=data.stats._clock;
+      if (resetRun && clock) {
+        clock.bestStreak=Math.max(clock.bestStreak ?? 0,clock.streak ?? 0);
+        clock.streak=0;
+      }
+      const writes={...replacementWrites(),test26GreekHistory:JSON.stringify(rounds),test26GreekAdaptiveV2:JSON.stringify(data.stats)};
+      if (includesAwards) {
+        const awards=trophies.backup(data.trophies);
+        awards.run=resetRun ? 0 : Math.min(awards.run,clock?.streak ?? 0);
+        writes[trophies.storageKey]=JSON.stringify(awards);
+      } else Object.assign(writes,resetTrophyRun());
+      replaceProgress(writes);
+    }));
+  } catch (error) {
+    alert('Could not import this backup.');
+  } finally { progressOperations--; }
+}
+$('direction').value=testStore.getItem('test26GreekDirection')||'normal';$('direction').onchange=()=>testStore.setItem('test26GreekDirection',$('direction').value);$('resume').hidden=!testStore.getItem('test26GreekResume22');$('fields').addEventListener('change',saveRound);
+// Greek input produces Greek characters, but the parsing labels are English.
+// Match physical QWERTY keys and leave native English type-ahead alone.
+// Some keyboards supply a Greek character without a physical key code.
+const test26GreekKeys = new Map([...'ςερτυθιοπασδφγηξκλζχψωβνμ'].map((ch,i)=>[ch,'wertyuiopasdfghjklzxcvbnm'[i]]));
+let parsePrefix='', lastLetterTime=0;
+$('fields').addEventListener('pointerdown',()=>{ parsePrefix=''; });
+$('fields').addEventListener('focusout',()=>{ parsePrefix=''; });
+$('fields').addEventListener('keydown', e=>{
+  const field=e.target;
+  if (locked || !field.matches('select:enabled') || e.ctrlKey || e.metaKey ||
+      e.altKey || e.isComposing || e.defaultPrevented) return;
+  if (!/^\p{Script=Greek}$/u.test(e.key)) {
+    parsePrefix='';
+    return;
+  }
+  const letter=/^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase()
+    : test26GreekKeys.get(e.key.toLowerCase().normalize('NFD')[0]);
+  if (!letter) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  const now=performance.now();
+  if (now-lastLetterTime>1000) parsePrefix='';
+  lastLetterTime=now;
+  const options=[...field.options].filter(o=>o.value && !o.disabled && !o.hidden);
+  const matches=prefix=>options.filter(o=>o.label.toLowerCase().startsWith(prefix));
+  const longer=parsePrefix && parsePrefix!==letter ? matches(parsePrefix+letter) : [];
+  let next;
+  if (longer.length) {
+    parsePrefix+=letter;
+    next=longer[0];
+  } else {
+    parsePrefix=letter;
+    const choices=matches(letter);
+    next=choices.find(o=>o.index>field.selectedIndex) || choices[0];
+  }
+  if (!next || next.selected) return;
+  field.selectedIndex=next.index;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.dispatchEvent(new Event('change',{bubbles:true}));
+});
+
+function studyShortcutAllowed(e){
+  return !$('quiz').hidden && $('cabinet').hidden && !document.querySelector('dialog[open]') &&
+    !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing;
+}
+function confirmStudy(){
+  if (locked) advance();
+  else grade();
+}
+// Cancel autoscroll on press. Act only once, on the completed wheel click.
+document.addEventListener('mousedown', e=>{
+  if (e.button===1 && studyShortcutAllowed(e)) e.preventDefault();
+});
+document.addEventListener('auxclick', e=>{
+  if (e.button!==1 || !studyShortcutAllowed(e)) return;
+  e.preventDefault();
+  confirmStudy();
+});
+document.addEventListener('keydown', e => {
+  if (!studyShortcutAllowed(e)) return;
+  const confirm = e.key === 'Enter' || e.key === ' ';
+  if (confirm && e.repeat) { e.preventDefault(); return; }
+  const focus = document.activeElement;
+  // Leave incomplete fields and open menus to the browser's dropdown controls.
+  if (confirm && focus.matches('#fields select')) {
+    if (CSS.supports('selector(select:open)') && focus.matches(':open')) return;
+    const fields = readParse();
+    const addedOnly = submitted.length && !parseKeys.some(k => fields[k]);
+    if (!locked && !complete(fields) && !addedOnly) return;
+  } else if (confirm && focus.matches('select, input, button:not(.reverseOption.chosen)')) {
+    return;
+  }
+  if (confirm) {
+    e.preventDefault();
+    confirmStudy();
+  } else if (!e.repeat && answerMode === 'reverse' && !locked && /^[1-4]$/.test(e.key)) {
+    e.preventDefault();
+    chooseReverse(+e.key - 1);
+    // Enter/Space must follow the number selection even after a mouse click.
+    $('fields').querySelector('.chosen')?.focus({preventScroll:true});
+  }
+});
+// All choices are saved as they change. Never write an old snapshot on tab close.
+window.addEventListener('pageshow',checkRoundOwner);
+mastery();
+
+// Achievement progress is independent of learning records and never seeded from them.
+const trophies = (() => {
+  const storageKey = 'test26GreekTrophies26';
+  const tiers = [
+    ['Bronze','#ffdfae','#cf824c','#73391f','#622d20'],
+    ['Silver','#ffffff','#abbfd6','#516a87','#234061'],
+    ['Gold','#fff6bc','#efb234','#9e5519','#593311'],
+    ['Legendary','#fff3c1','#ffc74b','#a25d24','#37205d']
+  ];
+  const coreWords=new Set(bank.filter(x=>family(x)!=='mi').map(x=>x.w));
+  const series = [
+    ['rounds',[1,10,50,200],['First Steps','The Agora','The Academy','Archon'],n=>'Complete '+(n===1?'a round':n+' rounds')+' of 10 or more questions. Mistake retries excluded.'],
+    ['perfect',[10,25,50,100],['Flawless','Laurel of Delphi','Golden Laurel','Perfection'],n=>'Finish a perfect round of at least '+n+' questions. Mistake retries excluded.'],
+    ['streak',[5,10,25,100],['First Spark','Torchbearer','Unstoppable','Leonidas'],n=>'Get '+n+' answers right in a row.'],
+    ['attempts',[50,250,1000,5000],['Scribe','Archivist','Scholar','Marathon'],n=>'Answer '+n.toLocaleString('en-US')+' questions.'],
+    ['parse',[10,50,250,1000],['Apprentice','Grammarian','The Linguist','Athena’s Wisdom'],n=>'Earn '+n.toLocaleString('en-US')+' parsing points. Correct answers earn 1 point, or 2 in Mixed.'],
+    ['choice',[10,50,250,1000],['Scout','Navigator','Argonaut','Odysseus'],n=>'Earn '+n.toLocaleString('en-US')+' multiple-choice points. Correct answers earn 1 point, or 2 in Mixed.'],
+    ['mastery',[25,100,200,coreWords.size],['Collector','Conqueror','Philosopher','Master of Greek'],n=>'Reach mastery on '+n+' different cards with a new correct answer in either direction.'],
+    ['recover',[1,5,20,50],['Second Wind','Rising Flame','Redemption','Phoenix'],n=>'Recover '+n+(n===1?' card':' different cards')+' from Struggling. Master that direction or get 10 straight across both directions, including 3+ in the struggling one.']
+  ];
+  // Engraved motifs, drawn in a shared 100-unit coordinate system.
+  const emblems = [
+    '<path d="M31 28H69L66 49Q64 60 53 63V72H65L69 78H31L35 72H47V63Q36 60 34 49Z"/><path fill="none" stroke-width="4" d="M32 34H22Q22 54 36 54M68 34H78Q78 54 64 54"/><path fill="var(--night)" d="M50 33L53 40L61 41L55 46L57 54L50 50L43 54L45 46L39 41L47 40Z"/>',
+    '<path d="M21 40L36 49L40 32L50 46L60 32L64 49L79 40L69 65H31Z M31 69H69V75H31Z"/><path fill="var(--night)" d="M50 48L56 56L50 63L44 56Z"/><circle cx="50" cy="28" r="5"/>',
+    '<path d="M49 54Q25 46 44 28L45 37Q55 27 51 16Q75 38 59 50L55 52Q62 43 53 36Q54 43 48 45Z M33 55H67L61 62H39Z M43 65H57L53 82H47Z"/>',
+    '<path d="M29 29H68Q61 30 61 40V69Q61 76 70 76H31Q39 75 39 67V39Q39 29 29 29Z"/><path d="M29 29Q20 31 25 42H38V38Q38 29 29 29M62 39H76Q78 29 69 29Q62 29 62 39M39 65H25Q22 76 31 76Q39 76 39 65"/><path fill="none" stroke="var(--night)" stroke-width="3" d="M43 41H57M43 48H57M43 55H54"/>',
+    '<path d="M28 24L43 32Q50 28 57 32L72 24L69 46Q81 63 50 80Q19 63 31 46Z"/><g fill="var(--night)"><circle cx="40" cy="45" r="10"/><circle cx="60" cy="45" r="10"/><path d="M46 55H54L50 62Z M38 61L46 67L45 71L38 65M62 61L54 67L55 71L62 65"/></g><circle cx="41" cy="44" r="3"/><circle cx="59" cy="44" r="3"/>',
+    '<path d="M22 60Q46 65 78 55L67 71H34Z M49 24V58H25Q39 49 49 24M54 29Q69 39 71 54H54Z M54 21L70 25L54 29Z"/><path fill="none" stroke-width="3" d="M29 77Q35 73 42 77T56 77T70 77"/>',
+    '<path d="M20 38L50 20L80 38Z M22 41H78V46H22Z M27 49H34V68H27Z M40 49H47V68H40Z M53 49H60V68H53Z M66 49H73V68H66Z M23 71H77V75H23Z M19 78H81V81H19Z"/><circle fill="var(--night)" cx="50" cy="31" r="3"/>',
+    '<path d="M48 68Q22 56 19 30L35 44L29 25L43 40L50 54Q58 37 50 34L57 27L68 31L60 35L57 47L76 25L67 46L83 33Q77 57 54 68L62 77L51 73L46 83L43 73L35 77Z"/><path fill="none" stroke="var(--night)" stroke-width="2" d="M27 42L44 58M72 46L56 60"/>'
+  ];
+  // Each tier has its own eight illustrations, indexed in the same order as series.
+  const [cup,crown,torch,scroll,owl,ship,temple,phoenix] = emblems;
+  const shape = d => `<path d="${d}"/>`;
+  const line = (d,width=3,color='currentColor') =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+  const cut = (d,width=3) => line(d,width,'var(--night)');
+  const disc = (x,y,r,fill='url(#metal)') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+  const mirror = motif => motif+`<g transform="translate(100 0) scale(-1 1)">${motif}</g>`;
+  const sprig = shape('M49 75Q19 64 31 32Q24 62 49 72Z M30 43Q24 28 38 22Q39 34 30 43 M30 51Q19 47 19 35Q29 39 30 51 M31 58Q29 43 42 38Q40 51 31 58 M36 65Q20 65 20 53Q30 54 36 65 M40 69Q33 56 45 51Q46 63 40 69');
+  const star = shape('M50 19L56 43L79 50L56 56L50 81L44 56L21 50L44 43Z');
+  const art = [
+    [
+      cup,
+      // Cut diamond
+      shape('M19 41L32 26H68L81 41L50 77Z')+cut('M21 41H79M34 27L50 76L66 27M39 41L50 27L61 41',2),
+      // First spark
+      star+mirror(shape('M26 26L41 34L37 39Z M26 74L40 66L36 61Z'))+disc(50,50,5,'var(--night)'),
+      // Reed pen and ink pot
+      shape('M37 60Q36 28 71 22L69 34L57 39L67 38Q59 54 37 60 M29 64H47L52 77H24Z')+cut('M38 59L61 33',2)+line('M32 66L45 50'),
+      // Wax tablet
+      shape('M27 24H67V73H27Z')+cut('M33 30H61V67H33Z',3)+line('M39 58L47 39L55 58M42 52H52',3,'var(--night)')+shape('M72 30H78L75 66L71 73Z'),
+      // Scout's eye
+      shape('M18 50Q50 10 82 50Q50 90 18 50Z')+disc(50,50,15,'var(--night)')+disc(50,50,8)+disc(53,46,3,'white')+line('M50 25V19M35 29L31 23M65 29L69 23'),
+      // Decorated amphora
+      mirror(line('M42 37Q20 22 25 43Q28 52 38 52',4))+shape('M36 23H64L60 28V37Q81 48 55 68L61 76H39L45 68Q19 48 40 37V28Z')+cut('M35 46H65M36 56H64M40 51H60',2),
+      // West wind
+      line('M23 42H55C75 42 67 20 55 28L51 32M20 51H71C85 51 80 32 71 38M26 60H55C71 60 62 80 51 72L48 69',5)
+    ],
+    [
+      // Agora colonnade
+      shape('M21 31H79L74 39H26Z M25 42H75V68H25Z M22 71H78V76H22Z')+mirror(shape('M31 68V52A8 8 0 0 1 47 52V68Z').replace('<path','<path fill="var(--night)"'))+disc(50,24,4),
+      sprig+line('M43 75Q70 55 68 29',4)+shape('M58 28L69 19L77 32Z'),
+      torch,
+      // Archivist's scroll bundle
+      mirror(shape('M24 36L36 31L49 70L36 74Z')+disc(30,34,7)+disc(30,34,3,'var(--night)'))+shape('M43 24H57V76H43Z')+disc(50,25,7)+disc(50,25,3,'var(--night)')+cut('M32 51Q50 56 68 51M34 57Q50 62 66 57',3),
+      // Open book
+      mirror(shape('M21 32Q33 25 48 36V74Q35 63 21 68Z')+cut('M26 39L42 43M26 47L42 51M26 55L42 59',2)),
+      // Compass
+      disc(50,50,28)+disc(50,50,23,'var(--night)')+shape('M69 28L56 56L31 72L44 44Z')+disc(50,50,4,'var(--night)')+line('M50 23V30M50 70V77M23 50H30M70 50H77'),
+      // Hoplite shield
+      disc(50,50,29)+disc(50,50,22,'var(--night)')+line('M37 61L50 34L63 61',6)+mirror(disc(25,50,2,'var(--night)')),
+      // Rising flame
+      shape('M50 80Q18 67 34 39L39 51Q52 37 44 19Q64 29 60 51L70 38Q82 66 50 80Z')+shape('M50 77Q35 68 51 49Q68 69 50 77Z').replace('<path','<path fill="var(--night)"')
+    ],
+    [
+      // Ionic column
+      shape('M25 24H75V30H25Z M36 37H64V68H36Z M32 69H68V74H32Z M27 75H73V79H27Z')+mirror(disc(32,36,8)+disc(32,36,3,'var(--night)'))+cut('M42 43V65M50 43V65M58 43V65'),
+      mirror(sprig)+shape('M50 22L53 30L61 31L54 37L56 45L50 41L44 45L46 37L39 31L47 30Z'),
+      // Thunderbolt
+      shape('M51 19H71L52 44H70L32 82L44 55H29Z')+line('M25 35L32 40M69 61L77 65M36 24L39 31'),
+      scroll,
+      // Lyre
+      mirror(line('M33 27Q19 62 50 73M30 33H50',5)+line('M39 35V62M46 35V65',2)+disc(33,26,5))+shape('M31 57Q50 66 69 57L62 73H38Z'),
+      ship,
+      // Philosopher's lamp
+      shape('M22 44L46 53Q67 43 73 55Q78 65 57 71H39Z M37 74H64V77H37Z M26 41Q15 33 30 20Q28 30 35 34Q36 41 26 41Z')+line('M64 51Q79 31 80 51Q79 60 73 60',4)+cut('M36 59Q51 64 66 57',3),
+      // Broken chains
+      mirror(line('M44 45L38 51Q23 66 24 50Q24 45 31 39L37 33Q44 28 47 36',6))+line('M50 53V64M39 69L44 63M61 69L56 63M50 20V27',4)
+    ],
+    [
+      // Archon's sceptre
+      shape('M46 38H54L52 79H48Z M30 29L36 41H64L70 29L55 34L50 21L45 34Z')+mirror(line('M42 49L30 59L41 70',4))+disc(50,30,6),
+      crown,
+      // Corinthian helmet
+      shape('M27 45Q29 18 57 26Q75 30 73 56L66 74L56 63L63 50L54 48L50 62L46 48L37 50L44 64L34 76L27 56Z')+cut('M29 42L45 44M55 44L71 42',4)+shape('M27 34Q37 7 66 23L77 35Q48 11 27 34Z'),
+      // Runner
+      disc(61,26,7)+line('M31 46L42 34L56 39L63 48L76 40M53 39L42 55L59 61L51 78M42 55L32 66L20 58',6)+line('M23 51H34M29 28H42',2),
+      owl,
+      // Odysseus' bow
+      line('M28 27Q74 25 73 72L28 27M28 72L70 30',4)+shape('M57 27L76 23L72 42Z M25 62L37 60L38 73L23 77Z'),
+      temple,
+      phoenix
+    ]
+  ];
+  // Each entry has a relief, a contrasting enamel inlay and engraved lines.
+  // Rows follow tiers, columns follow series. Saved IDs remain independent of titles.
+  const reliefs = [
+    [
+      ['City Gates','M22 73V31H28V37H34V31H40V45H60V31H66V37H72V31H78V73H60V60A10 10 0 0 0 40 60V73Z','M43 41L50 23L57 41Z','M29 46H33V54H29ZM67 46H71V54H67ZM22 64H36M64 64H78'],
+      ['Crystal Garden','M50 18L62 35L56 66L50 77L44 66L38 35Z M22 37L36 43L43 72L28 60ZM78 37L64 43L57 72L72 60Z','M50 19V72L61 35ZM23 38L41 69L29 60ZM77 38L59 69L71 60Z','M38 35L50 40L62 35M28 50L36 43M64 43L72 50'],
+      ['Firebrand','M22 67Q41 65 33 40L44 49Q42 30 66 20L59 40L76 32Q75 63 52 70L31 76Z','M36 68Q55 57 53 42L58 52L68 44Q60 68 36 68Z','M26 56L21 47M33 32L30 26M66 69L73 62'],
+      ['The Inkwell','M33 53H67L75 64L68 77H32L25 64ZM37 51V44H63V51ZM45 41L39 29L50 18L61 29L55 41Z','M37 58H63L69 65L63 72H37L31 65Z','M50 20V33M41 65H59M42 48H58'],
+      ['Wordsmith','M19 47H80L73 57H59Q53 67 68 71V76H32V71Q47 67 41 58Q25 58 19 47Z M32 24L62 34L58 44L28 34Z','M51 30L64 16L69 21L59 33Z M35 51H68L62 55H41Z','M23 39L29 42M65 39L74 34M43 68H57'],
+      ['Trailfinder','M21 65L40 27L51 45L62 33L81 65Z','M40 28L40 45L32 48ZM62 34L60 50L72 55Z M28 69H72L56 74H41Z','M30 47L39 41L46 46M55 47L61 44L70 50M43 65L57 60L48 56'],
+      ['Treasury','M23 46Q23 28 39 28H61Q77 28 77 46Z M23 49H77V72H23Z','M31 49H69V66H31Z M32 43Q32 33 41 33H59Q68 33 68 43Z','M39 29V71M61 29V71M46 48V57H54V48M50 51V54'],
+      ['New Growth','M47 67Q47 51 37 50Q21 50 20 31Q43 30 49 48Q51 22 79 24Q78 49 57 48L53 67L69 74H31Z','M26 36Q40 36 45 48ZM55 43Q60 28 73 29Z','M40 70L50 64L60 70M50 61V51']
+    ],[
+      ['Aqueduct','M18 34H82V43H18ZM22 46H78V65H72V57A8 8 0 0 0 56 57V65H44V57A8 8 0 0 0 28 57V65H22Z','M21 30L38 23L48 30L64 19L78 30Z M26 69Q38 65 50 69T74 69L63 75H37Z','M27 38H73M50 47V60'],
+      ['True Balance','M47 23H53V66L67 73H33L47 66Z M20 34L50 28L80 34V37H20Z M17 54H41Q29 72 17 54M59 54H83Q71 72 59 54','M50 16L57 24L50 32L43 24Z','M20 54L29 36L38 54M62 54L71 36L80 54'],
+      ['Swiftwing','M75 22Q42 22 42 43L20 46L33 54L21 67L47 59L63 77L58 56L82 43L56 44Z','M67 27L47 43Q47 30 67 27M52 51L72 46L55 55Z','M41 50L28 61M48 47L63 35M50 55L57 66'],
+      ['Library Keys','M24 28L34 20L47 33L39 43L45 49L63 31L60 28L71 21L79 30L70 40L67 37L51 54L68 71L62 77L45 60L29 76L21 68L39 54L33 48L28 50L19 39Z','M50 39L61 51L50 62L39 51Z','M30 31L36 36L31 41L26 36ZM68 30L71 27L74 30L71 33ZM27 65L34 72M58 68L64 62'],
+      ['The Papyrus','M27 25Q39 30 65 24L72 31L67 74Q50 69 32 76L25 68Z','M36 33H60V46H36Z M58 63L74 36L78 40L64 67L56 70Z','M33 52H56M33 58H50M33 64H46M41 40H55'],
+      ['Harbour Light','M35 70L43 36H57L65 70Z M38 32V24L50 16L62 24V32Z M29 76L35 70H65L71 76Z','M40 47L59 41L61 49L38 56ZM37 61L62 55L64 63L35 69Z M35 26L18 32L35 34ZM65 26L82 32L65 34Z','M46 26H54M40 38H60M47 68V61H53V68'],
+      ['The Citadel','M23 70V41L34 31L43 41V25L50 17L57 25V41L66 31L77 41V70Z','M23 41L34 30L44 41ZM56 41L66 30L77 41ZM43 26L50 17L57 26ZM43 70V61Q50 49 57 61V70Z','M32 48V57M68 48V57M50 33V43M23 65H35M65 65H77'],
+      ['Daybreak','M24 55A26 26 0 0 1 76 55Z M21 59H79L71 64H29ZM31 68H69L55 75H45Z','M32 55A18 18 0 0 1 68 55ZM47 25L50 14L53 25ZM22 44L15 33L27 37ZM73 37L85 33L78 44Z','M34 61H49M54 70H62M50 50V41M41 52L38 47M59 52L62 47']
+    ],
+    [
+      ['Hippodrome','M23 63L35 47L30 32L45 36L54 21Q84 34 74 74H34L52 55L41 53L31 69Z','M56 24Q79 33 73 70L65 63L70 62L63 52L69 53L61 42L66 43Z','M40 43L45 44M29 56L36 60M51 37L57 49L51 56M42 69H68'],
+      ['Aureate Rose','M50 78Q18 68 17 43L32 49L29 27L44 36L50 17L56 36L71 27L68 49L83 43Q82 68 50 78Z','M50 70Q31 47 50 29Q69 47 50 70ZM24 51L36 55L44 69ZM76 51L64 55L56 69Z','M50 43V62M34 36L40 49M66 36L60 49'],
+      ['Thunderhead','M27 48Q12 32 35 32Q44 10 61 29Q83 25 77 48Z M45 46H65L53 57H65L35 82L45 62H33Z','M31 42Q24 36 40 36Q46 22 56 34L64 42Z M49 49H56L42 59Z','M29 54L22 63M72 54L66 66M32 65L28 70'],
+      ['The Hourglass','M26 21H74V28H26ZM31 31H69Q68 43 55 50Q68 57 69 69H31Q32 57 45 50Q32 43 31 31ZM26 72H74V79H26Z','M38 36H62L50 49ZM36 66L50 56L64 66Z','M25 30V70M75 30V70M50 49V56'],
+      ['The Orator','M27 73L31 61L44 55L42 48L34 44L31 33L39 22L57 20L65 29L64 38L71 46L63 47L61 55L53 55L55 61L72 73Z','M32 37L29 29L39 19L56 18L67 27L48 31L42 44Z M37 62L44 59L57 71H47Z','M56 36H61M35 31L45 24M48 54L54 56M75 37L81 32M75 50L81 54'],
+      ['Deep Waters','M17 53Q46 59 56 35Q67 14 80 33L70 35Q66 51 58 59Q33 74 17 53Z M26 67Q38 65 48 70T74 65Q58 83 26 67Z','M28 55L37 39L40 50L51 32L53 45L63 34Q57 56 28 55Z','M34 60L54 54M69 29H71M23 44L35 34M24 35L33 28'],
+      ['The Astrolabe','M46 16H54L57 24A28 28 0 1 1 43 24Z','M50 29A22 22 0 1 0 50 73A22 22 0 1 0 50 29Z','M50 28V74M27 51H73M34 35L66 67M28 56L72 46M50 29Q20 51 50 73Q80 51 50 29'],
+      ['The Return','M50 21L61 34L54 39V59Q67 57 71 49L64 46L81 40Q82 65 50 78Q18 65 19 40L36 46L29 49Q33 57 46 59V39L39 34Z','M50 27L55 33L50 38L45 33ZM34 41H66V46H34Z','M29 57Q50 80 71 57M50 53V68']
+    ],[
+      ['Imperial Eagle','M17 28L41 39L49 33L44 28L55 23L64 30L56 32L57 40L83 28L78 45L70 44L74 52L62 49L66 60L56 55L63 73L50 68L37 73L44 55L34 60L38 49L26 52L30 44L22 45Z','M40 43L50 47L60 43L57 56L50 63L43 56Z','M23 35L37 43M77 35L63 43M50 52V58M50 67V78'],
+      ['Celestial Seal','M50 15L60 30L79 31L74 50L79 69L60 70L50 85L40 70L21 69L26 50L21 31L40 30Z','M50 24L70 38V62L50 76L30 62V38Z','M50 30L55 45L68 50L55 55L50 70L45 55L32 50L45 45Z'],
+      ['Shield Wall','M20 32L50 19L80 32L74 58L50 81L26 58Z','M27 36L50 26L73 36L68 55L50 72L32 55Z M35 54L50 32L65 54L50 44Z','M24 24L33 32M76 24L67 32M32 62L23 71M68 62L77 71M42 53L50 60L58 53'],
+      ['Winged Sandal','M21 58L45 49L46 27L62 36L59 61L76 66L71 74H27L18 67Z','M44 50Q22 48 17 26L41 32L34 18L52 30Z M26 63L46 55L56 64L44 69H29Z','M24 34L42 41M50 35L59 43L49 49L58 56M25 69H69'],
+      ['The Manuscript','M18 30Q35 23 50 34Q65 23 82 30L76 72Q62 67 50 77Q38 67 24 72Z','M24 35Q35 31 47 39V68L29 63ZM76 35Q65 31 53 39V68L71 63Z','M50 35V73M30 42L42 45M31 49L42 52M32 56L42 59M59 45L71 42M59 52L70 49M59 59L69 56'],
+      ['The Trireme','M17 46L32 54H69L82 40L79 60L64 71H32Z M32 49L50 18L68 49Z','M25 54L39 59H72L64 65H32ZM50 21V48H61Z','M35 59L23 71M46 59L32 76M57 59L42 79M68 59L53 80M43 33L57 43'],
+      ['The Acropolis','M21 42L50 20L79 42Z M24 45H76V51H24ZM28 52H37V66H28ZM63 52H72V66H63ZM41 52H59V66H41ZM18 70H82L64 78H36Z','M34 38L50 26L66 38Z M46 66V58Q50 52 54 58V66Z','M33 54V64M67 54V64M31 48H69M34 73H66'],
+      ['From the Ashes','M50 82Q15 67 23 32L36 52Q26 27 45 18L42 38L55 29L62 14Q79 35 63 52L79 34Q83 65 50 82Z','M50 74Q29 64 33 48L46 56L52 36L58 55L69 49Q69 65 50 74Z','M50 69L41 58L50 62L59 58ZM50 57V50']
+    ]
+  ];
+  function insignia(index,tier){
+    const [,light,mid,shadow]=tiers[tier];
+    const [,body,inlay,engraving]=reliefs[tier][index];
+    const jewel=['#ff7954','#5edaff','#24e3bc','#cd86ff','#ff5987','#56afff','#ffd349','#74df78'][index];
+    const frame=[
+      'M50 1A49 49 0 1 1 49.99 1Z',
+      'M50 0L85 15L100 50L85 85L50 100L15 85L0 50L15 15Z',
+      'M50 0Q75 14 98 13Q101 84 50 104Q-1 84 2 13Q25 14 50 0Z',
+      'M50 -4L64 8L88 6L91 29L104 50L91 71L88 94L64 92L50 104L36 92L12 94L9 71L-4 50L9 29L12 6L36 8Z'
+    ][tier];
+    const repeat=(n,step,d)=>Array.from({length:n},(_,i)=>`<path transform="rotate(${i*step} 50 50)" d="${d}"/>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="500" height="560" viewBox="-12 -16 124 139">
+      <defs>
+        <linearGradient id="alloy" x2=".35" y2="1"><stop stop-color="${shadow}"/><stop offset=".22" stop-color="${light}"/><stop offset=".45" stop-color="${mid}"/><stop offset=".66" stop-color="${light}"/><stop offset=".93" stop-color="${shadow}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
+        <radialGradient id="sky" cy=".26" r=".8"><stop stop-color="${jewel}"/><stop offset=".67" stop-color="#172544"/><stop offset="1" stop-color="#070e24"/></radialGradient>
+      </defs>
+      <g stroke-linejoin="round" fill="url(#alloy)" stroke="#301e29">
+        ${mirror('<path d="M23 69L5 112L23 106L32 120L50 80Z"/><path fill="url(#sky)" d="M26 77L11 107L25 102L31 114L44 81Z"/>')}
+        <path d="${frame}" stroke-width="2"/><path d="${frame}" transform="translate(5 5) scale(.9)" fill="url(#sky)" stroke="${light}"/>
+        <g stroke="none" fill="${light}" opacity=".19">${repeat(24,15,'M48 9L50 50L52 9Z')}</g>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="${light}" stroke-dasharray="1 4" stroke-width="2"/>
+        <g transform="translate(4 5) scale(.92)">
+          <path d="${body}" transform="translate(0 2)" stroke-width="4" fill="#080f23"/>
+          <path d="${body}" stroke="${light}"/><path d="${inlay}" fill="${jewel}"/>
+          ${line(engraving,2,'#172039')}
+        </g>
+        ${mirror('<path d="M5 75L-9 39L2 47L-3 27L10 39L7 54L14 71L30 89Z"/><path fill="'+jewel+'" d="M4 46L10 56L7 66L1 55Z"/>')}
+        <path d="M26 8L21 -10L39 -2L50 -15L61 -2L79 -10L74 8L50 3Z"/>
+        <path d="M50 -11L58 -2L50 8L42 -2Z" fill="${jewel}" stroke="${light}"/>
+        <path d="M50 -10V-2H43Z" fill="white" stroke="none"/>
+        <path d="M24 88Q50 98 76 88L70 101L50 109L30 101Z" fill="#111730" stroke="${mid}"/>
+        ${Array.from({length:tier+1},(_,i)=>`<path transform="translate(${50+(i-tier/2)*10} 99)" fill="${jewel}" stroke="${light}" d="M0 -5L4 0L0 5L-4 0Z"/>`).join('')}
+      </g></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  function medal(index,tier){
+    const [,light,mid,shadow,night]=tiers[tier];
+    const leaves=Array.from({length:4+tier},(_,j)=>`<path transform="rotate(${j*16-52} 50 50)" d="M11 54Q3 48 8 39Q15 44 11 54Z"/>`).join('');
+    const stars=Array.from({length:tier+1},(_,j)=>`<path transform="translate(${50+10*(j-tier/2)} 100)" d="M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z"/>`).join('');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112" width="500" height="560" style="--night:${night}">
+    <defs><linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="${mid}"/><stop offset=".28" stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset=".82" stop-color="${shadow}"/><stop offset="1" stop-color="${light}"/></linearGradient></defs>
+    <path fill="${night}" d="M24 69H76L83 111L50 103L17 111Z"/>
+    <g fill="url(#metal)">${stars}<circle cx="50" cy="50" r="46" stroke="${shadow}"/>
+    <circle cx="50" cy="50" r="40" fill="${night}" stroke="${light}" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="36" fill="none" stroke="${mid}" stroke-dasharray="${tier===3?'2 2':'1 4'}"/>
+    <g color="${light}" stroke="${light}" stroke-width=".65" stroke-linejoin="round">${art[tier][index]}</g>
+    <g stroke="${shadow}" stroke-width=".6">${leaves}<g transform="translate(100 0) scale(-1 1)">${leaves}</g></g>
+    ${tier===3?'<path fill="#81e7ec" stroke="#fffac1" d="M50 0L57 9L50 18L43 9Z M50 82L56 90L50 98L44 90Z"/>':''}</g>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  const classic = tiers.flatMap(([tier],t)=>series.map(([key,goals,names,describe],j)=>({
+    id:key+'-'+t, key, tier, goal:goals[t], title:names[t], description:describe(goals[t]), icon:medal(j,t)
+  })));
+
+  const originalTargets={
+    rounds:[100,250,500,1000], perfect:[10,25,50,100], streak:[50,75,100,150],
+    attempts:[1000,2500,5000,10000], parse:[500,1000,2500,5000], choice:[500,1000,2500,5000],
+    mastery:[200,275,350,400], recover:[25,50,100,200]
+  };
+  // Perfect rounds and simultaneous mastery measure different achievements.
+  const targets={
+    ...originalTargets,
+    rounds:[250,400,650,1000], streak:[125,150,175,200],
+    attempts:[6000,7500,9000,11000], parse:[1500,2250,3500,5000],
+    choice:[1500,2250,3500,5000], recover:[65,90,140,200]
+  };
+  const elite=classic.map((base,i)=>{
+    const j=i%series.length, t=Math.floor(i/series.length);
+    const goal=targets[base.key][t], originalGoal=originalTargets[base.key][t];
+    const key=({perfect:'perfectRounds',mastery:'peakMastery'})[base.key] || base.key;
+    const description=key==='perfectRounds' ? `Finish ${goal} perfect regular rounds of 10+ questions.` :
+      key==='peakMastery' ? `Master ${goal} cards at once with 10+ attempts each. Ten straight correct across directions also qualifies.` :
+      series[j][3](goal);
+    return {...base,id:'elite-'+base.id,isElite:true,title:reliefs[t][j][0],key,goal,description,
+      originalGoal,originalDescription:goal===originalGoal?description:series[j][3](originalGoal),icon:insignia(j,t)};
+  });
+  const olympus={id:'olympus',key:'collection',goal:classic.length+elite.length,title:'Crown of Olympus',
+    tier:'Mythic',description:'Earn every Classic and Elite trophy.',icon:'crown-v26.webp'};
+  // Keep the original Classic mastery target stable across v26 imports.
+  const coreAward=classic.find(a=>a.id==='mastery-3');
+  coreAward.key='coreMastery';
+  coreAward.description=`Master all ${coreWords.size} original λύω and noun cards in either direction.`;
+  const crownAwards=[...classic,...elite];
+  const awards=[...crownAwards,olympus];
+  // A takeover, reset or import replaces stats. During study only the
+  // current spelling changes, even for a question with multiple readings.
+  let countedStats;
+  const qualifying=new Set();
+  function qualifiedCards(changedWord){
+    function qualifies(word){
+      const key='Word: '+word;
+      const attempts=(stats['normal | '+key]?.n||0)+(stats['reverse | '+key]?.n||0);
+      if (attempts<10) return false;
+      // A mixed ten-answer window can clear a miss still in one direction's history.
+      const recent=stats[key]?.recent;
+      return level(key)===4 || (recent?.length>=10 && recent.slice(-10).every(Boolean));
+    }
+    if (countedStats!==stats){
+      qualifying.clear();
+      for (const word of words) if (qualifies(word)) qualifying.add(word);
+      countedStats=stats;
+    } else if (qualifies(changedWord)) qualifying.add(changedWord);
+    else qualifying.delete(changedWord);
+    return qualifying.size;
+  }
+  function load(){
+    const saved=stored(storageKey,null);
+    return saved ? withElite(saved) : {
+      perfectRounds:0,peakMastery:0,mixedParse:0,mixedChoice:0,
+      originalElite:[], earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
+      parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
+    };
+  }
+  // Keep permanent progress only. The unfinished round is not part of a stats backup.
+  const counters = ['attempts','rounds','perfect','streak','run','parse','choice'];
+  function withElite(data){
+    // Older records predate the threshold change. Keep their unlock dates and criteria.
+    const originalElite=data.originalElite ?? elite.filter(a=>data.earned?.[a.id]).map(a=>a.id);
+    return {originalElite,perfectRounds:data.perfect?1:0,peakMastery:0,mixedParse:0,mixedChoice:0,...data};
+  }
+  function backup(data=load()){
+    data=withElite(data);
+    const keys = [...counters,'originalElite','mixedParse','mixedChoice','perfectRounds','peakMastery','earned','mastered','recovered','struggling'];
+    if (data.recoveryRuns) keys.push('recoveryRuns');
+    return Object.fromEntries(keys.map(key=>[key,data[key]]));
+  }
+  function valid(data){
+    const map = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (!map(data) || counters.some(k=>!Number.isSafeInteger(data[k]) || data[k]<0)) return false;
+    data=withElite(data);
+    for (const [bonus,total] of [[data.mixedParse,data.parse],[data.mixedChoice,data.choice]]) {
+      if (!Number.isSafeInteger(bonus) || bonus<0 || bonus>total) return false;
+    }
+    if (!Number.isSafeInteger(data.perfectRounds) || data.perfectRounds<0 || data.perfectRounds>data.rounds ||
+        !!data.perfectRounds!==!!data.perfect || !Number.isSafeInteger(data.peakMastery) ||
+        data.peakMastery<0 || data.peakMastery>words.length) return false;
+    if (data.run>data.streak || data.streak>data.attempts || data.parse+data.choice>data.attempts ||
+        data.rounds*10>data.attempts || (data.perfect!==0 && (data.perfect<10 || data.perfect>100))) return false;
+    if (!map(data.earned) || !Object.entries(data.earned).every(([id,time])=>
+      // Accept the retired award ID in older saves without counting or displaying it.
+      (id==='expanded' || awards.some(a=>a.id===id)) && Number.isSafeInteger(time) && time>0 && time<=8640000000000000)) return false;
+    const deck = new Set(words);
+    if (!['mastered','recovered','struggling'].every(k=>map(data[k]) &&
+      Object.entries(data[k]).every(([key,flag])=>flag===true && (k==='struggling'
+        ? /^(normal|reverse)\|/.test(key) && deck.has(key.split('|').slice(1).join('|'))
+        : deck.has(key))))) return false;
+    const counts=values(data);
+    if (counts.collection===olympus.goal && !data.earned.olympus) return false;
+    const correct=data.parse+data.choice;
+    // A perfect round occupies one of the completed rounds. Older retries
+    // could qualify at any length from 10 through 100.
+    if (data.perfect && (!data.rounds || data.perfect+10*(data.perfectRounds-1)>correct ||
+        data.perfect+10*(data.rounds-1)>data.attempts)) return false;
+    if ('recoveryRuns' in data && (!map(data.recoveryRuns) ||
+        Object.entries(data.recoveryRuns).some(([word,run])=>!deck.has(word) ||
+          typeof run!=='string' || !/^[nr]{1,10}$/.test(run) || run.length>correct ||
+          !(data.struggling['normal|'+word] || data.struggling['reverse|'+word])))) return false;
+    if (data.streak>correct || counts.mastery>correct ||
+        Object.keys(data.recovered).some(word=>(!data.mastered[word] && !mixedRecovery(data,word)) ||
+          !(data.struggling['normal|'+word] || data.struggling['reverse|'+word]))) return false;
+    if (!Array.isArray(data.originalElite) || data.originalElite.length>elite.length ||
+        !data.originalElite.every(id=>data.earned[id] && elite.some(a=>a.id===id))) return false;
+    return awards.every(a=>!Object.hasOwn(data.earned,a.id) ||
+      counts[a.key]>=(data.originalElite.includes(a.id)?a.originalGoal:a.goal));
+  }
+  function displayedAward(a,data){
+    if (!a?.isElite || !(data || load()).originalElite.includes(a.id)) return a;
+    return {...a,goal:a.originalGoal,description:a.originalDescription};
+  }
+  function values(data){
+    // Only trophy thresholds and progress bars use points. Keep raw totals for backups.
+    return {...data, parse:data.parse+data.mixedParse, choice:data.choice+data.mixedChoice,
+      coreMastery:Object.keys(data.mastered).filter(word=>coreWords.has(word)).length,
+      collection:crownAwards.filter(a=>data.earned[a.id]).length, mastery:Object.keys(data.mastered).length, recover:Object.keys(data.recovered).length};
+  }
+  let notice='', filter='all', collection='Classic';
+  const priority=a=>a===olympus?10:tiers.findIndex(t=>t[0]===a.tier)*2+Number(!!a.isElite);
+  awards.sort((a,b)=>priority(a)-priority(b));
+  // Walk each collection in order. A saved later award always counts, even
+  // when its owner still needs to finish an earlier tier.
+  const rows=[classic,elite].flatMap(group=>tiers.map(([tier],index)=>({
+    name:group===elite?'Elite':'Classic', tier, index,
+    medals:group.filter(a=>a.tier===tier)
+  })));
+  const completeRow=(row,data)=>row.medals.every(a=>data.earned[a.id]);
+  const firstOpen=data=>rows.find(row=>!completeRow(row,data));
+  const nextAction={
+    attempts:'Answer another question.', rounds:'Finish another regular round of 10+.',
+    perfect:'Repeat the required perfect round.', perfectRounds:'Finish another perfect regular round of 10+.',
+    streak:'Reach the required streak in regular study.', parse:'Parse another word correctly.',
+    choice:'Answer another multiple-choice question correctly.', mastery:'Answer correctly at Mastered.',
+    coreMastery:'Answer a mastered original card correctly.', peakMastery:'Meet the target again with a correct answer.',
+    recover:'Recover a card or answer a recovered card correctly.'
+  };
+  function grant(data,counts,row,qualifies){
+    const unlocked=[];
+    function earn(a){
+      if (data.earned[a.id] || counts[a.key]<a.goal) return;
+      data.earned[a.id]=Date.now();
+      unlocked.push(a.id);
+      if (a!==olympus) counts.collection++;
+    }
+    for (const a of row?.medals || []) if (qualifies(a)) earn(a);
+    if (unlocked.length) earn(olympus);
+    return unlocked;
+  }
+  // Sealed rows never put the underlying artwork in a previewable image.
+  function silhouette(isElite){
+    const drawing=isElite
+      ? '<path d="M50 1L61 13L76 6L73 16Q94 25 94 47L99 40L90 72L80 77L88 105L72 100L65 111L50 101L35 111L28 100L12 105L20 77L10 72L1 40L6 47Q6 25 27 16L24 6L39 13Z"/>'
+      : '<circle cx="50" cy="50" r="46"/><path d="M24 69H76L83 111L50 103L17 111Z"/>';
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">'+drawing+'</svg>');
+  }
+  function padlock(){
+    return `<svg class="tierLock" viewBox="0 0 100 116" aria-hidden="true">
+      <g class="shackle" fill="none" stroke-linecap="round">
+        <path d="M25 56V34a25 25 0 0 1 50 0V56" stroke="#89501a" stroke-width="15"/>
+        <path d="M25 54V34a25 25 0 0 1 50 0V54" stroke="#ffe5a0" stroke-width="9"/>
+      </g>
+      <rect x="5" y="45" width="90" height="67" rx="13" fill="#b66813"/>
+      <rect x="6" y="44" width="88" height="63" rx="12" fill="#ffbf3d" stroke="#ffe598" stroke-width="3"/>
+      <path d="M9 87V57Q9 47 20 47H84Z" fill="#fff5b7" opacity=".45"/>
+      <path d="M46 78a10 10 0 1 1 8 0L58 94H42Z" fill="#352248"/>
+    </svg>`;
+  }
+  function notify(ids){
+    if (!ids.length) return;
+    const [featured,...others]=awards.filter(a=>ids.includes(a.id)).reverse();
+    if (!featured) return;
+    const data=load(), panel=replay.querySelector('.reveal');
+    const completed=rows.filter(row=>completeRow(row,data) && row.medals.some(a=>ids.includes(a.id)));
+    function show(index){
+      const row=completed[index];
+      if (!row) {
+        celebrate(panel,featured,others,true);
+        panel.querySelector('button').focus();
+        return;
+      }
+      const next=firstOpen(data);
+      const unveiling=row.name==='Classic' && (!next || next.name==='Elite');
+      const message=next ? next.name+' '+next.tier+' is open' : 'All tiers complete';
+      panel.classList.remove('mythic');
+      panel.classList.toggle('legendary',row.index===3 || unveiling);
+      panel.classList.toggle('unveiling',unveiling);
+      panel.hidden=false;
+      panel.innerHTML=`<small>${row.name} · 8 of 8</small>
+        <h2>${unveiling?'Classic complete':row.tier+' complete'}</h2>
+        <div class="tierStage">
+          <div class="tierMedals">${row.medals.map((a,i)=>`<img alt="${a.title}" title="${a.title}" style="animation-delay:${i*65}ms" src="${a.icon}">`).join('')}</div>
+          ${next?padlock():''}
+        </div>
+        ${unveiling?'<strong class="eliteTitle">Elite unlocked</strong>':''}
+        <p class="tierMessage">${message}</p>
+        <div class="unlockActions"><button autofocus>${completed[index+1]?'Next tier':'View trophy'}</button>
+        <button aria-controls="cabinet">Trophy cabinet</button></div>`;
+      const button=panel.querySelector('button');
+      button.onclick=()=>show(index+1);
+      panel.querySelector('[aria-controls]').onclick=()=>{
+        replay.close();
+        openCabinet(next?.medals[0] || featured);
+      };
+      if (!replay.open) replay.showModal();
+      button.focus();
+      confetti(true,replay,unveiling);
+    }
+    show(0);
+  }
+  function mixedRecovery(data,word){
+    const run=data.recoveryRuns?.[word];
+    if (run?.length!==10 || !run.includes('n') || !run.includes('r')) return false;
+    const normal=run.split('n').length-1;
+    return (normal>=3 && data.struggling['normal|'+word]) ||
+           (10-normal>=3 && data.struggling['reverse|'+word]);
+  }
+  // Keep direction order only for struggling cards. Retain a qualifying
+  // sequence for backup validation without granting any mastery credit.
+  function trackRecovery(data,word,dir,correct){
+    if (data.recovered[word] ||
+        !(data.struggling['normal|'+word] || data.struggling['reverse|'+word])) return;
+    if (!correct) {
+      delete data.recoveryRuns?.[word];
+      return;
+    }
+    const runs=data.recoveryRuns ??= {};
+    runs[word]=((runs[word] || '')+dir[0]).slice(-10);
+    if (mixedRecovery(data,word)) data.recovered[word]=true;
+  }
+  function broadDeck(){
+    const seen=new Set();
+    for (const group of pool) for (const word of group.words || []){
+      if (seen.add(word).size>=10) return true;
+    }
+    return false;
+  }
+  function progress(finished=false,stage){
+    try {
+      const data=stage?.data || load();
+      const row=firstOpen(data);
+      const eligible=!retryRound && broadDeck();
+      let qualifies;
+      if (finished) {
+        // Only full regular rounds qualify for round and perfect-score trophies.
+        if (retryRound || data.round!==roundId || data.count!==total || data.finished || total<10) return;
+        // The final answer and round credit are one event, even after resuming.
+        const perfect=eligible && data.right===total;
+        const sameTier=data.answerTier===undefined || data.answerTier===rows.indexOf(row);
+        qualifies=a=>sameTier && (a.key==='rounds' || (perfect &&
+          (a.key==='perfectRounds' || (a.key==='perfect' && total>=a.goal))));
+        data.finished=true;
+        data.rounds++;
+        if (perfect) {data.perfectRounds++; data.perfect=Math.max(data.perfect,total)}
+      } else {
+        if (data.round!==roundId) {
+          data.round=roundId;
+          data.count=data.right=0;
+          data.last=-1;
+          data.finished=false;
+          data.newAwards=[];
+        }
+        if (i<=data.last) return;
+        data.last=i;
+        data.answerTier=rows.indexOf(row);
+        const correct=roundCorrect[i];
+        const word=round[i];
+        const dir=answerMode==='reverse'?'reverse':'normal';
+        const side=dir+'|'+word;
+        const band=level('Word: '+word,dir);
+        data.count++;
+        data.attempts++;
+        // A stale trophy run must never outlast the current study streak.
+        if (!retryRound && !correct) data.run=0;
+        else if (eligible) data.run=Math.min(data.run+1,streak);
+        data.streak=Math.max(data.streak,data.run);
+        if (band===0) data.struggling[side]=true;
+        trackRecovery(data,word,dir,correct);
+        if (correct) {
+          data.right++;
+          data[dir==='reverse'?'choice':'parse']++;
+          if ($('direction').value==='mixed') data[dir==='reverse'?'mixedChoice':'mixedParse']++;
+          if (band===4) {
+            data.mastered[word]=true;
+            // Resetting learning history must not turn one hit into a recovery.
+            if (data.struggling[side] && stats[dir+' | Word: '+word]?.recent?.length>=10)
+              data.recovered[word]=true;
+          }
+        }
+        const current=qualifiedCards(word);
+        data.peakMastery=Math.max(data.peakMastery,current);
+        qualifies=a=>{
+          if (a.key==='attempts') return true;
+          if (!correct) return false;
+          switch(a.key){
+            case 'streak': return eligible && data.run>=a.goal;
+            case 'parse': return dir==='normal';
+            case 'choice': return dir==='reverse';
+            case 'mastery': return band===4;
+            case 'coreMastery': return band===4 && coreWords.has(word);
+            case 'peakMastery': return current>=a.goal;
+            case 'recover': return !!data.recovered[word];
+            default: return false;
+          }
+        };
+      }
+      const unlocked=grant(data,values(data),row,qualifies);
+      data.newAwards.push(...unlocked);
+      if (stage) stage.data=data;
+      else testStore.setItem(storageKey,JSON.stringify(data));
+      return unlocked;
+    } catch {
+      saveFailed = true;
+      notice='Trophy progress could not be saved on this device.';
+    }
+  }
+  // Keep all decoration inside Results so it disappears on navigation.
+  function confetti(legendary,host,mythic){
+    $('awardConfetti')?.remove();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas=document.createElement('canvas');
+    canvas.id='awardConfetti';
+    canvas.setAttribute('aria-hidden','true');
+    host.append(canvas);
+    const ctx=canvas.getContext('2d');
+    if (!ctx) {canvas.remove();return}
+    const w=canvas.width=innerWidth, h=canvas.height=innerHeight;
+    const colors=mythic ? ["#ffdf74","#fff6bb","#d79936"] : legendary ? ['#ffdb73','#fff7cf','#c495ff','#77ebec','#f7a845']
+                           : ['#ffd064','#7ac3fd','#fb977f','#86e2c1','#fff5d6'];
+    const panel=host.querySelector('.mythic');
+    const bounds=panel?.getBoundingClientRect();
+    const pieces=Array.from({length:mythic?38:legendary?190:78},(_,j)=>{
+      const side=j%2?1:-1;
+      if (mythic) {
+        const edge=Math.random()*w*.24;
+        return {x:side===1?edge:w-edge,y:-20,vx:0,vy:h*(.32+.2*Math.random()),
+          delay:Math.random()*1.6,spin:2+Math.random()*3,color:colors[j%colors.length]};
+      }
+      return {
+        x:side===1?0:w, y:h*(.26+Math.random()*.3),
+        vx:side*w*(.06+Math.random()*.45), vy:-h*(.42+Math.random()*.65),
+        delay:Math.random()*.32+(legendary?Math.floor(j/64)*.76:0),
+        spin:Math.random()*12+4, color:colors[j%colors.length]
+      };
+    });
+    const start=performance.now();
+    function draw(now){
+      if (host.hidden || !canvas.isConnected || now-start>4600) {
+        canvas.remove();
+        return;
+      }
+      ctx.clearRect(0,0,w,h);
+      let live=false;
+      if (mythic) {
+        if (bounds) {
+          ctx.beginPath();
+          ctx.rect(0,0,w,h);
+          ctx.rect(bounds.left,bounds.top,bounds.width,bounds.height);
+          ctx.clip('evenodd');
+        }
+        live=true;
+        for (let j=0;j<6;j++){
+          const age=(now-start)/1000-j*.45;
+          if (age<0 || age>1) continue;
+          ctx.save();
+          ctx.translate(w*(j%2?.89:.11),h*(.2+j%3*.24));
+          ctx.globalAlpha=1-age;
+          ctx.strokeStyle='#ffe08a';
+          ctx.shadowColor='#ffb339';
+          ctx.shadowBlur=5;
+          ctx.lineWidth=2;
+          for(let k=0;k<48;k++){
+            const angle=k*Math.PI/24;
+            const speed=Math.min(w*.13,150)*(.7+.3*Math.sin(k*23+j));
+            ctx.beginPath();
+            for(let n=0;n<=6;n++){
+              const t=age*(.58+.07*n);
+              const radius=speed*(1-(1-t)**3);
+              ctx.lineTo(radius*Math.cos(angle),radius*Math.sin(angle)+70*t*t);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+      for (const p of pieces){
+        const t=(now-start)/1000-p.delay;
+        if (t<0) {live=true;continue}
+        const y=p.y+p.vy*t+(mythic?0:.57*h*t*t);
+        if (y>h+16) continue;
+        live=true;
+        ctx.save();
+        ctx.translate(p.x+p.vx*t+12*Math.sin(t*p.spin),y);
+        ctx.rotate(t*p.spin);
+        ctx.fillStyle=p.color;
+        if (mythic) {
+          ctx.scale(1.45+.55*Math.cos(t*p.spin),1.55);
+          ctx.strokeStyle='#fff1ad';
+          ctx.beginPath();ctx.moveTo(0,-10);ctx.quadraticCurveTo(9,0,0,10);
+          ctx.quadraticCurveTo(-9,0,0,-10);ctx.fill();ctx.stroke();
+        } else ctx.fillRect(-4,-6,8*Math.cos(t*p.spin*.6),12);
+        ctx.restore();
+      }
+      if (live) requestAnimationFrame(draw);
+      else canvas.remove();
+    }
+    requestAnimationFrame(draw);
+  }
+  function finish(){
+    $('awardConfetti')?.remove();
+    const panel=$('awardReveal');
+    panel.hidden=true;
+    delete panel.dataset.featured;
+    try {
+      const data=load();
+      if (data.round!==roundId || !data.newAwards?.length) return;
+      // Show the highest tier first, even when several milestones coincide.
+      const won=awards.filter(a=>data.newAwards.includes(a.id)).reverse();
+      const [featured,...others]=won;
+      if (!featured) return;
+      celebrate(panel,featured,others);
+    } catch { /* An unavailable cabinet must never interrupt a round. */ }
+  }
+  const replay=$('replay');
+  function celebrate(panel,featured,others=[],studying=false){
+    panel.classList.remove('unveiling');
+    featured=displayedAward(featured);
+    const legendary=featured.tier==='Legendary' || featured===olympus;
+    const playing=panel.parentElement===replay;
+    panel.classList.toggle('legendary',legendary);
+    panel.classList.toggle('mythic',featured===olympus);
+    panel.innerHTML=`
+      <small>${featured.tier} trophy unlocked</small>
+      <div class="featuredMedal"><img alt="" src="${featured.icon}">${featured===olympus?'<i></i><i></i><i></i><i></i>':''}</div>
+      <h2>${featured.title}</h2>
+      <p>${featured.description}</p>
+      ${others.length?`<small>+ ${others.length} more in your cabinet</small>`:''}
+      ${studying?`<div class="unlockActions">
+        <button autofocus>Continue studying</button>
+        <button aria-controls="cabinet">Trophy cabinet</button>
+      </div>`:playing?'<button autofocus>Back to cabinet</button>':''}`;
+    panel.dataset.featured=featured.id;
+    panel.hidden=false;
+    if (playing) {
+      panel.querySelector('button').onclick=()=>replay.close();
+      if (studying) {
+        panel.querySelector('[aria-controls="cabinet"]').onclick=()=>{
+          replay.close();
+          openCabinet(featured);
+        };
+      }
+      if (!replay.open) replay.showModal();
+    }
+    confetti(legendary,playing?replay:$('results'),featured===olympus);
+  }
+  replay.onclose=()=>{
+    if (replay.open) return;
+    replay.querySelector('canvas')?.remove();
+    if ($('cabinet').hidden && !$('quiz').hidden && locked) $('next').focus({preventScroll:true});
+  };
+  replay.onkeydown=e=>{
+    e.stopPropagation();
+    if (e.repeat && (e.key==='Enter' || e.key===' ')) e.preventDefault();
+  };
+  function renderStreaks(){
+    const clock=stats._clock;
+    $('caseCurrent').textContent=clock?.streak ?? 0;
+    $('caseBest').textContent=clock?.bestStreak ?? clock?.streak ?? 0;
+  }
+  function renderCase(){
+    $('caseBuild').textContent='v26 · Build '+practiceBuild26;
+    renderStreaks();
+    const data=load(), counts=values(data);
+    // Only recommend medals in the currently open tier.
+    const active=firstOpen(data);
+    const closest=(active?.medals || [])
+      .filter(a=>!data.earned[a.id]).sort((a,b)=>
+        counts[b.key]/b.goal-counts[a.key]/a.goal ||
+        (a.goal-counts[a.key])-(b.goal-counts[b.key]))[0];
+    const spot=$('closestAward');
+    spot.hidden=!closest || filter==='earned';
+    spot.innerHTML=closest ? `<img src="${closest.icon}" alt=""><div>
+      <small>Closest to unlocking · ${closest.isElite?'Elite':'Classic'} · ${closest.tier}</small>
+      <h3>${closest.title}</h3><p>${closest.description} ${counts[closest.key]>=closest.goal?nextAction[closest.key]:''}</p>
+      <progress aria-label="${closest.title}" max="${closest.goal}" value="${counts[closest.key]}"></progress>
+      <b>${Math.min(counts[closest.key],closest.goal)} / ${closest.goal}</b></div>` : '';
+    const selected=collection==='Elite'?elite:classic;
+    const won=data.earned.olympus;
+    const top=$('olympus');
+    if (won) top.dataset.award='olympus';
+    else delete top.dataset.award;
+    top.innerHTML=`<img alt="" src="${olympus.icon}"><div><small>MYTHIC · ${won?'EARNED':'LOCKED'}</small>
+      <h3>${won?'<button class="playAward" aria-label="Replay Crown of Olympus celebration">Crown of Olympus</button>':olympus.title}</h3>
+      <p>${olympus.description}</p>
+      ${won?`<span class="awardActions"><button data-share="olympus">Share</button> <button class="secondary" data-download="olympus">Save PNG</button></span>`:
+      `<progress aria-label="Crown of Olympus" max="64" value="${counts.collection}"></progress> ${counts.collection}/64`}</div>`;
+    for (const b of $('collections').children){
+      const group=b.dataset.set==='Elite'?elite:classic;
+      b.textContent=b.dataset.set+' · '+group.filter(a=>data.earned[a.id]).length+'/32';
+      b.setAttribute('aria-pressed',b.dataset.set===collection);
+    }
+    $('caseCount').textContent=awards.filter(a=>data.earned[a.id]).length+' of '+awards.length+' unlocked';
+    $('tierCounts').innerHTML=tiers.map(([tier,,metal])=>{
+      const group=selected.filter(a=>a.tier===tier);
+      const n=group.filter(a=>data.earned[a.id]).length;
+      return `<div style="--metal:${tier==='Legendary'?'#c3a3ff':metal}">${tier}<b>${n} / ${group.length}</b><progress aria-label="${tier}" value="${n}" max="${group.length}"></progress></div>`;
+    }).join('');
+    $('caseStatus').textContent=notice;
+    for (const b of $('caseFilters').children) b.setAttribute('aria-pressed',b.dataset.view===filter);
+    const list=selected.filter(a=>filter==='all'||(filter==='earned')===!!data.earned[a.id]);
+    if (filter==='earned') list.sort((a,b)=>data.earned[b.id]-data.earned[a.id]);
+    function awardCard(a){
+      a=displayedAward(a,data);
+      const date=data.earned[a.id], value=Math.min(counts[a.key],a.goal);
+      const [,,accent,shade]=tiers.find(t=>t[0]===a.tier);
+      const metal=a.tier==='Legendary'?'#af89ec':accent;
+      return `<article ${date?`data-award="${a.id}"`:''} style="--metal:${metal};--shade:${a.tier==='Legendary'?'#55298b':shade}" class="prize${a.isElite?" elite":""}${date?'':' locked'}">
+        <img src="${a.icon}" alt=""><small>${a.tier} · ${date?'Earned':'In progress'}</small>
+        <h3>${date?`<button class="playAward" aria-label="Replay ${a.title} celebration">${a.title}</button>`:a.title}</h3><p>${a.description}${!date && value===a.goal?' '+nextAction[a.key]:''}</p>
+        ${date?`<span>${new Date(date).toLocaleDateString()}</span><div class="awardActions">
+          <button data-share="${a.id}">Share</button><button class="secondary" data-download="${a.id}">Save PNG</button></div>`:
+          `<progress aria-label="${a.title}" max="${a.goal}" value="${value}"></progress><span>${a.key==='streak'?'Best trophy streak · ':a.key==='peakMastery'?'Best simultaneous count · ':''}${value} / ${a.goal}</span>`}
+      </article>`;
+    }
+    $('caseList').innerHTML=tiers.map(([tier])=>{
+      const group=list.filter(a=>a.tier===tier);
+      if (!group.length) return '';
+      const gated=active && (active.name!==collection || active.tier!==tier);
+      const pending=group.filter(a=>!data.earned[a.id]);
+      const heading=`<h3>${tier}</h3>`;
+      if (!gated || !pending.length) return heading+group.map(awardCard).join('');
+      const requirement=active.name!==collection?'Complete Classic':'Finish '+active.tier;
+      const earned=group.filter(a=>data.earned[a.id]);
+      return (earned.length ? heading+earned.map(awardCard).join('') : '')+
+        `<div class="sealedTier">
+          <h3>${collection} · ${tier}<span>${padlock()}${requirement} to unlock ${tier}</span></h3>
+          <div aria-hidden="true">${pending.map(a=>`<img alt="" draggable="false" src="${silhouette(a.isElite)}">`).join('')}</div>
+        </div>`;
+    }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
+  }
+  $('cabinet').prepend(document.querySelector('body > header').cloneNode(true));
+  const suspended=[];
+  let backTarget;
+  function openCabinet(featured){
+    if (featured) collection=featured.isElite?'Elite':'Classic';
+    backTarget=$('quiz').hidden ? ($('results').hidden ? $('trophyButton') : $('roundAwards')) : (locked ? $('next') : $('check'));
+    filter='all';
+    $('cabinet').hidden=false;
+    for (const el of document.body.children) {
+      if (el!==$('cabinet') && el!==replay && !el.inert && !el.matches('script,style')) {
+        el.inert=true;
+        suspended.push(el);
+      }
+    }
+    $('closeCase').focus({preventScroll:true});
+    $('cabinet').scrollTop=0;
+    try {renderCase()} catch { $('caseStatus').textContent='Trophies unavailable. Check browser storage.'; }
+  }
+  $('collections').onclick=e=>{
+    if (e.target.dataset.set) {collection=e.target.dataset.set; filter='all'; renderCase()}
+  };
+  $('caseFilters').onclick=e=>{
+    if (e.target.dataset.view) {filter=e.target.dataset.view;renderCase()}
+  };
+  $('trophyButton').onclick=()=>openCabinet();
+  $('trophyButton').querySelector('img').src=awards.find(a=>a.id==='rounds-2').icon;
+  $('roundAwards').onclick=()=>openCabinet(awards.find(a=>a.id===$('awardReveal').dataset.featured));
+  $('closeCase').onclick=()=>{
+    $('cabinet').hidden=true;
+    for (const el of suspended.splice(0)) el.inert=false;
+    backTarget.focus({preventScroll:true});
+  };
+  $('cabinet').addEventListener('keydown',e=>{
+    if (e.key==='Escape') $('closeCase').click();
+  });
+  window.addEventListener('storage',e=>{
+    if ($('cabinet').hidden) return;
+    if (e.key===storageKey || e.key===null) renderCase();
+    else if (e.key===pendingKey || e.key==='test26GreekAdaptiveV2') renderStreaks();
+  });
+
+  const url='https://jarno527.github.io/Education-Games/greek-practice-v26-test.html';
+  async function awardImage(a){
+    const canvas=document.createElement('canvas');
+    canvas.width=1200;
+    canvas.height=900;
+    const ctx=canvas.getContext('2d');
+    const img=new Image();
+    img.src=a.icon;
+    await img.decode();
+    const gradient=ctx.createRadialGradient(600,310,10,600,310,710);
+    gradient.addColorStop(0,'#2a537c');
+    gradient.addColorStop(1,'#0e203c');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,1200,900);
+    ctx.strokeStyle='#d8b579';
+    ctx.lineWidth=3;
+    ctx.strokeRect(36,36,1128,828);
+    ctx.lineWidth=1;
+    ctx.strokeRect(46,46,1108,808);
+    ctx.textAlign='center';
+    ctx.fillStyle='#ffe3ae';
+    ctx.font='bold 26px sans-serif';
+    ctx.fillText('G R E E K   P A R S I N G   P R A C T I C E',600,114);
+    if (a===olympus) ctx.drawImage(img,404,150,392,392);
+    else ctx.drawImage(img,425,150,350,392);
+    ctx.fillText(a.tier.toUpperCase()+'   ·   TROPHY UNLOCKED',600,606);
+    ctx.fillStyle='white';
+    ctx.font='bold 72px Georgia, serif';
+    ctx.fillText(a.title,600,700,1020);
+    ctx.font='32px sans-serif';
+    ctx.fillText(a.description,600,774,1020);
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'));
+  }
+  $('olympus').onclick=$('caseList').onclick=async e=>{
+    const card=e.target.closest('[data-award]');
+    if (card && !e.target.closest('.awardActions')) {
+      const award=awards.find(x=>x.id===card.dataset.award);
+      if (award && load().earned[award.id]) celebrate(replay.querySelector('.reveal'),award);
+      return;
+    }
+    const b=e.target.dataset;
+    const a=displayedAward(awards.find(x=>x.id===(b.share||b.download)));
+    if (!a) return;
+    const text='I earned '+a.title+' ('+a.tier+') in Greek Parsing Practice! '+a.description;
+    const status=$('caseStatus');
+    status.textContent='';
+    try {
+      const fileName='greek-'+a.id+'.png';
+      if (b.download) {
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(await awardImage(a));
+        link.download=fileName;
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        return;
+      }
+      if (navigator.share) {
+        let payload={title:a.title,text,url};
+        if (navigator.canShare) {
+          const files=[new File([await awardImage(a)],fileName,{type:'image/png'})];
+          const card={title:a.title,text:text+' '+url,files};
+          if (navigator.canShare(card)) payload=card;
+        }
+        await navigator.share(payload);
+      } else {
+        await navigator.clipboard.writeText(text+' '+url);
+        e.target.textContent='Copied!';
+        setTimeout(()=>e.target.textContent='Share',2200);
+      }
+    } catch(error) {
+      if (error.name==='AbortError') return;
+      status.textContent=b.share ? 'Copy this message to share — '+text+' '+url : 'Could not save the image. Try Share instead.';
+      status.scrollIntoView({block:'nearest'});
+    }
+  };
+  return {answer:stage=>progress(false,stage),complete:stage=>progress(true,stage),notify,finish,storageKey,backup,valid};
+})();
+
+// Increase this build number on each release of this page.
+const practiceBuild26 = 15;
+(function watchForUpdates(){
+  if (!/^https?:$/.test(location.protocol)) return;
+  const reloadKey = 'practiceReload:' + location.pathname;
+  const cooldownMs = 30_000;
+  const retryKey = reloadKey + ':retryAt';
+  let checking = false, available = 0, retry, nextCheck = 0;
+
+  function applyUpdate(){
+    clearTimeout(retry);
+    if (!available || blocked() || testStore.getItem(journalKey) || saveFailed || changedKeys.size || document.visibilityState !== 'visible' || $('home').hidden ||
+        !$('cabinet').hidden || document.querySelector('dialog[open]')) return;
+    try {
+      if (testStore.getItem('test26GreekResume22')) return;
+      if (progressOperations || testStore.getItem(pendingKey)) {
+        retry = setTimeout(applyUpdate, 1500);
+        return;
+      }
+      // A stale navigation response must never cause a reload loop.
+      // Allow a later check to recover if the browser served stale HTML.
+      if (Number(sessionStorage.getItem(reloadKey)) >= available &&
+          Date.now() < Number(sessionStorage.getItem(retryKey))) return;
+      sessionStorage.setItem(retryKey, String(Date.now()+600_000));
+      sessionStorage.setItem(reloadKey, String(available));
+      location.reload();
+    } catch { /* Skip automatic reload if browser storage is unavailable. */ }
+  }
+
+  async function check(){
+    if (checking || document.visibilityState !== 'visible') return;
+    // Throttle requests only. A known update can still apply on a safe return.
+    const now = performance.now();
+    if (now < nextCheck) return applyUpdate();
+    nextCheck = now + cooldownMs;
+    checking = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 10_000);
+    try {
+      // Revalidate the original URL so the browser can reuse the fresh page.
+      const response = await fetch(location.href, {cache:'no-cache', redirect:'error', signal:controller.signal});
+      if (response.status !== 200) return;
+      const html = await response.text();
+      const build = Number(html.match(/^const practiceBuild26 = (\d+);/m)?.[1]);
+      if (Number.isSafeInteger(build) && build > practiceBuild26 && html.trimEnd().endsWith('</html>')) {
+        available = build;
+      } else if (build === practiceBuild26) {
+        available = 0;
+      }
+    } catch { /* Offline study can continue. */ }
+    finally { clearTimeout(timeout); checking = false; applyUpdate(); }
+  }
+
+  const observer = new MutationObserver(() => {
+    // The cabinet can cover Home without changing Home's hidden attribute.
+    if (!$('home').hidden && $('cabinet').hidden) check();
+  });
+  for (const panel of [$('home'), $('cabinet')]) observer.observe(panel, {attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+  window.addEventListener('online', check);
+  // Another tab may finish the paused round while this one stays on Home.
+  window.addEventListener('storage', event=>{
+    if (event.key==='test26GreekResume22' && !event.newValue) applyUpdate();
+  });
+})();
+
+</script>
+<style>
+#social{width:min(94vw,490px);max-height:90dvh;padding:0;border:0;border-radius:20px;color:#172942;background:white;box-shadow:0 20px 60px #071d3b45}
+#social::backdrop{background:#0b203c99;backdrop-filter:blur(5px)}
+#social .top{background:linear-gradient(115deg,#102849,#28568a);padding:22px;color:white}
+#social h2{font-size:28px;margin:6px 0;color:white}
+#social .body{padding:20px;line-height:1.45}
+#social nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:18px}
+#social nav button{padding:9px;background:#eff4fa;color:#274972;font-size:14px}
+#social nav [aria-pressed=true]{background:#204b81;color:white}
+#social p{font-size:15px;color:#425676}
+#social .line{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #dee7f3}
+#social .me{background:#edf5ff;border-radius:8px;font-weight:bold}
+#social progress{width:100%;accent-color:#22795f}
+#social button{margin:2px 0}
+#social #status{color:#25497a;font-size:14px}
+#community{font-size:14px;padding:9px 12px}
+@media(max-width:550px){body>header:has(#community){flex-wrap:wrap}}
+</style>
+<dialog id="social" aria-labelledby="socialTitle">
+<div class="top"><button style="float:right" id="exitSocial">Close</button><small>GREEK PRACTICE / TEST</small><h2 id="socialTitle">Study together</h2></div>
+<div class="body">
+<nav><button data-view="account">Account</button><button data-view="board">Global</button><button data-view="team">Challenges</button></nav>
+<section id="account">
+<strong id="identity">Guest</strong>
+<p id="record"></p>
+<p>This test uses separate local progress. Anyone using this browser profile can see it. Sign-in alone never uploads a save.</p>
+<button id="login" disabled>Sign in with Google</button>
+<div id="cloudActions" hidden>
+<p>Save a private copy of test statistics, history and trophies. Settings and unfinished rounds stay on this device. Restoring replaces the local test records.</p>
+<button id="uploadTest">Save a new copy</button>
+<button id="restoreTest">Restore latest</button>
+<button id="logout">Sign out</button>
+</div>
+<p id="status" role="status">Google sign-in awaits project setup. You can try both social previews now.</p>
+</section>
+<section id="board" hidden><strong>Global · Correct answers</strong>
+<p>Local preview with sample players and your test total. No results are published.</p>
+<div id="rankings"></div></section>
+<section id="team" hidden><strong>Iron Sharpens Iron</strong>
+<p>Reach a 25-answer streak each. Everyone contributes. Try this local challenge with two sample friends.</p>
+<div id="members"></div><p id="goal"></p>
+<button id="joinTest">Join practice team</button></section>
+</div></dialog>
+<script type="module" src="accounts-test/community.js"></script>
+<p><small>Regular λύω forms, selected μι-verb paradigms and selected first-, second- and third-declension nouns. Accents and breathings omitted; iota subscripts retained. Indicative, participle, infinitive, subjunctive, selected imperative and optative forms are assessed. Nouns cover four cases (vocative excluded). Periphrastic perfect subjunctives are not included. Scores stay in this browser.</small></p></html>
