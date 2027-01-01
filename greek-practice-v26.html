@@ -266,6 +266,9 @@ body:has(#cabinet:not([hidden])){overflow:hidden}
 .prize.locked img,#closestAward img{filter:grayscale(1);opacity:.68}
 .sealedTier{grid-column:1/-1;border:1px solid #ccd6e3;border-radius:16px;background:#e9edf3;overflow:hidden}
 .sealedTier>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));justify-items:center;padding:22px 15px;gap:8px}
+.sealedTier img,.prize.locked img,#closestAward img,#olympus:not([data-award]) img{
+  pointer-events:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none
+}
 .sealedTier img{width:100%;max-width:88px;filter:brightness(0)}
 .sealedTier h3{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;padding:16px 22px;color:#152844;font-size:21px}
 .sealedTier span{display:flex;align-items:center;gap:12px;color:#536077;font-size:16px}
@@ -443,7 +446,7 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
 #miList input{accent-color:#224e84}
 #miList label:has(:disabled){opacity:.65}
 #miList small{color:#49617f}
-</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div></div><button id="resume" class="secondary" onclick="resumeRound()" hidden>Resume round</button><button id="startRound" onclick="start()">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><div id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><section class="roundSetup">
+</style><header><div class="brandMark" aria-hidden="true">λ</div><h1>Greek Parsing Practice</h1></header><section id="home"><div id="homeMaster"><b>Deck mastery</b><div id="roundNotice" role="status"></div><button id="rawCopy" hidden onclick="rawCopy()">Download recovery copy</button></div><button id="resume" class="secondary" onclick="serialStudy(()=>resumeRound())" hidden>Resume round</button><button id="startRound" onclick="serialStudy(()=>start())">Start round <span aria-hidden="true">→</span></button><div class="homeTools"><button class="secondary" id="settingsToggle" aria-expanded="false" aria-controls="settings" onclick="togglePanel('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="17" r="2" fill="white"/></svg>Settings</button><button class="secondary" id="statisticsToggle" aria-expanded="false" aria-controls="statistics" onclick="togglePanel('statistics')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="12" width="3" height="6" rx=".6" fill="currentColor" stroke="none"/><rect x="11" y="8" width="3" height="10" rx=".6" fill="currentColor" stroke="none"/><rect x="16" y="4" width="3" height="14" rx=".6" fill="currentColor" stroke="none"/></svg>Statistics</button><button class="secondary" id="trophyButton" aria-controls="cabinet"><img alt="">Trophies</button></div><small id="err" role="status"></small></section><div id=settings hidden><div class="statsNav"><button class="secondary" id="settingsBack" onclick="returnHome();$('settingsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Settings</h2></div><section class="roundSetup">
 <div class="roundBasics">
 <label>Question type<select id="direction"><option value="normal">Parse Greek</option><option value="reverse">Multiple choice</option><option value="mixed">Mixed</option></select></label>
 <label>Questions<select id="count"><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label>
@@ -478,11 +481,11 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
   <div id="resultMaster"></div>
 </div>
 <div class="resultActions">
-  <button id="retry" onclick="retryMistakes()">Practise mistakes</button>
-  <button id="anotherRound" onclick="returnHome();start()">Next round →</button>
+  <button id="retry" onclick="serialStudy(()=>retryMistakes())">Practise mistakes</button>
+  <button id="anotherRound" onclick="returnHome();serialStudy(()=>start())">Next round →</button>
   <button class="secondary" onclick="returnHome()">Home</button>
   <button id="roundAwards" aria-controls="cabinet">Trophy cabinet</button>
-</div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">New backups include earned trophies and progress. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Parse Greek</option><option value="reverse">Multiple choice</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
+</div></div></section><div id="statistics" hidden><div class="statsNav"><button class="secondary" id="statsBack" onclick="returnHome();$('statisticsToggle').focus();window.scrollTo(0,0)">← Back</button><h2>Statistics</h2></div><section><h2>Learning statistics</h2><p class="muted">Actual accuracy by category and parsing element. Recent correct answers temporarily reduce question frequency; mistakes increase it.</p><p class="muted">Backups include statistics, history and trophy progress. Settings and unfinished rounds stay on this device. Importing an older statistics-only backup keeps your current trophies.</p><button class="secondary" onclick="exportStats()">Export statistics</button> <button class="secondary" onclick="$('importFile').click()">Import statistics</button><input id="importFile" type="file" accept=".json" hidden onchange="importStats(this.files[0]);this.value=''"/><label>Statistics view <select id="statsDirection" onchange="showStats()"><option value="combined">Combined</option><option value="normal">Parse Greek</option><option value="reverse">Multiple choice</option></select></label><div id="masteryStats"></div><div id="stats"></div><button class="secondary" onclick="resetLearningStats()">Reset learning statistics</button></section><section><h2>Last ten rounds</h2><div id=history></div><button onclick='if(confirm("Clear score history?"))withProgressLock(h=>{h.length=0;localStorage.removeItem("greekHistory");showHistory()})'>Clear history</button></section></div><section hidden id="cabinet" aria-labelledby="caseTitle">
   <main>
     <div class="statsNav">
       <button class="secondary" id="closeCase">← Back</button>
@@ -519,7 +522,7 @@ body:has(#settings:not([hidden])) > p:last-child{display:none}
   <p id="replaceDescription">Starting over will replace your unfinished round and <strong>reset your current streak to zero</strong>. Your best streak and graded answers will stay in your statistics.</p>
   <div class="leaveActions">
     <button class="secondary" autofocus onclick="$('replaceDialog').close()">Keep current round</button>
-    <button onclick="$('replaceDialog').close();start(true)">Start new round</button>
+    <button onclick="$('replaceDialog').close();serialStudy(()=>start(true))">Start new round</button>
   </div>
 </dialog>
 <dialog id="leaveDialog" aria-labelledby="leaveTitle" aria-describedby="leaveDescription"><div class="leaveIcon" aria-hidden="true">←</div><h2 id="leaveTitle">Leave this round?</h2><p id="leaveDescription">Your answered questions will still count towards your learning statistics. You can resume this round from the home screen.</p><div class="leaveActions"><button class="secondary" autofocus onclick="document.getElementById('leaveDialog').close()">Keep studying</button><button onclick="document.getElementById('leaveDialog').close();pauseRound();returnHome();window.scrollTo(0,0)">Return home</button></div></dialog><script>
@@ -702,7 +705,48 @@ for(const [lemma,gloss,b,imperfect,future,pass,augPass,perfect,plup] of miVerbs)
   if(release) variant('αφεωνται','Perfect','3rd','Plural',MP);
   for(const x of bank.slice(start)) x.lemma=lemma;
 }
-function norm(w){return w.normalize('NFD').replace(/[\u0300\u0301\u0342\u0313\u0314]/g,'').normalize('NFC')}bank.forEach(x=>x.w=norm(x.w));let prefs=JSON.parse(localStorage.getItem('greekPrefs')||'null');const categories=tenses.flatMap(t=>forms.map(f=>({t,f,k:t+f}))).filter(o=>bank.some(x=>x.t===o.t&&x.f===o.f));
+// Keep unreadable originals in place. Never silently overwrite them with defaults.
+const damaged=new Set();
+function stored(key,fallback){
+  try {
+    const raw=localStorage.getItem(key);
+    if(raw===null) return fallback;
+    const value=JSON.parse(raw);
+    if (!value || typeof value!=='object' || Array.isArray(value)!==Array.isArray(fallback)) throw Error();
+    if (key==='greekHistory' && value.some(r=>!r || !Number.isFinite(r.score) || !(r.total>0) || !Number.isFinite(r.total) || /[<>]/.test(r.date))) throw Error();
+    if (key==='greekPrefs' && value.selected && !Array.isArray(value.selected)) throw Error();
+    if (key==='greekResume22' && (!Array.isArray(value.round) || !value.round[value.i] || !Array.isArray(value.pool) || !value.target ||
+        /[<>]/.test(JSON.stringify({...value,feedback:null})))) throw Error();
+    if (key==='greekTrophies26' && (!value.earned || !value.mastered || !value.struggling || !value.recovered)) throw Error();
+    if (key==='greekAdaptiveV2' || key==='greekPending26'){
+      for(const [name,row] of Object.entries(value)){
+        if (/[<>]/.test(name) || !row || typeof row!=='object' || (row.recent && !Array.isArray(row.recent)) ||
+            Object.keys(row.misses||{}).some(k=>/[<>]/.test(k))) throw Error();
+      }
+    }
+    return value;
+  } catch {
+    damaged.add(key);
+    $('roundNotice').textContent='Unreadable browser record. Your original data is preserved. Download a recovery copy before restoring a backup.';
+    $('rawCopy').hidden=false;
+    return fallback;
+  }
+}
+function rawCopy(){
+  const keys=[...writableKeys,journalKey,'greekPrefs','greekDirection'];
+  const raw=Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(raw)],{type:'application/json'}));
+  link.download='greek-v26-recovery.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function savePrefs(saved){
+  if (damaged.has('greekPrefs')) return;
+  try {localStorage.setItem('greekPrefs',JSON.stringify(saved))}
+  catch {$('roundNotice').textContent='Settings changed for this tab only. Browser storage is unavailable.'}
+}
+function norm(w){return w.normalize('NFD').replace(/[\u0300\u0301\u0342\u0313\u0314]/g,'').normalize('NFC')}bank.forEach(x=>x.w=norm(x.w));let prefs=stored('greekPrefs',null);const categories=tenses.flatMap(t=>forms.map(f=>({t,f,k:t+f}))).filter(o=>bank.some(x=>x.t===o.t&&x.f===o.f));
 const familyPrefs=prefs?.families || {};
 $('families').innerHTML=[['omega','Regular ω-verbs · λύω',1],['mi','μι-verbs',0]].map(([id,label,initial])=>
   `<label>${label}<select id="${id}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(familyPrefs[id]??initial)?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
@@ -751,8 +795,13 @@ $('choices').innerHTML=tenses.filter(t=>t!=='Nominal').map(t=>
     verbCategories.some(o=>o.k===t+f)?`<td>${weightSelect(t,f)}</td>`:'<td class="muted">—</td>'
   ).join('')}</tr>`).join('');
 if(prefs){$('count').value=prefs.count||'25';$('mode').value=prefs.mode||'combined';}
-$('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.eliminate=$('eliminate').value;localStorage.setItem('greekPrefs',JSON.stringify(saved))});
-let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const validFor=w=>[...new Map(bank.filter(x=>x.w===w).map(x=>[parseId(x),x])).values()];
+$('eliminate').value=prefs?.eliminate==='off'?'off':'on';$('eliminate').addEventListener('change',()=>{let saved=stored('greekPrefs',{});saved.eliminate=$('eliminate').value;localStorage.setItem('greekPrefs',JSON.stringify(saved))});
+let answerMode='any', submitted=[];const parseKeys=['t','v','f','g','n','c'];const parseId=x=>JSON.stringify(parseKeys.map(k=>x[k]||''));const readingsByWord=new Map();
+for(const entry of bank){
+  if(!readingsByWord.has(entry.w)) readingsByWord.set(entry.w,new Map());
+  readingsByWord.get(entry.w).set(parseId(entry),entry);
+}
+const validFor=w=>[...(readingsByWord.get(w)?.values()||[])];
 $('answerWeights').innerHTML=[['any','Any valid parsing'],['all','All valid parsings']].map(([k,label])=>`<label>${label} <select id="weight_${k}">${[0,1,2,3,4,5,10].map(n=>`<option value="${n}" ${n===(prefs?.answerWeights?.[k]??(k==='any'?1:0))?'selected':''}>${n?n+'×':'Off'}</option>`).join('')}</select></label>`).join('');
 function readParse(){return Object.fromEntries(parseKeys.map(k=>[k,$('a'+k)?.value||'']))}function complete(a){return parseKeys.slice(0,a.f==='Infinitive'?3:['Participle','Noun'].includes(a.f)?6:5).every(k=>a[k])}function updateCheckLabel(){let a=readParse();let count=submitted.length+(parseKeys.some(k=>a[k])?1:0);$('check').textContent=count>=2?'Check answers':'Check answer'}function showAdded(){ $('added').innerHTML=submitted.map((a,j)=>`<p>${j+1}. ${parseKeys.map(k=>a[k]).filter(Boolean).join(' · ')} <button class="secondary" onclick="submitted.splice(${j},1);$('feedback').textContent='';showAdded();saveRound()">Remove</button></p>`).join('');updateCheckLabel()}function addParse(){let a=readParse();if(!complete(a)){$('feedback').textContent='Complete every field first.';return}if(submitted.some(x=>parseId(x)===parseId(a))){$('feedback').textContent='That parsing is already added.';return}submitted.push(a);showAdded();$('at').value='';$('av').value='';$('af').value='';dependent();updateCheckLabel();$('feedback').textContent='';saveRound();$('at').focus({preventScroll:true})}
 function preset(weight){verbCategories.forEach(o=>$(o.k).value=weight);savePreferences()}
@@ -777,7 +826,7 @@ function refreshSetup(){
 }
 function savePreferences(event){
   if ($('err').textContent) $('err').textContent = roundError();
-  const saved = JSON.parse(localStorage.getItem('greekPrefs') || '{}');
+  const saved = stored('greekPrefs',{});
   const input = event?.target;
   const id = input?.id;
   if (id === 'enabledOnly') saved.enabledOnly = input.checked;
@@ -795,7 +844,7 @@ function savePreferences(event){
   } else if (id === 'count' || id === 'mode') {
     saved[id] = input.value;
   } else return;
-  localStorage.setItem('greekPrefs', JSON.stringify(saved));
+  savePrefs(saved);
   if (!event) refreshSetup();
 }
 $('enabledOnly').checked = !!prefs?.enabledOnly;
@@ -813,167 +862,194 @@ function requiredParsings(){
 let round=[],i=0,score=0,pool=[],locked=false;
 // Store absolute records, so replay after a reload or interrupted write is idempotent.
 const pendingKey = 'greekPending26';
-function pendingStats(){return JSON.parse(localStorage.getItem(pendingKey) || '{}')}
+function pendingStats(){return stored(pendingKey,{})}
 function readStats(){
-  return Object.assign(JSON.parse(localStorage.getItem('greekAdaptiveV2') || '{}'),pendingStats());
+  return {...stored('greekAdaptiveV2',{}),...pendingStats()};
 }
-const changedKeys = new Set();
-let flushTimer, writer;
-// A failed save can leave this tab holding the only copy of a grade.
-let saveFailed = false;
+// A grade has one commit point. The journal contains absolute after-images,
+// so replay never increments an attempt, streak or trophy twice.
+const journalKey='greekCommit26', generationKey='greekGeneration26';
+const writableKeys=new Set([pendingKey,'greekAdaptiveV2','greekResume22','greekHistory',
+  'greekTrophies26','greekRoundOwner26',generationKey]);
+const changedKeys=new Set();
+let outstanding=null, saveFailed=false, flushTimer, writer, progressOperations=0;
+function warnSave(){
+  saveFailed=true;
+  const message='Save interrupted. Keep this tab open. Free browser storage and retry, or export a backup from Statistics.';
+  $('roundNotice').textContent=message;
+  if (!$('quiz').hidden && !$('feedback').querySelector('.saveWarning')){
+    const note=document.createElement('div');
+    note.className='saveWarning';
+    note.textContent=message;
+    $('feedback').append(note);
+  }
+}
+function applyWrites(writes){
+  for (const [key,value] of Object.entries(writes)){
+    if (!writableKeys.has(key) || !(value===null || typeof value==='string')) throw Error('Invalid progress record');
+    if (value===null) localStorage.removeItem(key);
+    else localStorage.setItem(key,value);
+  }
+}
+function recover(){
+  try {
+    let raw=localStorage.getItem(journalKey);
+    if (outstanding && outstanding.owner!==localStorage.getItem('greekRoundOwner26') &&
+        raw!==outstanding.raw) throw Error('Progress changed in another tab');
+    if (outstanding && !raw){
+      raw=outstanding.raw;
+      localStorage.setItem(journalKey,raw);
+    }
+    if (!raw) return true;
+    if (outstanding && raw!==outstanding.raw) throw Error('Another save is pending');
+    const {writes}=JSON.parse(raw);
+    if (!writes || typeof writes!=='object' || Array.isArray(writes) ||
+        Object.entries(writes).some(([k,v])=>!writableKeys.has(k) || (v!==null && typeof v!=='string'))) throw Error('Invalid journal');
+    applyWrites(writes);
+    localStorage.removeItem(journalKey);
+    outstanding=null;
+    changedKeys.clear();
+    if (saveFailed) {
+      $('roundNotice').textContent='';
+      $('feedback').querySelector('.saveWarning')?.remove();
+    }
+    saveFailed=false;
+    if (writes[pendingKey]) scheduleFlush();
+    return true;
+  } catch { warnSave(); return false; }
+}
+window.addEventListener('beforeunload',event=>{
+  if (!outstanding) return;
+  event.preventDefault();
+  event.returnValue=true;
+});
+function commitGrade(writes){
+  outstanding={owner,raw:JSON.stringify({writes})};
+  return recover();
+}
+// Replacement operations never merge the previous database into new records.
+// Preflight the journal before changing any key. Roll back a failed live import.
+function replaceProgress(writes){
+  const previous=Object.fromEntries(Object.keys(writes).map(k=>[k,localStorage.getItem(k)]));
+  localStorage.setItem(journalKey,JSON.stringify({writes}));
+  try {
+    applyWrites(writes);
+    localStorage.removeItem(journalKey);
+  } catch (error) {
+    try {
+      for (const [k,v] of Object.entries(previous).reverse()){
+        if (localStorage.getItem(k)!==v) applyWrites({[k]:v});
+      }
+      localStorage.removeItem(journalKey);
+    } catch { warnSave(); }
+    throw error;
+  }
+  changedKeys.clear();
+  for(const key of Object.keys(writes)) damaged.delete(key);
+  $('rawCopy').hidden=!damaged.size;
+  if(!damaged.size) $('roundNotice').textContent='';
+  stats=readStats();
+  clearPause();
+  restoreStreak();
+  showStats();
+  showHistory();
+}
+function pendingChanges(){
+  const pending=pendingStats();
+  if (stats._clock) pending._clock=stats._clock;
+  for (const key of changedKeys) pending[key]=stats[key];
+  return JSON.stringify(pending);
+}
 function scheduleFlush(){
   clearTimeout(flushTimer);
-  flushTimer = setTimeout(() => {
-    flushStats().catch(() => {
-      $('roundNotice').textContent = 'Statistics save delayed. Export a backup before clearing browser data.';
-    });
-  }, 350);
+  flushTimer=setTimeout(()=>flushStats().catch(()=>{
+    $('roundNotice').textContent='Statistics checkpoint delayed. Your pending answers are retained.';
+  }),350);
 }
-function journalAnswer(){
-  const pending = pendingStats();
-  pending._clock = stats._clock;
-  for (const key of changedKeys) pending[key] = stats[key];
-  localStorage.setItem(pendingKey, JSON.stringify(pending));
-  changedKeys.clear();
-  scheduleFlush();
-}
-// Run the full structured clone and JSON serialization outside the UI thread.
-// Use the same store and revision as round completion, resets and imports.
+// localStorage already supplies startup, export and resume. Never read a stale
+// IndexedDB mirror back over it. Leave older databases untouched.
 function statsWriter(){
-  self.onmessage = ({data:{changes,base,history}}) => {
-    const open = indexedDB.open('greekPracticeProgress',1);
-    open.onupgradeneeded = () => open.result.createObjectStore('progress');
-    open.onerror = () => self.postMessage(null);
-    open.onsuccess = () => {
-      const db = open.result;
-      const tx = db.transaction('progress','readwrite');
-      const store = tx.objectStore('progress');
-      const current = store.get('current');
-      const revision = store.get('revision');
-      let json;
-      revision.onsuccess = () => {
-        const saved = current.result || {stats:JSON.parse(base), history:JSON.parse(history)};
-        Object.assign(saved.stats, JSON.parse(changes));
-        saved.history=JSON.parse(history);
-        store.put(saved,'current');
-        store.put((revision.result || 0)+1,'revision');
-        json = JSON.stringify(saved.stats);
-      };
-      tx.oncomplete = () => { db.close(); self.postMessage(json); };
-      tx.onabort = () => { db.close(); self.postMessage(null); };
-    };
+  self.onmessage=({data:{base,changes}})=>{
+    self.postMessage(JSON.stringify({...JSON.parse(base),...JSON.parse(changes)}));
   };
 }
-// Serialize background checkpoints with import, reset and round completion.
-// Grading stays outside this lock and only extends the pending records.
-function flushStats(){
-  if (!navigator.locks || !window.Worker || !window.indexedDB) {
-    return withProgressLock(()=>{
-      if (!localStorage.getItem(pendingKey)) return false;
-      saveStats();
-    });
-  }
-  return navigator.locks.request('greekCheckpoint26',writeCheckpoint);
-}
-async function writeCheckpoint(){
-  const changes = localStorage.getItem(pendingKey);
-  if (!changes) return;
-  try {
-    const json = await new Promise((resolve,reject)=>{
-      if (!writer) {
-        const url = URL.createObjectURL(new Blob(['('+statsWriter.toString()+')()'],{type:'text/javascript'}));
-        try { writer = new Worker(url); } finally { URL.revokeObjectURL(url); }
-      }
-      const timeout = setTimeout(()=>reject(Error('Checkpoint timeout')),15000);
-      writer.onmessage = event => { clearTimeout(timeout); resolve(event.data); };
-      writer.onerror = error => { clearTimeout(timeout); reject(error); };
-      writer.postMessage({changes,base:localStorage.getItem('greekAdaptiveV2') || '{}',
-        history:localStorage.getItem('greekHistory') || '[]'});
-    });
-    if (!json) throw Error('Background save failed');
-    if (localStorage.getItem(pendingKey) === changes) {
-      localStorage.setItem('greekAdaptiveV2',json);
-      localStorage.removeItem(pendingKey);
-    }
-  } catch (error) {
-    writer?.terminate();
-    writer = null;
-    if (localStorage.getItem(pendingKey) === changes) {
-      await updateProgress(()=>{saveStats()});
-    }
-  } finally {
-    if (localStorage.getItem(pendingKey) && localStorage.getItem(pendingKey)!==changes) scheduleFlush();
-  }
-}
-if(localStorage.getItem(pendingKey)) scheduleFlush();
-let stats = readStats();
-let cachedRevision = null;
-// Serialize updates across tabs. Seed from v26 localStorage on the first write.
-// Keep the existing localStorage keys for the UI, exports and older saves.
-const progressDB = new Promise(resolve => {
-  if (!window.indexedDB) return resolve(null);
-  const request = indexedDB.open('greekPracticeProgress', 1);
-  request.onupgradeneeded = () => request.result.createObjectStore('progress');
-  request.onsuccess = () => resolve(request.result);
-  request.onerror = () => resolve(null);
-});
-let progressOperations = 0;
 async function withProgressLock(action){
   progressOperations++;
   try {
-    if (navigator.locks) return await navigator.locks.request('greekCheckpoint26',()=>updateProgress(action));
-    return await updateProgress(action);
+    return await (navigator.locks ? navigator.locks.request('greekCheckpoint26',action) : action());
   } finally { progressOperations--; }
 }
-async function updateProgress(action){
-  const db = await progressDB;
-  if (!db) {
-    const update = () => { stats = readStats(); action(JSON.parse(localStorage.getItem('greekHistory') || '[]')); };
-    return navigator.locks ? navigator.locks.request('greekAdaptiveV2', update) : update();
-  }
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('progress', 'readwrite');
-    const store = tx.objectStore('progress');
-    // A small revision check avoids cloning every saved record back into JS
-    // on each answer. Other tabs invalidate the cache by changing the revision.
-    const check = store.get('revision');
-    check.onsuccess = () => {
-      const revision = check.result || 0;
-      function update(){
-        // Final grades write history synchronously, ahead of the IndexedDB checkpoint.
-        const history=JSON.parse(localStorage.getItem('greekHistory') || '[]');
-        Object.assign(stats,pendingStats());
-        if (action(history) === false) return;
-        store.put({stats, history}, 'current');
-        store.put(revision + 1, 'revision');
-        cachedRevision = revision + 1;
-      }
-      if (cachedRevision === revision) {
-        update();
-      } else {
-        const request = store.get('current');
-        request.onsuccess = () => {
-          const saved = request.result;
-          stats = saved ? saved.stats : readStats();
-          update();
-        };
-      }
-    };
-    tx.oncomplete = () => resolve();
-    tx.onabort = () => {
-      cachedRevision = null;
-      reject(tx.error || new Error('Could not save practice progress'));
-    };
+function flushStats(){
+  return withProgressLock(async()=>{
+    const changes=localStorage.getItem(pendingKey);
+    if (blocked() || !changes || localStorage.getItem(journalKey) || outstanding) return;
+    const base=localStorage.getItem('greekAdaptiveV2') || '{}';
+    const generation=localStorage.getItem(generationKey);
+    let json;
+    try {
+      json=await new Promise((resolve,reject)=>{
+        if (!writer){
+          const url=URL.createObjectURL(new Blob(['('+statsWriter.toString()+')()'],{type:'text/javascript'}));
+          try {writer=new Worker(url)} finally {URL.revokeObjectURL(url)}
+        }
+        const timer=setTimeout(()=>reject(Error('Checkpoint timeout')),10000);
+        writer.onmessage=e=>{clearTimeout(timer);resolve(e.data)};
+        writer.onerror=e=>{clearTimeout(timer);reject(e)};
+        writer.postMessage({base,changes});
+      });
+    } catch {
+      writer?.terminate();
+      writer=null;
+      json=JSON.stringify({...JSON.parse(base),...JSON.parse(changes)});
+    }
+    return serialStudy(()=>{
+      if (generation!==localStorage.getItem(generationKey) || localStorage.getItem(journalKey) ||
+          base!==(localStorage.getItem('greekAdaptiveV2') || '{}') || changes!==localStorage.getItem(pendingKey)) return;
+      localStorage.setItem('greekAdaptiveV2',json);
+      localStorage.removeItem(pendingKey);
+    });
   });
 }
+recover();
+if (localStorage.getItem(pendingKey)) scheduleFlush();
+let stats=readStats();
+stored('greekTrophies26',null);
+stored('greekResume22',null);
+function blocked(){
+  return [...damaged].some(k=>k!=='greekPrefs');
+}
+let replacementSnapshot;
+function replacementWrites(){
+  return {greekResume22:null,greekRoundOwner26:null,[pendingKey]:null,[generationKey]:crypto.randomUUID()};
+}
+function resetTrophyRun(){
+  const saved=localStorage.getItem('greekTrophies26');
+  if (!saved) return {};
+  const data=JSON.parse(saved);
+  data.run=0;
+  return {greekTrophies26:JSON.stringify(data)};
+}
+// UI grade and takeover actions share a short lock, independent of the worker.
+function serialStudy(action){
+  const run=()=>{
+    if (!recover()) return;
+    return action();
+  };
+  return navigator.locks ? navigator.locks.request('greekStudy26',run) : run();
+}
 window.addEventListener('storage', event => {
+  if (event.key===generationKey || event.key===null) {
+    if (owner && owner===localStorage.getItem('greekRoundOwner26')) return;
+    if (!$('results').hidden) returnHome();
+    mistakes=[]; retryQueue=[];
+  }
   if (event.key === 'greekResume22' || event.key === 'greekRoundOwner26' || event.key === null) {
     checkRoundOwner();
     if ($('quiz').hidden) $('resume').hidden = !localStorage.getItem('greekResume22');
   }
   if (event.key === pendingKey && event.newValue === null) return;
-  if (event.key === 'greekAdaptiveV2' || event.key === pendingKey || event.key === null) {
-    cachedRevision = null;
+  if (event.key === 'greekAdaptiveV2' || event.key === pendingKey || event.key===generationKey || (event.key===journalKey && !event.newValue) || event.key === null) {
+    if (outstanding || localStorage.getItem(journalKey)) return;
     if (event.key === pendingKey) Object.assign(stats,pendingStats());
     else stats = readStats();
     restoreStreak();
@@ -986,22 +1062,11 @@ window.addEventListener('storage', event => {
 const group=x=>[...(family(x)==='mi'?['μι-verbs']:[]),x.t,x.v,x.f].join(' · ');
 const exact=x=>[...(family(x)==='mi'?[x.lemma]:[]),x.t,x.v,x.f,x.g,x.n,x.c].filter(Boolean).join(' · ');
 function resetLearningStats(){
+  if (blocked()) return;
   if (!confirm('Reset learning statistics and streaks? This also ends any saved round in this version, including in other tabs. Completed round history, earned trophies and your best trophy streak are kept.')) return;
-  return withProgressLock(() => {
-    localStorage.removeItem('greekRoundOwner26');
-    localStorage.removeItem('greekResume22');
-    clearPause();
-    trophies.resetRun();
-    stats = {};
-    saveStats();
-    restoreStreak();
-    showStats();
-  });
-}
-function saveStats(){
-  changedKeys.clear();
-  localStorage.setItem('greekAdaptiveV2',JSON.stringify(stats));
-  localStorage.removeItem(pendingKey);
+  return withProgressLock(()=>serialStudy(()=>{
+    replaceProgress({...replacementWrites(),...resetTrophyRun(),greekAdaptiveV2:'{}'});
+  })).catch(()=>alert('Reset could not finish. Check storage and retry before continuing.'));
 }
 // Update the shared streak once per graded question, before either mode saves stats.
 function recordAnswer(ok){
@@ -1044,32 +1109,37 @@ function roundError(){
 }
 function unfinishedRegularRound(){
   const saved=localStorage.getItem('greekResume22');
-  return !!saved && !JSON.parse(saved).retryRound;
+  return !!saved && !stored('greekResume22',null)?.retryRound;
 }
 function start(replaceConfirmed=false){
   $('err').textContent = roundError();
   if ($('err').textContent) return;
-  const replacing = !!localStorage.getItem('greekResume22');
+  if (!recover()) return;
+  const current=localStorage.getItem('greekResume22');
+  const replacing=!!current;
+  if (replaceConfirmed && replacementSnapshot!==undefined && replacementSnapshot!==current) replaceConfirmed=false;
+  replacementSnapshot=undefined;
   const resetStreak=replacing && unfinishedRegularRound();
   if (replacing && !replaceConfirmed) {
+    replacementSnapshot=current;
     $('replaceDescription').hidden=!resetStreak;
     $('retryDescription').hidden=resetStreak;
     $('replaceDialog').showModal();
     return;
   }
-  claimRound();
+  if (!claimRound()) return;
   if (resetStreak) {
     if (stats._clock?.streak) {
       stats._clock.streak = 0;
-      journalAnswer();
+
     }
-    trophies.resetRun();
+    if (!commitGrade({...resetTrophyRun(),[pendingKey]:pendingChanges()})) return;
   }
   total = +$('count').value;
   mistakes = [];
   retryQueue = [];
   restoreStreak();
-  captureMaster();
+  resetRoundProgress();
   clearPause();
   const active=activeBank();
   $('results').hidden=true;
@@ -1093,7 +1163,7 @@ function cardPriority(word, direction, band){
 }
 // For scheduling, an untried direction takes priority even over a 0% score.
 function directionScore(key, dir){
-  const recent = stats[dir+' | '+key]?.recent;
+  const recent = stats[dir+' | '+key]?.recent?.slice(-10);
   return recent?.length ? recent.reduce((sum, result) => sum + result, 0) / recent.length : -1;
 }
 function mixedReverse(key){
@@ -1241,7 +1311,8 @@ function gradeParsing(answers){
   const keys=parseKeys;
   const valid = requiredParsings();
   answers = [...new Map(answers.map(x => [parseId(x), x])).values()];
-  const correct = a => valid.some(x => parseId(x) === parseId(a));
+  const accepted=limitedParsings()?validFor(round[i]):valid;
+  const correct = a => accepted.some(x => parseId(x) === parseId(a));
   const missing = answerMode === 'all'
     ? valid.filter(x => !answers.some(a => parseId(x) === parseId(a))) : [];
   const ok = answers.every(correct) && !missing.length;
@@ -1275,6 +1346,7 @@ function gradeParsing(answers){
   }
   for (const a of answers) {
     const match = valid.find(x => parseId(x) === parseId(a));
+    if (!match && correct(a)) continue; // Valid optional readings carry no extra credit.
     const ref = match || closestParsing(a, unpaired.length ? unpaired : valid);
     if (!match && unpaired.length) unpaired.splice(unpaired.indexOf(ref), 1);
     assess(ref, a);
@@ -1286,7 +1358,7 @@ function gradeParsing(answers){
   const describe = x => keys.map(k => x[k]).filter(Boolean).join(' · ');
   if (ok) {
     feedback.innerHTML = '<b style="color:green">Correct!</b><br>Valid parsings:';
-    for (const x of valid) feedback.append(document.createElement('br'), describe(x));
+    for (const x of accepted) feedback.append(document.createElement('br'), describe(x));
   } else {
     const wrong = answers.filter(a => !correct(a));
     const forms = wrong.map(a => {
@@ -1300,7 +1372,7 @@ function gradeParsing(answers){
   }
 }
 function showHistory(){
-  const rows=JSON.parse(localStorage.getItem('greekHistory')||'[]');
+  const rows=stored('greekHistory',[]);
   const regular=rows.filter(r=>!r.retry);
   const total=regular.reduce((sum,r)=>sum+r.total,0);
   const hits=regular.reduce((sum,r)=>sum+r.score,0);
@@ -1312,7 +1384,7 @@ function showHistory(){
 showHistory();
 
 $('showLiveStats').checked=prefs?.showLiveStats!==false;
-$('showLiveStats').addEventListener('change',()=>{let saved=JSON.parse(localStorage.getItem('greekPrefs')||'{}');saved.showLiveStats=$('showLiveStats').checked;localStorage.setItem('greekPrefs',JSON.stringify(saved));updateLiveStats()});
+$('showLiveStats').addEventListener('change',()=>{let saved=stored('greekPrefs',{});saved.showLiveStats=$('showLiveStats').checked;savePrefs(saved);updateLiveStats()});
 function updateLiveStats(){let show=$('showLiveStats').checked;$('accuracy').hidden=!show;$('liveStats').hidden=!show;if(!show)return;let n=i+(locked?1:0);let values=[['This round',n?Math.round(100*score/n)+'%':'—'],...Object.entries(snapshot()).map(([k,z])=>[k,z.p===null?'—':z.p.toFixed(1)+'%'])];$('liveStats').innerHTML=values.map(([k,v])=>`<div class="liveStat"><small>${k}</small><strong>${v}</strong></div>`).join('')}
 // Only aggregate the combined word and element records. Directional records
 // and per-card details account for most of a large practice history.
@@ -1345,7 +1417,7 @@ function showResults(){
 }
 
 // Round progress
-function captureMaster(){
+function resetRoundProgress(){
   roundChanges=[];
   roundCorrect=[];
 }
@@ -1458,27 +1530,41 @@ function renderMasteryStats(dir){
       }).join('');
       if (rows) html+='<h3>'+label+' mastery</h3>'+rows;
     }
-    if (visibleBank.length) html+='<h3>Tense and form mastery</h3>';
+    if (visibleBank.length) html+='<h3>Tense and form mastery</h3><p class="muted">These bars track spellings. A spelling can appear in several categories even if you have practised only one reading.</p>';
     for (const o of categories) {
       const keys=wordKeys(visibleBank.filter(x=>x.t===o.t && x.f===o.f).map(x=>x.w));
       if (keys.length) html+='<p>'+o.t+' · '+o.f+'</p>'+bar(keys);
     }
     if (visibleBank.some(x=>x.f!=='Noun')) html += '<h3>Verb mastery</h3>';
     for(const lemma of [undefined,...miVerbs.map(v=>v[0])]){
-      const forms=visibleBank.filter(x=>x.lemma===lemma);
+      const forms=visibleBank.filter(x=>x.f!=='Noun' && x.lemma===lemma);
       if (forms.length) html+='<p>'+(lemma||'λύω')+'</p>'+bar(wordKeys(forms.map(x=>x.w)));
     }
     html += '<details class="cardList"><summary>Individual cards</summary></details>';
     panel.innerHTML = html;
     const list = panel.querySelector('.cardList');
-    list.ontoggle = () => {
-      if (!list.open) return;
-      if (!list.querySelector('.cardEntry')) {
-        list.insertAdjacentHTML('beforeend', [...new Set(visibleBank.map(x=>x.w))].map(word =>
+    const cards=[...new Set(visibleBank.map(x=>x.w))];
+    let shown=0;
+    function appendCards(){
+        list.querySelector('button')?.remove();
+        const batch=cards.slice(shown,shown+100);
+        shown+=batch.length;
+        list.insertAdjacentHTML('beforeend', batch.map(word =>
           `<details class="cardEntry"><summary>${word}
            ${bar(['Word: '+word])}</summary><div class="attempts"></div></details>`).join(''));
-      }
-      renderMasteryStats($('statsDirection').value);
+        if(shown<cards.length){
+          const more=document.createElement('button');
+          more.className='secondary';
+          more.textContent='Show more cards ('+shown+' of '+cards.length+')';
+          more.onclick=appendCards;
+          list.append(more);
+        }
+        renderMasteryStats($('statsDirection').value);
+    }
+    list.ontoggle=()=>{
+      if(!list.open)return;
+      if(!shown)appendCards();
+      else renderMasteryStats($('statsDirection').value);
     };
   }
   panel.querySelectorAll('.masteryRow').forEach((host, index) => {
@@ -1537,16 +1623,17 @@ function resumeSettings(saved){
 let owner, roundId, restoring = false;
 let retryRound=false, roundCredited=false;
 function claimRound(saved){
+  if (!recover() || blocked()) return false;
   roundCredited=false;
   // Earlier saves did not mark retries explicitly.
   retryRound=saved?.retryRound ?? (!!saved?.retryQueue?.length ||
     (!!saved?.settings?.count && saved.total!==Number(saved.settings.count)));
   owner = crypto.randomUUID();
   roundId = saved?.roundId || crypto.randomUUID();
-  localStorage.setItem('greekRoundOwner26',owner);
+  try { localStorage.setItem('greekRoundOwner26',owner); } catch {warnSave(); return false}
   $('roundNotice').textContent = '';
   stats = readStats();
-  cachedRevision = null;
+  return true;
 }
 function checkRoundOwner(){
   if (!owner || $('quiz').hidden) return false;
@@ -1559,7 +1646,19 @@ function checkRoundOwner(){
   $('resume').hidden = !localStorage.getItem('greekResume22');
   return false;
 }
-function saveRound(){if(roundCredited || restoring || !round.length || i>=total || !checkRoundOwner())return;localStorage.setItem('greekResume22',JSON.stringify({roundId,retryRound,settings:roundSettings(),roundChanges,roundCorrect,round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak}));}
+function roundSnapshot(){
+  return JSON.stringify({roundId,retryRound,settings:roundSettings(),roundChanges,roundCorrect,
+    round,i,score,pool,locked,answerMode,target,total,mistakes,retryQueue,reverseOptions,
+    reverseChoice,submitted,fields:readParse(),feedback:$('feedback').innerHTML,streak,bestStreak});
+}
+function saveRound(){
+  if(roundCredited || restoring || !round.length || i>=total || !checkRoundOwner() || !recover())return;
+  try {
+    localStorage.setItem('greekResume22',roundSnapshot());
+    if (!outstanding && !changedKeys.size && !blocked()) saveFailed=false;
+  }
+  catch {warnSave()}
+}
 function pauseRound(){if(roundCredited)return;saveRound();$('resume').hidden=false}
 function clearPause(){$('resume').hidden=true}
 function addQuestion(){if(retryQueue.length){let q=retryQueue.shift();target=q.target;round.push(q.w);answerMode=q.mode}else{selectCard();}reverseChoice='';reverseOptions=[];if(answerMode==='reverse'){let correct=target.w;const same=bank.filter(x=>x.lemma===target.lemma);
@@ -1583,16 +1682,16 @@ function render(){
   $('check').hidden = false;
   $('next').hidden = true;
   $('addParse').hidden = answerMode !== 'all';
-  $('accuracy').textContent = (i ? Math.round(score/i*100) : '—') + '% correct · ' + streakLabel();
+  $('accuracy').textContent = (i ? Math.round(score/i*100)+'% correct' : 'No answers yet') + ' · ' + streakLabel();
   $('progress').textContent = `Question ${i+1}/${total}`;
   if (reverse) {
     $('promptText').textContent = exact(target) + (target.f === 'Noun' ? ' · ' + nounLemma(target) : target.lemma ? '' : ' · λύω');
     $('requirement').textContent = 'Choose the matching Greek form.';
-    $('fields').innerHTML = reverseOptions.map((w,j)=>`<button class="secondary reverseOption" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');
+    $('fields').innerHTML = reverseOptions.map((w,j)=>`<button class="secondary reverseOption" aria-pressed="false" onclick="chooseReverse(${j})">${j+1}. ${w}</button>`).join('');
   } else {
     $('promptText').textContent = round[i];
     $('requirement').textContent = limitedParsings() ? 'Identify all parsings matching your settings.'
-      : answerMode === 'all' ? 'Identify all possible parsings.' : 'Give any one valid parsing.';
+      : answerMode === 'all' ? 'Identify all valid parsings in this deck.' : 'Give any one valid parsing.';
     $('fields').innerHTML = dropdown('t','Tense / nominal',tenses) +
       dropdown('v','Voice / declension',voices) + dropdown('f','Form',forms) + '<div id=dependent></div>';
     dependent();
@@ -1605,7 +1704,7 @@ function render(){
   mastery();
   saveRound();
 }
-function chooseReverse(j){if(locked)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('chosen',j===k));saveRound()}
+function chooseReverse(j){if(locked)return;reverseChoice=reverseOptions[j];$('feedback').textContent='';$('fields').querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('chosen',j===k);b.setAttribute('aria-pressed',String(j===k))});saveRound()}
 // Each entry describes one answer, even when the same word appears again.
 let roundChanges = [], roundCorrect = [];
 const changeBands = [
@@ -1697,7 +1796,10 @@ function grade(){
       return;
     }
   }
-  gradeAnswer(answers,choice);
+  const question=roundId+'/'+i;
+  return serialStudy(()=>{
+    if (!$('quiz').hidden && question===roundId+'/'+i) gradeAnswer(answers,choice);
+  });
 }
 // A single reading must account for all credited fields of an ambiguous choice.
 function recordChoiceElements(choice, ok){
@@ -1786,6 +1888,7 @@ function showChoiceFeedback(ok, choice){
   feedback.replaceChildren(choiceComparison(choice));
 }
 function gradeAnswer(answers,choice){
+  if (locked || !checkRoundOwner() || !recover() || blocked()) return false;
   const answerId = roundId + '/' + i;
   if (stats._clock?.lastAnswer === answerId) {
     $('feedback').textContent='This question has already been graded in another tab.';
@@ -1813,41 +1916,29 @@ function gradeAnswer(answers,choice){
   roundCorrect[i] = score > prior;
   roundChanges[i] = previousLevel === 5 ? 0 : nextLevel > previousLevel ? 1 : nextLevel < previousLevel ? 2 : 3;
   showGradedProgress();mastery();
-  try {
-    journalAnswer();
-    saveRound();
-  } catch (error) {
-    saveFailed = true;
-    $('feedback').append(' Storage full or unavailable. Export your statistics before leaving.');
-  }
-  const awards=trophies.answer() || [];
-  if (i+1===total) creditRound(awards);
-  else trophies.notify(awards);
-};
-function advance(){
-  if (!locked || i >= total || !checkRoundOwner()) return;
-  if (i+1 < total) {i++;addQuestion();render();return}
-  if (creditRound()) finishRound();
-};
-// Save the final grade immediately, even if the learner never opens Results.
-function creditRound(awards=[]){
-  if (roundCredited) return true;
-  if (!locked || i+1!==total || !checkRoundOwner()) return false;
-  try {
-    const history=JSON.parse(localStorage.getItem('greekHistory') || '[]');
+  persistGrade();
+}
+function persistGrade(){
+  const stage={};
+  const writes={[pendingKey]:pendingChanges()};
+  const awards=trophies.answer(stage) || [];
+  if (i+1===total) {
+    awards.push(...(trophies.complete(stage) || []));
+    const history=stored('greekHistory',[]);
     history.push({score,total:round.length,retry:retryRound,date:new Date().toLocaleDateString()});
-    localStorage.setItem('greekHistory',JSON.stringify(history.slice(-10)));
-    localStorage.removeItem('greekResume22');
+    writes.greekHistory=JSON.stringify(history.slice(-10));
+    writes.greekResume22=null;
     roundCredited=true;
     clearPause();
-    awards.push(...(trophies.complete() || []));
-    return true;
-  } catch {
-    $('feedback').append(' Could not save round history. Free storage and try View results again.');
-    return false;
-  } finally {
-    trophies.notify(awards);
-  }
+  } else writes.greekResume22=roundSnapshot();
+  if (stage.data) writes[trophies.storageKey]=JSON.stringify(stage.data);
+  if (commitGrade(writes)) trophies.notify(awards);
+}
+function advance(){
+  if (!locked || i>=total || !checkRoundOwner() || !recover()) return;
+  if (i+1<total) {i++;addQuestion();render();return}
+  if (!roundCredited) persistGrade();
+  if (roundCredited && !saveFailed) finishRound();
 }
 function finishRound(){
   i++;
@@ -1859,18 +1950,83 @@ function finishRound(){
   mastery();
 }
 function retryMistakes(){
+  if (!recover()) return;
+  if (owner!==localStorage.getItem('greekRoundOwner26') || !mistakes.length) {
+    returnHome();
+    $('roundNotice').textContent='Progress changed. Start a new round.';
+    return;
+  }
   if (localStorage.getItem('greekResume22')) {
     returnHome();
     $('resume').hidden=false;
     $('err').textContent='Finish the round already in progress before practising mistakes.';
     return;
   }
-  claimRound();retryRound=true;retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();captureMaster();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
-function resumeRound(){let r=JSON.parse(localStorage.getItem('greekResume22')||'null');if(!r)return;claimRound(r);restoring=true;resumeSettings(r);$("accuracy").hidden=!$("showLiveStats").checked;clearPause();({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice}=r);restoreStreak(r);roundChanges=r.roundChanges||[];roundCorrect=r.roundCorrect||[];let choice=reverseChoice;closePanels();$('home').hidden=true;$('quiz').hidden=false;render();submitted=r.submitted||[];showAdded();if(answerMode==='reverse'){if(choice)chooseReverse(reverseOptions.indexOf(choice))}else{for(let k of parseKeys){if($('a'+k))$('a'+k).value=r.fields[k]||'';if(['t','v','f'].includes(k))dependent()}if(!r.locked)filterDetails();updateCheckLabel()}locked=r.locked;if(locked){$('feedback').innerHTML=r.feedback;showGradedProgress()}restoring=false;if(locked && i+1===total)creditRound();else saveRound()}
+  if (!claimRound()) return;
+  retryRound=true;retryQueue=[...mistakes];total=retryQueue.length;mistakes=[];round=[];i=score=0;restoreStreak();resetRoundProgress();$('results').hidden=true;$('quiz').hidden=false;addQuestion();render()}
+function resumeRound(){
+  if (!recover()) return;
+  const r=stored('greekResume22',null);
+  if (!r || !claimRound(r)) return;
+  restoring=true;
+  try {
+    resumeSettings(r);
+    $('accuracy').hidden=!$('showLiveStats').checked;
+    clearPause();
+    ({round,i,score,pool,answerMode,target,total,mistakes,retryQueue,reverseOptions,reverseChoice}=r);
+    restoreStreak(r);
+    roundChanges=r.roundChanges||[];
+    roundCorrect=r.roundCorrect||[];
+    const choice=reverseChoice;
+    closePanels();
+    $('home').hidden=true;
+    $('quiz').hidden=false;
+    render();
+    submitted=r.submitted||[];
+    showAdded();
+    if(answerMode==='reverse'){
+      if(choice)chooseReverse(reverseOptions.indexOf(choice));
+    } else {
+      for(const k of parseKeys){
+        if($('a'+k))$('a'+k).value=r.fields?.[k]||'';
+        if(['t','v','f'].includes(k))dependent();
+      }
+      if(!r.locked)filterDetails();
+      updateCheckLabel();
+    }
+    locked=r.locked;
+    // Older builds could checkpoint a grade without updating the resume slot.
+    if (!locked && stats._clock?.lastAnswer===roundId+'/'+i){
+      const ok=stats['Word: '+round[i]]?.recent?.at(-1);
+      if (ok==null) throw Error('Missing grade');
+      locked=true;
+      if (ok) score++;
+      else mistakes.push({w:round[i],target,mode:answerMode});
+      roundCorrect[i]=!!ok;
+      roundChanges[i]=3;
+      $('feedback').textContent=ok?'Correct. Saved answer restored.':'Incorrect. Saved answer restored.';
+    } else if (locked) {
+      const template=document.createElement('template');
+      template.innerHTML=r.feedback||'';
+      for (const el of template.content.querySelectorAll('*')){
+        if (!['B','BR','DIV','SPAN','STRONG','SMALL','P','TABLE','TBODY','TR','TH','TD'].includes(el.tagName)) el.replaceWith(el.textContent);
+        else for (const attr of [...el.attributes]) if (attr.name!=='class') el.removeAttribute(attr.name);
+      }
+      $('feedback').replaceChildren(template.content);
+    }
+    if(locked)showGradedProgress();
+  } finally {restoring=false}
+  if (locked && i+1===total) persistGrade();
+  else saveRound();
+}
 function exportStats(){
+  if (blocked()) return rawCopy();
+  const pending=outstanding && JSON.parse(outstanding.raw).writes;
   let data;
   try {
-    data = {version:24, unfinished:unfinishedRegularRound(), stats, history:JSON.parse(localStorage.getItem('greekHistory') || '[]'), trophies:trophies.backup()};
+    data = {version:24, unfinished:unfinishedRegularRound(), stats, history:stored('greekHistory',[]), trophies:trophies.backup()};
+    if (pending?.greekTrophies26) data.trophies=trophies.backup(JSON.parse(pending.greekTrophies26));
+    if (pending?.greekHistory) data.history=JSON.parse(pending.greekHistory);
   } catch {
     alert('Could not read all progress. No backup was created.');
     return;
@@ -1915,7 +2071,13 @@ async function importStats(file){
       alert('Invalid statistics backup. No changes were made.');
       return;
     }
+    for (const row of Object.values(data.stats)) if (row.recent?.length>10) row.recent=row.recent.slice(-10);
     const includesAwards = data.version === 24;
+    if (damaged.has('greekTrophies26') && !includesAwards) {
+      alert('Restore a backup containing trophies to repair the unreadable trophy record.');
+      return;
+    }
+    if (blocked() && !confirm('Some browser records are unreadable. Download a recovery copy first. Replace the damaged records with this backup?')) return;
     const message = includesAwards
       ? 'Replace statistics, round history, trophies and trophy progress with this backup? Newer local progress will be lost.'
       : 'Replace statistics and round history? This older backup keeps your earned trophies.';
@@ -1925,7 +2087,7 @@ async function importStats(file){
       (!includesAwards ? ' This backup has no trophy records.' : '') +
       (resetRun ? ' Current study and trophy streaks will reset to zero. Your best streak in the backup is kept.' : '');
     if (!confirm(message + warning)) return;
-    await withProgressLock(history => {
+    await withProgressLock(()=>serialStudy(()=>{
       if (!unfinished && unfinishedRegularRound()) {
         alert('A round started in another tab. Please review the import again.');
         return;
@@ -1936,43 +2098,14 @@ async function importStats(file){
         clock.bestStreak=Math.max(clock.bestStreak ?? 0,clock.streak ?? 0);
         clock.streak=0;
       }
-      // Roll back preceding writes if any part of the backup exceeds browser storage.
-      const previous = [];
-      function replace(key, value){
-        const old = localStorage.getItem(key);
-        localStorage.setItem(key, JSON.stringify(value));
-        previous.push([key,old]);
-      }
-      try {
-        replace('greekHistory', rounds);
-        if (includesAwards) {
-          const awards=trophies.backup(data.trophies);
-          awards.run=resetRun ? 0 : Math.min(awards.run,clock?.streak ?? 0);
-          replace(trophies.storageKey, awards);
-        } else if (resetRun && localStorage.getItem(trophies.storageKey)) {
-          const existing=JSON.parse(localStorage.getItem(trophies.storageKey));
-          existing.run=0;
-          replace(trophies.storageKey,existing);
-        }
-        replace('greekAdaptiveV2', data.stats);
-      } catch (error) {
-        for (const [key,old] of previous.reverse()) {
-          if (old === null) localStorage.removeItem(key);
-          else localStorage.setItem(key,old);
-        }
-        throw error;
-      }
-      changedKeys.clear();
-      localStorage.removeItem(pendingKey);
-      stats = data.stats;
-      history.splice(0,history.length,...rounds);
-      localStorage.removeItem('greekRoundOwner26');
-      localStorage.removeItem('greekResume22');
-      clearPause();
-      restoreStreak();
-      showStats();
-      showHistory();
-    });
+      const writes={...replacementWrites(),greekHistory:JSON.stringify(rounds),greekAdaptiveV2:JSON.stringify(data.stats)};
+      if (includesAwards) {
+        const awards=trophies.backup(data.trophies);
+        awards.run=resetRun ? 0 : Math.min(awards.run,clock?.streak ?? 0);
+        writes[trophies.storageKey]=JSON.stringify(awards);
+      } else Object.assign(writes,resetTrophyRun());
+      replaceProgress(writes);
+    }));
   } catch (error) {
     alert('Could not import this backup.');
   } finally { progressOperations--; }
@@ -2307,8 +2440,8 @@ const trophies = (() => {
     }).length;
   }
   function load(){
-    const saved=localStorage.getItem(storageKey);
-    return saved ? withElite(JSON.parse(saved)) : {
+    const saved=stored(storageKey,null);
+    return saved ? withElite(saved) : {
       perfectRounds:0,peakMastery:0,mixedParse:0,mixedChoice:0,
       originalElite:[], earned:{}, attempts:0, rounds:0, perfect:0, streak:0, run:0,
       parse:0, choice:0, mastered:{}, struggling:{}, recovered:{}
@@ -2407,6 +2540,14 @@ const trophies = (() => {
     if (unlocked.length) earn(olympus);
     return unlocked;
   }
+  // Sealed rows never put the underlying artwork in a previewable image.
+  function silhouette(isElite){
+    const drawing=isElite
+      ? '<path d="M50 1L61 13L76 6L73 16Q94 25 94 47L99 40L90 72L80 77L88 105L72 100L65 111L50 101L35 111L28 100L12 105L20 77L10 72L1 40L6 47Q6 25 27 16L24 6L39 13Z"/>'
+      : '<circle cx="50" cy="50" r="46"/><path d="M24 69H76L83 111L50 103L17 111Z"/>';
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">'+drawing+'</svg>');
+  }
   function padlock(){
     return `<svg class="tierLock" viewBox="0 0 100 116" aria-hidden="true">
       <g class="shackle" fill="none" stroke-linecap="round">
@@ -2481,9 +2622,9 @@ const trophies = (() => {
     runs[word]=((runs[word] || '')+dir[0]).slice(-10);
     if (mixedRecovery(data,word)) data.recovered[word]=true;
   }
-  function progress(finished=false){
+  function progress(finished=false,stage){
     try {
-      const data=load();
+      const data=stage?.data || load();
       const row=firstOpen(data);
       let qualifies;
       if (finished) {
@@ -2547,7 +2688,8 @@ const trophies = (() => {
       }
       const unlocked=grant(data,values(data),row,qualifies);
       data.newAwards.push(...unlocked);
-      localStorage.setItem(storageKey,JSON.stringify(data));
+      if (stage) stage.data=data;
+      else localStorage.setItem(storageKey,JSON.stringify(data));
       return unlocked;
     } catch {
       saveFailed = true;
@@ -2774,7 +2916,7 @@ const trophies = (() => {
       return (earned.length ? heading+earned.map(awardCard).join('') : '')+
         `<div class="sealedTier">
           <h3>${collection} · ${tier}<span>${padlock()}${requirement} to unlock ${tier}</span></h3>
-          <div aria-hidden="true">${pending.map(a=>`<img alt="" src="${a.icon}">`).join('')}</div>
+          <div aria-hidden="true">${pending.map(a=>`<img alt="" draggable="false" src="${silhouette(a.isElite)}">`).join('')}</div>
         </div>`;
     }).join('') || (filter==='earned'?'No trophies earned in this collection yet.':'All trophies in this collection unlocked!');
   }
@@ -2894,18 +3036,11 @@ const trophies = (() => {
       status.scrollIntoView({block:'nearest'});
     }
   };
-  function resetRun(){
-    const data=load();
-    if (data.run) {
-      data.run=0;
-      localStorage.setItem(storageKey,JSON.stringify(data));
-    }
-  }
-  return {answer:()=>progress(false),complete:()=>progress(true),notify,finish,storageKey,backup,valid,resetRun};
+  return {answer:stage=>progress(false,stage),complete:stage=>progress(true,stage),notify,finish,storageKey,backup,valid};
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 13;
+const practiceBuild26 = 14;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;
@@ -2915,7 +3050,7 @@ const practiceBuild26 = 13;
 
   function applyUpdate(){
     clearTimeout(retry);
-    if (!available || saveFailed || changedKeys.size || document.visibilityState !== 'visible' || $('home').hidden ||
+    if (!available || blocked() || localStorage.getItem(journalKey) || saveFailed || changedKeys.size || document.visibilityState !== 'visible' || $('home').hidden ||
         !$('cabinet').hidden || document.querySelector('dialog[open]')) return;
     try {
       if (localStorage.getItem('greekResume22')) return;

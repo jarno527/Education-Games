@@ -98,10 +98,12 @@ def updates(page):
     run("tick=30000;$('trophyButton').click();$('closeCase').click()")
     assert run('checks') == 2
     page.click('#startRound')
+    page.wait_for_selector('#quiz')
     run('html=>finishCheck(new Response(html))', latest)
     run('pauseRound();returnHome()')
     assert page.is_visible('#resume') and len(visits)==1
     page.click('#resume')
+    page.wait_for_selector('#quiz')
     run("""()=>{for(let j=0;j<total;j++){
       gradeAnswer([target],target.w);
       if($('replay').open)$('replay').close();
@@ -162,6 +164,136 @@ def failed_save(page):
     assert page.evaluate('saveFailed && changedKeys.size>0')
 
 
+def interruptions(page):
+    page.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
+    page.goto(URL)
+    run = page.evaluate
+    for key in ['greekPending26', 'greekResume22', 'greekTrophies26', 'greekHistory', 'cleanup', 'legacy']:
+        run("""()=>{localStorage.clear()}""")
+        page.reload()
+        expected = run("""key=>{
+          $('direction').value='reverse';$('count').value='10';start();
+          const final=key==='greekHistory';
+          if(final) for(let n=0;n<9;n++){
+            gradeAnswer([],target.w);
+            if($('replay').open)$('replay').close();
+            advance();
+          }
+          const before=localStorage.greekResume22;
+          const method=key==='cleanup'?'removeItem':'setItem';
+          const save=Storage.prototype[method];
+          Storage.prototype[method]=function(k,...args){
+            if(k===(key==='cleanup'?journalKey:key))throw Error('simulated interruption');
+            return save.call(this,k,...args);
+          };
+          gradeAnswer([],target.w);
+          if(key==='legacy')localStorage.greekResume22=before;
+          else if(!saveFailed || !localStorage.getItem(journalKey))throw Error('Unprotected grade '+key);
+          return stats._clock;
+        }""", key)
+        page.reload()
+        assert run('stats._clock') == expected, key
+        assert run('!localStorage.getItem(journalKey) && !saveFailed && !blocked()'), key
+        if key == 'greekHistory':
+            assert run('JSON.parse(localStorage.greekHistory).length===1 && !localStorage.greekResume22')
+            assert run('trophies.backup().rounds===1 && trophies.backup().perfect===10')
+            assert run("!!trophies.backup().earned['perfect-0']")
+        else:
+            page.click('#resume')
+            page.wait_for_selector('#next')
+            assert run('locked && score===1 && streak===1 && i===0'), key
+            page.click('#next')
+            assert run('i===1 && !locked')
+        assert run('stats._clock.n===trophies.backup().attempts && trophies.backup().run===stats._clock.n')
+        previous = run('trophies.backup()')
+        page.reload()
+        assert run('trophies.backup()') == previous
+    run("""()=>{localStorage.clear()}""")
+    page.reload()
+    assert run("""()=>{
+      start();
+      const save=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,v){
+        if(key===journalKey)throw Error('quota');
+        save.call(this,key,v);
+      };
+      gradeAnswer([target],target.w);
+      const ownerBefore=owner;
+      if(claimRound() || owner!==ownerBefore || stats._clock.n!==1 || !saveFailed) return false;
+      Storage.prototype.setItem=save;
+      advance();
+      return !saveFailed && i===1 && readStats()._clock.n===1 && trophies.backup().attempts===1;
+    }""")
+
+
+def replacement_recovery(page):
+    page.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
+    page.goto(URL)
+    page.on('dialog', lambda dialog: dialog.accept())
+    run = page.evaluate
+    assert run("""async()=>{
+      start();gradeAnswer([target],target.w);
+      await flushStats();
+      const before=JSON.stringify(localStorage);
+      const save=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){
+        if(k==='greekAdaptiveV2')throw Error('quota');
+        save.call(this,k,v);
+      };
+      await resetLearningStats();
+      await importStats(new Blob([JSON.stringify({version:24,history:[],stats:{},trophies:trophies.backup()})]));
+      Storage.prototype.setItem=save;
+      const original=JSON.parse(before);
+      return Object.keys(original).every(k=>original[k]===localStorage[k]) && !localStorage.greekCommit26;
+    }""")
+    page.reload()
+    run("""async()=>{
+      const db=await new Promise(resolve=>{
+        const req=indexedDB.open('greekPracticeProgress',1);
+        req.onupgradeneeded=()=>req.result.createObjectStore('progress');
+        req.onsuccess=()=>resolve(req.result);
+      });
+      const tx=db.transaction('progress','readwrite');
+      tx.objectStore('progress').put({stats:{'Word: stale':{n:10,c:10}}},'current');
+      await new Promise(resolve=>tx.oncomplete=resolve);
+      db.close();
+      await resetLearningStats();
+      start();gradeAnswer([target],target.w);await flushStats();
+    }""")
+    page.reload()
+    assert run("stats._clock.n===1 && !stats['Word: stale'] && trophies.backup().attempts===2")
+    run("localStorage.greekHistory='bad JSON'")
+    page.reload()
+    assert run("blocked() && !$('rawCopy').hidden && localStorage.greekHistory==='bad JSON'")
+
+
+def ownership(page):
+    page.context.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
+    page.goto(URL)
+    other=page.context.new_page()
+    other.goto(URL)
+    other.on('dialog', lambda d:d.accept())
+    page.evaluate("start();pauseRound();returnHome();start()")
+    other.evaluate("start(true)")
+    saved=other.evaluate("localStorage.greekResume22")
+    page.click('#replaceDialog button:last-child')
+    page.wait_for_function("$('replaceDialog').open")
+    assert page.evaluate("localStorage.greekResume22") == saved
+    page.evaluate("$('replaceDialog').close();resumeRound()")
+    other.wait_for_function("$('quiz').hidden")
+    page.evaluate("""()=>{
+      for(let j=0;j<total;j++){
+        gradeAnswer([],'wrong');
+        if($('replay').open)$('replay').close();
+        advance();
+      }
+    }""")
+    assert page.is_visible('#results')
+    other.evaluate('resetLearningStats()')
+    page.wait_for_function("$('results').hidden")
+    assert page.evaluate("!mistakes.length && !localStorage.greekResume22")
+
+
 def tier_progression(page):
     page.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
     page.goto(URL)
@@ -212,7 +344,9 @@ def tier_progression(page):
     assert page.locator('.prize.locked img').first.evaluate("e=>getComputedStyle(e).filter") == 'grayscale(1)'
     assert page.locator('#closestAward img').evaluate("e=>getComputedStyle(e).filter") == 'grayscale(1)'
     assert page.locator('.sealedTier img').evaluate_all(
-        "imgs=>imgs.length>0 && imgs.every(e=>getComputedStyle(e).filter==='brightness(0)')")
+        "imgs=>imgs.length>0 && new Set(imgs.map(e=>e.src)).size===1 && imgs.every(e=>"
+        "getComputedStyle(e).pointerEvents==='none' && !e.draggable && "
+        "getComputedStyle(e).filter==='brightness(0)')")
     assert page.locator('.sealedTier h3 .tierLock').count() == 2
     page.click('[data-set="Elite"]')
     assert page.locator('.sealedTier').count() == 4
@@ -260,7 +394,7 @@ def tier_progression(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-        for test in [tier_progression, settings, updates, update_recovery, failed_save]:
+        for test in [interruptions, replacement_recovery, ownership, tier_progression, settings, updates, update_recovery, failed_save]:
             context = browser.new_context()
             page = context.new_page()
             errors = []
