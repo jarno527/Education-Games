@@ -2429,15 +2429,26 @@ const trophies = (() => {
   coreAward.description=`Master all ${coreWords.size} original λύω and noun cards in either direction.`;
   const crownAwards=[...classic,...elite];
   const awards=[...crownAwards,olympus];
-  function qualifiedCards(){
-    return words.filter(word=>{
+  // A takeover, reset or import replaces stats. During study only the
+  // current spelling changes, even for a question with multiple readings.
+  let countedStats;
+  const qualifying=new Set();
+  function qualifiedCards(changedWord){
+    function qualifies(word){
       const key='Word: '+word;
       const attempts=(stats['normal | '+key]?.n||0)+(stats['reverse | '+key]?.n||0);
       if (attempts<10) return false;
       // A mixed ten-answer window can clear a miss still in one direction's history.
       const recent=stats[key]?.recent;
       return level(key)===4 || (recent?.length>=10 && recent.slice(-10).every(Boolean));
-    }).length;
+    }
+    if (countedStats!==stats){
+      qualifying.clear();
+      for (const word of words) if (qualifies(word)) qualifying.add(word);
+      countedStats=stats;
+    } else if (qualifies(changedWord)) qualifying.add(changedWord);
+    else qualifying.delete(changedWord);
+    return qualifying.size;
   }
   function load(){
     const saved=stored(storageKey,null);
@@ -2622,21 +2633,30 @@ const trophies = (() => {
     runs[word]=((runs[word] || '')+dir[0]).slice(-10);
     if (mixedRecovery(data,word)) data.recovered[word]=true;
   }
+  function broadDeck(){
+    const seen=new Set();
+    for (const group of pool) for (const word of group.words || []){
+      if (seen.add(word).size>=10) return true;
+    }
+    return false;
+  }
   function progress(finished=false,stage){
     try {
       const data=stage?.data || load();
       const row=firstOpen(data);
+      const eligible=!retryRound && broadDeck();
       let qualifies;
       if (finished) {
         // Only full regular rounds qualify for round and perfect-score trophies.
         if (retryRound || data.round!==roundId || data.count!==total || data.finished || total<10) return;
         // The final answer and round credit are one event, even after resuming.
+        const perfect=eligible && data.right===total;
         const sameTier=data.answerTier===undefined || data.answerTier===rows.indexOf(row);
-        qualifies=a=>sameTier && (a.key==='rounds' || (data.right===total &&
+        qualifies=a=>sameTier && (a.key==='rounds' || (perfect &&
           (a.key==='perfectRounds' || (a.key==='perfect' && total>=a.goal))));
         data.finished=true;
         data.rounds++;
-        if (data.right===total) {data.perfectRounds++; data.perfect=Math.max(data.perfect,total)}
+        if (perfect) {data.perfectRounds++; data.perfect=Math.max(data.perfect,total)}
       } else {
         if (data.round!==roundId) {
           data.round=roundId;
@@ -2656,7 +2676,8 @@ const trophies = (() => {
         data.count++;
         data.attempts++;
         // A stale trophy run must never outlast the current study streak.
-        if (!retryRound) data.run=correct ? Math.min(data.run+1,streak) : 0;
+        if (!retryRound && !correct) data.run=0;
+        else if (eligible) data.run=Math.min(data.run+1,streak);
         data.streak=Math.max(data.streak,data.run);
         if (band===0) data.struggling[side]=true;
         trackRecovery(data,word,dir,correct);
@@ -2666,16 +2687,18 @@ const trophies = (() => {
           if ($('direction').value==='mixed') data[dir==='reverse'?'mixedChoice':'mixedParse']++;
           if (band===4) {
             data.mastered[word]=true;
-            if (data.struggling[side]) data.recovered[word]=true;
+            // Resetting learning history must not turn one hit into a recovery.
+            if (data.struggling[side] && stats[dir+' | Word: '+word]?.recent?.length>=10)
+              data.recovered[word]=true;
           }
         }
-        const current=qualifiedCards();
+        const current=qualifiedCards(word);
         data.peakMastery=Math.max(data.peakMastery,current);
         qualifies=a=>{
           if (a.key==='attempts') return true;
           if (!correct) return false;
           switch(a.key){
-            case 'streak': return !retryRound && data.run>=a.goal;
+            case 'streak': return eligible && data.run>=a.goal;
             case 'parse': return dir==='normal';
             case 'choice': return dir==='reverse';
             case 'mastery': return band===4;
@@ -3040,7 +3063,7 @@ const trophies = (() => {
 })();
 
 // Increase this build number on each release of this page.
-const practiceBuild26 = 14;
+const practiceBuild26 = 15;
 (function watchForUpdates(){
   if (!/^https?:$/.test(location.protocol)) return;
   const reloadKey = 'practiceReload:' + location.pathname;

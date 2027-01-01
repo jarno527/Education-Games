@@ -294,6 +294,44 @@ def ownership(page):
     assert page.evaluate("!mistakes.length && !localStorage.greekResume22")
 
 
+def trophy_rules(page):
+    page.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
+    page.goto(URL)
+    result = page.evaluate("""() => {
+      const stage={data:trophies.backup()}, d=stage.data, word=words[0];
+      d.struggling['normal|'+word]=true;
+      d.attempts=1;
+      total=10;
+      answerMode='normal';
+      const snapshots=[];
+      function play(id,size,retry=false,miss=false){
+        retryRound=retry;
+        roundId=id;
+        pool=[{words:words.slice(0,size)},{words:words.slice(0,size)}];
+        round=Array(total).fill(word);
+        for(i=0;i<total;i++){
+          const hit=!miss || i!==0;
+          roundCorrect[i]=hit;
+          if(!retry) streak=hit ? streak+1 : 0;
+          stats['normal | Word: '+word]={n:i+1,recent:roundCorrect.slice(0,i+1).map(Number)};
+          trophies.answer(stage);
+          if(id==='small' && !i && d.recovered[word]) throw Error('Premature recovery');
+        }
+        trophies.complete(stage);
+        if(!trophies.valid(trophies.backup(d))) throw Error('Invalid export');
+        snapshots.push([d.run,d.perfectRounds,d.rounds,d.peakMastery,!!d.recovered[word]]);
+      }
+      play('small',9);
+      play('regular',10);
+      play('retry',10,true,true);
+      play('narrow',1);
+      play('miss',1,false,true);
+      return snapshots;
+    }""")
+    assert result == [[0,0,1,1,True], [10,1,2,1,True], [10,1,2,1,True],
+                      [10,1,3,1,True], [0,1,4,1,True]], result
+
+
 def tier_progression(page):
     page.route(URL, lambda route: route.fulfill(body=HTML, content_type='text/html'))
     page.goto(URL)
@@ -394,7 +432,7 @@ def tier_progression(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-        for test in [interruptions, replacement_recovery, ownership, tier_progression, settings, updates, update_recovery, failed_save]:
+        for test in [trophy_rules, interruptions, replacement_recovery, ownership, tier_progression, settings, updates, update_recovery, failed_save]:
             context = browser.new_context()
             page = context.new_page()
             errors = []
